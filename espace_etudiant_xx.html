@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Espace Étudiant - USTO Learning</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="assets/usto_i18n.js" defer></script>
+<script src="assets/usto_ui.js" defer></script>
+
+<style>
+:root{--navy:#14264e;--blue:#204bb5;--blue2:#2f5bea;--light:#e8efff;--bg:#f3f5fc;--border:#d6def7;--text:#172957;--muted:#64749d;--white:#fff;--green:#16834c;--red:#e53b4d;--amber:#9a5b00}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--text)}
+.sidebar{width:253px;height:100vh;position:fixed;left:0;top:0;z-index:100;background:linear-gradient(180deg,#14264e,#10234a);color:white;padding:20px 8px;display:flex;flex-direction:column}
+.logo{display:flex;align-items:center;gap:13px;padding:4px 16px 30px}
+.logo i{font-size:42px}
+.logo span{font-size:22px;font-weight:700;line-height:1.15}
+.menu{display:flex;flex-direction:column;gap:5px;margin-top:40px}
+.menu a{height:57px;padding:0 16px;display:flex;align-items:center;gap:18px;border-radius:12px;color:#f5f7ff;text-decoration:none;font-size:14px;font-weight:500;transition:.2s;cursor:pointer}
+.menu a i{width:24px;text-align:center;font-size:22px}
+.menu a:hover{background:rgba(255,255,255,.12)}
+.menu a.active{background:linear-gradient(90deg,#2455b8,#3568d4);box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.menu-badge{margin-left:auto;background:#f13d4c;border-radius:50%;width:21px;height:21px;display:flex;justify-content:center;align-items:center;font-size:11px}
+.sidebar-bottom{margin-top:auto}
+.sidebar-divider{height:1px;background:rgba(255,255,255,.25);margin:15px 12px}
+
+.main{margin-left:253px;min-height:100vh}
+.topbar{height:78px;background:white;border-bottom:1px solid #e0e6f8;display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:50}
+.search-box{width:min(490px,100%);height:45px;background:#edf1ff;border:1px solid #e0e7fc;border-radius:30px;display:flex;align-items:center;padding:0 14px 0 18px;gap:10px}
+.search-box i{color:#38568f;font-size:18px}
+.search-box input{border:none;outline:none;background:transparent;width:100%;font-family:inherit;font-size:13px;color:var(--text)}
+.search-clear-btn{border:0;background:transparent;color:#5b6d99;cursor:pointer;font-size:15px;padding:4px 6px;display:none;border-radius:50%}
+.search-clear-btn:hover{background:rgba(32,75,181,.12);color:#204bb5}
+.top-actions{display:flex;align-items:center;gap:14px}
+.notification{position:relative;font-size:22px;color:var(--navy);cursor:pointer}
+.notification span{position:absolute;top:-9px;right:-10px;background:#ef3446;color:white;border-radius:50%;width:20px;height:20px;font-size:11px;display:flex;align-items:center;justify-content:center}
+.top-profile{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:600;cursor:pointer;padding:7px 12px;border-radius:12px}
+.top-profile:hover{background:#edf2ff;color:#204bb5}
+.top-avatar{width:44px;height:44px;background:#dce6ff;border-radius:50%;display:flex;justify-content:center;align-items:center;color:var(--blue);font-size:22px}
+
+.content{padding:20px 22px 35px}
+.page-banner{min-height:120px;border-radius:14px;padding:20px 30px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(110deg,#bfd1ff,#e6edff);margin-bottom:18px;gap:16px;flex-wrap:wrap}
+.banner-left{display:flex;align-items:center;gap:25px}
+.banner-icon{font-size:58px;color:#204bb5}
+.banner-text h1{font-size:26px;color:#102957;font-weight:700}
+.banner-text p{font-size:14px;color:#1c376e;margin-top:3px}
+.banner-date{font-size:13px;font-weight:600;color:#234b9b;background:rgba(255,255,255,.55);padding:11px 17px;border-radius:10px}
+.page-section{display:none}
+.page-section.active{display:block}
+
+.panel{background:white;border:1px solid var(--border);border-radius:14px;padding:19px;margin-bottom:18px}
+.panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px;flex-wrap:wrap}
+.panel-header h3{font-size:17px;font-weight:650;color:var(--navy)}
+.panel-header a{font-size:12px;color:var(--blue2);text-decoration:none;font-weight:600;cursor:pointer}
+
+.cascade-bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:15px 19px;margin-bottom:18px}
+.cascade-field label{display:block;font-size:11px;font-weight:600;color:var(--navy);margin-bottom:5px}
+.cascade-field select{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:9px;font-family:inherit;font-size:12px;color:var(--text);background:#fff;outline:none}
+.breadcrumb-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--border);border-radius:11px;padding:10px 15px;margin-bottom:14px}
+.breadcrumb-bar a{color:var(--blue2);font-weight:600;text-decoration:none;cursor:pointer}
+.breadcrumb-bar span.sep{color:#9aa8cf}
+.reset-filter-btn{border:1px solid var(--border);background:#f5f8ff;color:var(--navy);border-radius:8px;padding:6px 12px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.reset-filter-btn:hover{background:#e5edff;color:var(--blue)}
+.quiz-timer-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;font-size:13px;font-weight:700;background:#e8efff;color:#204bb5;border:1px solid #c9d7fa;white-space:nowrap}
+.quiz-timer-badge.urgent{background:#fdeeee;color:#c8283a;border-color:#f4b9bf;animation:ustoPulse 1s infinite}
+@keyframes ustoPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}
+.stat-card{background:white;border:1px solid var(--border);border-radius:13px;padding:18px;display:flex;align-items:center;gap:15px}
+.stat-icon{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:23px}
+.stat-icon.blue{background:#e5edff;color:#2455bd}
+.stat-icon.green{background:#e3f8ec;color:#159653}
+.stat-icon.orange{background:#fff1df;color:#e59427}
+.stat-icon.purple{background:#f0eaff;color:#8556d9}
+.stat-info span{font-size:12px;color:var(--muted)}
+.stat-info h3{font-size:24px;font-weight:700;color:var(--navy)}
+.dashboard-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:18px}
+
+.modules-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.module-card{border:1px solid var(--border);border-radius:13px;overflow:hidden;background:white;transition:.2s;display:flex;flex-direction:column}
+.module-card:hover{transform:translateY(-3px);box-shadow:0 5px 15px rgba(31,69,150,.10)}
+.module-cover{height:105px;display:flex;align-items:center;justify-content:center;font-size:40px;color:white;background:linear-gradient(135deg,#153c89,#4383e9);position:relative}
+.module-cover.purple-bg{background:linear-gradient(135deg,#4b3c9c,#9676e9)}
+.module-cover.green-bg{background:linear-gradient(135deg,#176d72,#43b9a1)}
+.module-cover.orange-bg{background:linear-gradient(135deg,#a35b24,#edab58)}
+.status-corner{position:absolute;top:10px;right:10px;border-radius:20px;padding:4px 10px;font-size:10px;font-weight:600;display:inline-flex;align-items:center;gap:5px;backdrop-filter:blur(4px)}
+.status-corner.enrolled{background:#dff6ea;color:#127342}
+.status-corner.locked{background:#fff4db;color:#9a5b00}
+.status-corner.free{background:rgba(255,255,255,.9);color:#204bb5}
+
+.module-details{padding:13px;flex:1;display:flex;flex-direction:column}
+.module-details h4{font-size:14px;color:var(--navy);margin-bottom:5px}
+.module-details p{font-size:11px;color:var(--muted);margin-bottom:8px;line-height:1.45}
+.badges-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.creator-tag{display:inline-flex;align-items:center;gap:5px;background:#e3f8ec;color:#16834c;border-radius:16px;padding:3px 9px;font-size:10px;font-weight:600}
+.lock-tag{display:inline-flex;align-items:center;gap:5px;background:#fff4db;color:#9a5b00;border-radius:16px;padding:3px 9px;font-size:10px;font-weight:600}
+.free-tag{display:inline-flex;align-items:center;gap:5px;background:#eef3ff;color:#204bb5;border-radius:16px;padding:3px 9px;font-size:10px;font-weight:600}
+
+.module-footer{margin-top:auto;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #edf0fa;padding-top:10px;gap:8px;flex-wrap:wrap}
+.module-footer span{font-size:11px;color:#526a9c}
+.open-btn{border:none;background:#e9efff;color:#204bb5;border-radius:8px;padding:7px 12px;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.enroll-btn{border:none;background:#2f5bea;color:#fff;border-radius:8px;padding:7px 14px;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.enroll-btn:hover{background:#2349c7}
+.unenroll-btn{border:1px solid #f4b9bf;background:#fdeeee;color:var(--red);border-radius:8px;padding:6px 10px;font-family:inherit;font-size:10.5px;font-weight:600;cursor:pointer}
+
+.prog-wrap{margin:4px 0 10px}
+.prog-head{display:flex;justify-content:space-between;font-size:10.5px;color:#415686;margin-bottom:4px;font-weight:600}
+.prog-bar{height:7px;background:#eaf0ff;border-radius:10px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,#16834c,#22b573);border-radius:10px;transition:.25s}
+
+.course-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #edf0fa;flex-wrap:wrap}
+.course-item:last-child{border-bottom:none}
+.file-icon{width:42px;height:45px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0}
+.pdf{background:#ffeded;color:#e34545}.ppt{background:#fff0e5;color:#dc762e}.video{background:#f0eaff;color:#8854d9}.doc{background:#e8efff;color:#2455bd}
+.course-info{flex:1;min-width:180px}
+.course-info h4{font-size:12px;color:var(--navy)}
+.course-info p{font-size:10px;color:var(--muted);margin-top:4px}
+a.download-btn{border:1px solid var(--border);background:white;color:#204bb5;padding:7px 10px;border-radius:8px;font-size:11px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.done-btn{border:1px solid var(--border);background:#f7f9ff;color:#4a5c8a;padding:7px 10px;border-radius:8px;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.done-btn.is-done{background:#dff6ea;border-color:#a5e0c2;color:#127342}
+.new-badge{display:inline-block;background:#e53b4d;color:#fff;border-radius:10px;padding:1px 7px;font-size:9.5px;font-weight:700;margin-left:6px;vertical-align:middle}
+.mod-pill{display:inline-flex;align-items:center;gap:4px;background:#e8efff;color:#204bb5;border-radius:12px;padding:2px 8px;font-size:10px;font-weight:600;margin-left:6px}
+
+.res-tabs{display:flex;gap:8px;padding:12px 0 6px;flex-wrap:wrap}
+.res-tab{border:1px solid var(--border);background:#f7f9ff;color:var(--navy);border-radius:18px;padding:6px 13px;font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
+.res-tab.active{background:var(--blue2);border-color:var(--blue2);color:#fff}
+.tp-card,.qz-card{border:1px solid #e3e9fa;background:#fafcff;border-radius:11px;padding:13px;margin-top:10px}
+.tp-top,.qz-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.tp-form{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.tp-form input[type=text]{flex:1;min-width:150px;padding:7px 10px;border:1px solid #cdd6f1;border-radius:8px;font:inherit;font-size:11.5px}
+.tp-form input[type=file]{font-size:11px}
+.tp-status{display:inline-flex;align-items:center;gap:5px;background:#dff6ea;color:#127342;border-radius:12px;padding:3px 9px;font-size:10.5px;font-weight:600}
+.qz-q{background:#f7f9ff;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px}
+.qz-opt{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;cursor:pointer;font-size:12.5px}
+.qz-opt:hover{background:#edf2ff}
+.qz-opt.right{background:#dff6ea;color:#127342;font-weight:600}
+.qz-opt.wrong{background:#fdeeee;color:#c83245}
+
+.resource-module{background:white;border:1px solid var(--border);border-radius:13px;margin-bottom:15px;overflow:hidden}
+.resource-module-header{padding:16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;background:#fff}
+.resource-module-header h3{font-size:15px;color:var(--navy)}
+.resource-module-header p{font-size:11px;color:var(--muted);margin-top:4px}
+.resource-list{display:none;padding:0 16px 12px;border-top:1px solid #edf0fa}
+.resource-module.open .resource-list{display:block}
+.empty-state{padding:26px 15px;text-align:center;color:var(--muted);font-size:12px;grid-column:1/-1}
+.empty-state i{display:block;font-size:30px;color:#aab6df;margin-bottom:8px}
+.cta-btn{margin-top:12px;border:0;background:var(--blue2);color:#fff;padding:9px 16px;border-radius:9px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+
+.event-item{display:flex;align-items:center;gap:13px;padding:12px 0;border-bottom:1px solid #edf0fa;cursor:pointer}
+.event-date{width:49px;height:53px;border-radius:10px;background:#eaf0ff;color:#2455bd;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
+.event-date strong{font-size:19px;line-height:1.2}
+.event-date span{font-size:10px}
+.event-info h4{font-size:12px;color:var(--navy)}
+.event-info p{font-size:10px;color:var(--muted);margin-top:4px}
+
+.calendar-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.calendar-controls{display:flex;gap:10px}
+.calendar-controls button{border:1px solid var(--border);background:white;color:var(--blue);border-radius:8px;padding:8px 12px;cursor:pointer}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid var(--border);border-left:1px solid var(--border)}
+.calendar-day{min-height:95px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:8px;font-size:12px}
+.calendar-day.head{min-height:auto;background:#edf2ff;color:#244a99;font-weight:600;text-align:center}
+.calendar-day.today{background:#f1f5ff}
+.calendar-event{margin-top:5px;background:#dce8ff;border-left:3px solid #2f5bea;padding:4px;border-radius:4px;font-size:9px;color:#183e8d}
+
+.announcement{background:white;border:1px solid var(--border);border-radius:12px;padding:17px;margin-bottom:13px}
+.announcement h3{font-size:14px;margin-bottom:6px}
+.announcement p{font-size:12px;color:#5d6f98;line-height:1.7;white-space:pre-wrap}
+.announcement small{display:block;margin-top:10px;color:#8190b1;font-size:10px}
+
+.profile-card{display:flex;align-items:center;gap:20px;margin-bottom:22px}
+.profile-big-avatar{width:78px;height:78px;border-radius:50%;background:#dce6ff;color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700}
+.profile-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.profile-item{display:flex;align-items:center;gap:14px;padding:15px;border:1px solid var(--border);border-radius:12px;background:#fafbff}
+.profile-item>i{width:42px;height:42px;border-radius:11px;background:#e5edff;color:#2455bd;display:grid;place-items:center;font-size:17px}
+.profile-item small{display:block;font-size:11px;color:var(--muted)}
+.profile-item strong{display:block;font-size:14px;color:var(--navy);margin-top:2px}
+
+/* FENETRE D'INSCRIPTION AU MILIEU DE LA PAGE */
+.enroll-overlay{
+  position:fixed;inset:0;background:rgba(16,29,59,.55);z-index:2000;
+  display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px)
+}
+.enroll-overlay.open{display:flex}
+.enroll-modal{
+  background:#fff;border-radius:18px;width:min(460px,100%);
+  padding:26px;box-shadow:0 24px 60px rgba(13,28,64,.28);border:1px solid var(--border);
+  animation:popIn .18s ease-out
+}
+@keyframes popIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.enroll-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.enroll-modal-icon{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#1b2a78,#2f5bea);color:#fff;display:grid;place-items:center;font-size:22px;flex-shrink:0}
+.enroll-modal-title{flex:1}
+.enroll-modal-title small{display:block;font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.enroll-modal-title h3{font-size:18px;color:var(--navy);font-weight:700;margin-top:2px}
+.enroll-close{border:0;background:#edf1ff;color:var(--navy);width:32px;height:32px;border-radius:9px;cursor:pointer;font-size:15px}
+.enroll-info-box{background:#f6f8fe;border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:16px;space-y:8px}
+.enroll-info-row{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--text);padding:4px 0}
+.enroll-info-row i{width:18px;text-align:center;color:var(--blue2)}
+.enroll-key-group{margin-bottom:16px}
+.enroll-key-group label{display:block;font-size:12px;font-weight:600;color:var(--navy);margin-bottom:6px}
+.enroll-key-group input{width:100%;padding:11px 13px;border:1.5px solid #cdd6f1;border-radius:10px;font:inherit;font-size:13px;outline:none}
+.enroll-key-group input:focus{border-color:var(--blue2);box-shadow:0 0 0 3px rgba(47,91,234,.15)}
+.enroll-err{background:#fdeeee;border:1px solid #f4b9bf;color:var(--red);padding:9px 12px;border-radius:9px;font-size:12px;margin-bottom:14px;display:none}
+.enroll-actions{display:flex;justify-content:flex-end;gap:10px}
+.btn-cancel{border:1px solid #cdd6f1;background:#fff;color:var(--navy);border-radius:10px;padding:10px 18px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.btn-confirm{border:0;background:var(--blue2);color:#fff;border-radius:10px;padding:10px 20px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.btn-confirm:hover{background:#2248c7}
+.btn-confirm:disabled{opacity:.65;cursor:wait}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#14264e;color:#fff;padding:12px 22px;border-radius:30px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:2500}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+@media(max-width:1100px){.stats-grid,.cascade-bar{grid-template-columns:repeat(2,1fr)}.dashboard-grid{grid-template-columns:1fr}}
+@media(max-width:750px){.modules-grid,.cascade-bar,.profile-grid{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="assets/usto_theme.css">
+<script src="/_aistudio-iframe.js?v=659ba4cc"></script></head>
+<body data-role="etudiant">
+
+<aside class="sidebar">
+  <div class="logo"><i class="fa-solid fa-graduation-cap"></i><span>USTO<br>Learning</span></div>
+  <nav class="menu">
+    <a class="active" data-page="dashboard"><i class="fa-solid fa-house"></i><span>Tableau de bord</span></a>
+    <a data-page="modules"><i class="fa-solid fa-compass"></i><span>Explorer les modules</span></a>
+    <a data-page="resources"><i class="fa-solid fa-folder-open"></i><span>Mes Ressources</span></a>
+    <a data-page="calendar"><i class="fa-solid fa-calendar-days"></i><span>Calendrier</span></a>
+    <a data-page="timetables"><i class="fa-solid fa-calendar-week"></i><span>Emploi du temps</span></a>
+    <a data-page="announcements"><i class="fa-solid fa-envelope"></i><span>Annonces</span><b class="menu-badge" id="annBadge" style="display:none">0</b></a>
+  </nav>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div class="search-box">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="globalSearch" placeholder="Rechercher un cours, un module, un enseignant...">
+      <button type="button" class="search-clear-btn" id="clearSearchBtn" title="Effacer la recherche"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="top-actions">
+      <div class="notification" onclick="showPage('announcements')"><i class="fa-regular fa-bell"></i><span id="annBell" style="display:none">0</span></div>
+      <div class="top-profile" id="topProfile"><div class="top-avatar"><i class="fa-solid fa-user-graduate"></i></div><strong id="topName">Étudiant</strong></div>
+    </div>
+  </header>
+
+  <div class="content">
+    <!-- TABLEAU DE BORD : UNIQUEMENT LES MODULES INSCRITS -->
+    <section class="page-section active" id="dashboard">
+      <div class="page-banner">
+        <div class="banner-left"><div class="banner-icon"><i class="fa-solid fa-graduation-cap"></i></div><div class="banner-text"><h1>Tableau de bord</h1><p>Retrouvez rapidement uniquement les modules auxquels vous êtes inscrit</p></div></div>
+        <div class="banner-date" id="todayDate"></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-book-open"></i></div><div class="stat-info"><span>Modules inscrits</span><h3 id="statModules">0</h3></div></div>
+        <div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-file-lines"></i></div><div class="stat-info"><span>Cours accessibles</span><h3 id="statCourses">0</h3></div></div>
+        <div class="stat-card"><div class="stat-icon orange"><i class="fa-solid fa-calendar-check"></i></div><div class="stat-info"><span>Événements à venir</span><h3 id="statEvents">0</h3></div></div>
+        <div class="stat-card"><div class="stat-icon purple"><i class="fa-solid fa-bell"></i></div><div class="stat-info"><span>Annonces</span><h3 id="statAnnouncements">0</h3></div></div>
+      </div>
+      <div class="dashboard-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <h3><i class="fa-solid fa-bookmark"></i> Mes modules inscrits</h3>
+            <a onclick="showPage('modules')">Explorer d'autres modules →</a>
+          </div>
+          <div class="modules-grid" id="dashModules"></div>
+        </div>
+        <div class="panel"><div class="panel-header"><h3><i class="fa-solid fa-calendar-days"></i> Prochains événements</h3><a onclick="showPage('calendar')">Calendrier →</a></div><div id="dashEvents"></div></div>
+      </div>
+      <div class="panel"><div class="panel-header"><h3><i class="fa-solid fa-clock-rotate-left"></i> Derniers cours de mes modules</h3><a onclick="showPage('resources')">Toutes mes ressources →</a></div><div id="latestCourses"></div></div>
+    </section>
+
+    <!-- EXPLORER LES MODULES : AVEC BARRE DE FILTRAGE -->
+    <section class="page-section" id="modules">
+      <div class="page-banner">
+        <div class="banner-left">
+          <div class="banner-icon"><i class="fa-solid fa-compass"></i></div>
+          <div class="banner-text">
+            <h1>Explorer les modules</h1>
+            <p>Filtrez par faculté, département, système et spécialité puis cliquez sur « Inscrire » pour accéder à un module</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="breadcrumb-bar" id="modulesBreadcrumb">
+        <a onclick="showPage('dashboard')"><i class="fa-solid fa-house"></i> Tableau de bord</a>
+        <span class="sep">›</span>
+        <strong>Explorer les modules</strong>
+      </div>
+
+      <!-- BARRE DE FILTRAGE AFFICHEE UNIQUEMENT SUR CETTE PAGE NECESSAIRE -->
+      <div class="panel cascade-bar">
+        <div class="cascade-field"><label>Faculté</label><select id="studentFaculty"><option value="">Toutes</option></select></div>
+        <div class="cascade-field"><label>Département</label><select id="studentDepartment"><option value="">Tous</option></select></div>
+        <div class="cascade-field"><label>Système</label><select id="studentSystem"><option value="">Tous</option></select></div>
+        <div class="cascade-field"><label>Année</label><select id="studentYear"><option value="">Toutes</option></select></div>
+        <div class="cascade-field"><label>Spécialité</label><select id="studentSpecialty"><option value="">Toutes</option></select></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3>Catalogue des modules</h3>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <button type="button" class="reset-filter-btn" onclick="resetCatalogFilters()"><i class="fa-solid fa-rotate-left"></i> Réinitialiser les filtres</button>
+            <span id="modulesCount">0 module</span>
+          </div>
+        </div>
+        <div class="modules-grid" id="modulesGrid"></div>
+      </div>
+    </section>
+
+    <!-- MES RESSOURCES : UNIQUEMENT LES MODULES INSCRITS -->
+    <section class="page-section" id="resources">
+      <div class="page-banner"><div class="banner-left"><div class="banner-icon"><i class="fa-solid fa-folder-open"></i></div><div class="banner-text"><h1>Mes Ressources</h1><p>Supports de cours de vos modules inscrits</p></div></div></div>
+      <div class="breadcrumb-bar" id="resourcesBreadcrumb">
+        <a onclick="showPage('dashboard')"><i class="fa-solid fa-house"></i> Tableau de bord</a>
+        <span class="sep">›</span>
+        <a onclick="showPage('modules')">Explorer les modules</a>
+        <span class="sep">›</span>
+        <strong>Mes Ressources</strong>
+      </div>
+      <div id="resourcesContainer"></div>
+    </section>
+
+    <section class="page-section" id="calendar">
+      <div class="page-banner"><div class="banner-left"><div class="banner-icon"><i class="fa-solid fa-calendar-days"></i></div><div class="banner-text"><h1>Mon Calendrier</h1><p>Examens, tests, devoirs et événements</p></div></div></div>
+      <div class="panel">
+        <div class="calendar-header"><h3 id="calendarTitle"></h3><div class="calendar-controls"><button onclick="changeMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button><button onclick="changeMonth(1)"><i class="fa-solid fa-chevron-right"></i></button></div></div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </div>
+      <div class="panel"><div class="panel-header"><h3>Événements à venir</h3></div><div id="calUpcoming"></div></div>
+    </section>
+
+    <section class="page-section" id="timetables">
+      <div class="page-banner">
+        <div class="banner-left">
+          <div class="banner-icon"><i class="fa-solid fa-calendar-week"></i></div>
+          <div class="banner-text">
+            <h1>Emploi du temps</h1>
+            <p>Consultez et téléchargez les emplois du temps PDF par année, spécialité et semestre (Impair / Pair)</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-calendar-week"></i></div><div class="stat-info"><span>Emplois disponibles</span><h3 id="stuTtTotal">0</h3></div></div>
+        <div class="stat-card"><div class="stat-icon orange"><i class="fa-solid fa-1"></i></div><div class="stat-info"><span>Semestre Impair</span><h3 id="stuTtImpair">0</h3></div></div>
+        <div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-2"></i></div><div class="stat-info"><span>Semestre Pair</span><h3 id="stuTtPair">0</h3></div></div>
+        <div class="stat-card"><div class="stat-icon purple"><i class="fa-solid fa-diagram-project"></i></div><div class="stat-info"><span>Spécialités</span><h3 id="stuTtSpecs">0</h3></div></div>
+      </div>
+
+      <div class="panel cascade-bar">
+        <div class="cascade-field"><label>Faculté</label><select id="ttStuFac"><option value="">Toutes</option></select></div>
+        <div class="cascade-field"><label>Département</label><select id="ttStuDep"><option value="">Tous</option></select></div>
+        <div class="cascade-field"><label>Système</label><select id="ttStuSys"><option value="">Tous</option></select></div>
+        <div class="cascade-field"><label>Année</label><select id="ttStuYear"><option value="">Toutes</option></select></div>
+        <div class="cascade-field"><label>Spécialité</label><select id="ttStuSpec"><option value="">Toutes</option></select></div>
+      </div>
+
+      <div class="panel" style="padding:16px 20px;margin-bottom:16px">
+        <div class="usto-ann-toolbar" style="margin-bottom:0;justify-content:space-between">
+          <div class="usto-ann-chips" id="ttStuSemChips">
+            <button type="button" class="chipf on" data-sem="all">Tous</button>
+            <button type="button" class="chipf" data-sem="impair">Semestre Impair</button>
+            <button type="button" class="chipf" data-sem="pair">Semestre Pair</button>
+          </div>
+          <button type="button" class="reset-filter-btn" onclick="resetStudentTimetableFilters()"><i class="fa-solid fa-rotate-left"></i> Réinitialiser</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3><i class="fa-solid fa-file-pdf"></i> Emplois du temps PDF</h3>
+          <span id="stuTtCount" style="font-size:12px;color:var(--muted);font-weight:600">0 emploi</span>
+        </div>
+        <div class="usto-tt-grid" id="studentTimetablesGrid"></div>
+      </div>
+    </section>
+
+    <section class="page-section" id="announcements">
+      <div class="page-banner"><div class="banner-left"><div class="banner-icon"><i class="fa-solid fa-bullhorn"></i></div><div class="banner-text"><h1>Annonces</h1><p>Annonces de l'administration et de vos enseignants</p></div></div></div>
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-bullhorn"></i></div><div class="stat-info"><span>Total annonces</span><h3 id="stuAnnTotal">0</h3></div></div>
+        <div class="stat-card"><div class="stat-icon orange"><i class="fa-solid fa-thumbtack"></i></div><div class="stat-info"><span>Prioritaires / Épinglées</span><h3 id="stuAnnPriority">0</h3></div></div>
+        <div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-book"></i></div><div class="stat-info"><span>Liées à un module</span><h3 id="stuAnnModules">0</h3></div></div>
+      </div>
+      <div class="panel" style="padding:16px 20px;margin-bottom:16px">
+        <div class="usto-ann-toolbar" style="margin-bottom:0;justify-content:space-between">
+          <div class="usto-ann-chips" id="stuAnnFilters">
+            <button type="button" class="chipf on" data-filter="all">Toutes</button>
+            <button type="button" class="chipf" data-filter="pinned">Épinglées</button>
+            <button type="button" class="chipf" data-filter="priority">Importantes / Urgentes</button>
+            <button type="button" class="chipf" data-filter="module">Mes modules</button>
+          </div>
+        </div>
+      </div>
+      <div id="announcementsList"></div>
+    </section>
+
+    <section class="page-section" id="profile">
+      <div class="page-banner"><div class="banner-left"><div class="banner-icon"><i class="fa-solid fa-sliders"></i></div><div class="banner-text"><h1>Profil &amp; Paramètres</h1><p>Informations de votre compte étudiant et préférences d'affichage</p></div></div></div>
+      <div class="panel">
+        <div class="profile-card"><div class="profile-big-avatar" id="profInitials">?</div><div><h2 id="profFullName">Étudiant</h2><p>USTO Learning · Espace Étudiant</p></div></div>
+        <div class="profile-grid">
+          <div class="profile-item"><i class="fa-solid fa-user"></i><div><small>Nom</small><strong id="profNom">—</strong></div></div>
+          <div class="profile-item"><i class="fa-solid fa-user"></i><div><small>Prénom</small><strong id="profPrenom">—</strong></div></div>
+          <div class="profile-item"><i class="fa-solid fa-id-card"></i><div><small>Matricule du bac</small><strong id="profMatricule">—</strong></div></div>
+          <div class="profile-item"><i class="fa-solid fa-envelope"></i><div><small>Adresse e-mail</small><strong id="profEmail">—</strong></div></div>
+          <div class="profile-item" style="grid-column:1/-1"><i class="fa-solid fa-graduation-cap"></i><div><small>Spécialité</small><strong id="profSpecialite">Non définie</strong></div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><h3><i class="fa-solid fa-sliders"></i> Paramètres de l'interface</h3></div>
+        <div class="usto-pref-row">
+          <div>
+            <strong>Langue de la plateforme</strong>
+            <small>Choisir entre Français (FR) et Anglais (EN)</small>
+          </div>
+          <div class="usto-lang-switch" role="group" aria-label="Language">
+            <i class="fa-solid fa-globe usto-lang-ico"></i>
+            <button type="button" class="usto-lang-btn" data-usto-lang="fr">FR</button>
+            <button type="button" class="usto-lang-btn" data-usto-lang="en">EN</button>
+          </div>
+        </div>
+        <div class="usto-pref-row">
+          <div>
+            <strong>Mode sombre</strong>
+            <small>Adapter l'apparence de votre espace étudiant</small>
+          </div>
+          <input class="usto-switch" type="checkbox" data-usto-pref="dark" aria-label="Activer le mode sombre">
+        </div>
+        <div class="usto-pref-row">
+          <div>
+            <strong>Sons de notification</strong>
+            <small>Jouer un signal sonore lors des alertes et actions importantes</small>
+          </div>
+          <input class="usto-switch" type="checkbox" data-usto-pref="sound" aria-label="Activer les sons de notification">
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><h3><i class="fa-solid fa-shield-halved"></i> Sécurité</h3></div>
+        <div class="usto-sec-note">
+          <i class="fa-solid fa-lock"></i>
+          <span>Modifiez votre mot de passe ci-dessous. Votre mot de passe actuel est vérifié avant toute mise à jour, et vos autres sessions actives seront déconnectées automatiquement.</span>
+        </div>
+        <form id="studentPwdForm" class="usto-sec-form">
+          <div class="usto-sec-field">
+            <label for="stuCurPwd">Mot de passe actuel</label>
+            <div class="usto-pwd-wrap">
+              <input id="stuCurPwd" type="password" autocomplete="current-password" required placeholder="Saisissez votre mot de passe actuel">
+              <button type="button" class="usto-pwd-eye" data-pwd-toggle="stuCurPwd" aria-label="Afficher ou masquer"><i class="fa-regular fa-eye"></i></button>
+            </div>
+          </div>
+          <div class="usto-sec-field">
+            <label for="stuNewPwd">Nouveau mot de passe</label>
+            <div class="usto-pwd-wrap">
+              <input id="stuNewPwd" type="password" autocomplete="new-password" minlength="8" required placeholder="Minimum 8 caractères sécurisés">
+              <button type="button" class="usto-pwd-eye" data-pwd-toggle="stuNewPwd" aria-label="Afficher ou masquer"><i class="fa-regular fa-eye"></i></button>
+            </div>
+          </div>
+          <ul class="usto-pwd-rules" id="stuPwdRules"></ul>
+          <div class="usto-sec-field">
+            <label for="stuConfPwd">Confirmer le nouveau mot de passe</label>
+            <div class="usto-pwd-wrap">
+              <input id="stuConfPwd" type="password" autocomplete="new-password" minlength="8" required placeholder="Confirmez votre nouveau mot de passe">
+              <button type="button" class="usto-pwd-eye" data-pwd-toggle="stuConfPwd" aria-label="Afficher ou masquer"><i class="fa-regular fa-eye"></i></button>
+            </div>
+          </div>
+          <div id="stuPwdMsg" class="usto-pwd-msg" role="status" aria-live="polite"></div>
+          <button type="submit" class="usto-sec-submit" id="stuPwdBtn">
+            <i class="fa-solid fa-key"></i> Mettre à jour mon mot de passe
+          </button>
+        </form>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- FENETRE CENTRALE D'INSCRIPTION AU MODULE -->
+<div class="enroll-overlay" id="enrollOverlay">
+  <div class="enroll-modal" role="dialog" aria-modal="true" aria-labelledby="enrollModName">
+    <div class="enroll-modal-head">
+      <div class="enroll-modal-icon"><i class="fa-solid fa-book-open"></i></div>
+      <div class="enroll-modal-title">
+        <small>Inscription au module</small>
+        <h3 id="enrollModName">Nom du module</h3>
+      </div>
+      <button class="enroll-close" type="button" onclick="closeEnrollModal()" aria-label="Fermer"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div class="enroll-info-box">
+      <div class="enroll-info-row">
+        <i class="fa-solid fa-user-tie"></i>
+        <span>Créé par : <strong id="enrollTeacherName">Enseignant</strong></span>
+      </div>
+      <div class="enroll-info-row">
+        <i class="fa-solid fa-sitemap"></i>
+        <span id="enrollPath">—</span>
+      </div>
+      <div class="enroll-info-row" id="enrollAccessRow">
+        <i class="fa-solid fa-lock-open"></i>
+        <span id="enrollAccessLabel">Accès libre sans clé</span>
+      </div>
+    </div>
+
+    <form id="enrollForm">
+      <div class="enroll-key-group" id="enrollKeyGroup" style="display:none">
+        <label for="enrollKeyInput"><i class="fa-solid fa-key" style="margin-right:5px;color:#2f5bea"></i>Clé d'inscription</label>
+        <input id="enrollKeyInput" type="text" autocomplete="off" placeholder="Saisissez la clé donnée par l'enseignant">
+      </div>
+
+      <div class="enroll-err" id="enrollErr"></div>
+
+      <div class="enroll-actions">
+        <button type="button" class="btn-cancel" onclick="closeEnrollModal()">Annuler</button>
+        <button type="submit" class="btn-confirm" id="enrollSubmitBtn">
+          <i class="fa-solid fa-user-check"></i> Inscrire
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="enroll-overlay" id="quizOverlay">
+  <div class="enroll-modal" style="width:min(640px,100%);max-height:90vh;overflow:auto" role="dialog" aria-modal="true">
+    <div class="enroll-modal-head">
+      <div class="enroll-modal-icon"><i class="fa-solid fa-list-check"></i></div>
+      <div class="enroll-modal-title">
+        <small id="quizModalSub">Quiz / QCM</small>
+        <h3 id="quizModalTitle">Titre du Quiz</h3>
+      </div>
+      <span class="quiz-timer-badge" id="quizTimerBadge" style="display:none"><i class="fa-solid fa-stopwatch"></i> <span id="quizTimerText">00:00</span></span>
+      <button class="enroll-close" type="button" onclick="closeStudentQuizModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="studentQuizForm">
+      <div id="studentQuizQuestions"></div>
+      <div id="studentQuizScore" style="display:none;background:#dff6ea;color:#127342;padding:12px 14px;border-radius:10px;font-weight:700;margin-bottom:12px"></div>
+      <div class="enroll-actions">
+        <button type="button" class="btn-cancel" onclick="closeStudentQuizModal()">Fermer</button>
+        <button type="submit" class="btn-confirm" id="studentQuizSubmitBtn"><i class="fa-solid fa-paper-plane"></i> Valider mes réponses</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API_URL = 'api.php';
+const COVERS = ['', 'purple-bg', 'green-bg', 'orange-bg'];
+const MODULE_ICONS = ['fa-brain', 'fa-database', 'fa-network-wired', 'fa-chart-line'];
+
+let faculties = [];
+let allCourses = [];
+let allAssignments = [];
+let allQuizzes = [];
+let allTimetables = [];
+let stuTtSemFilter = 'all';
+let stuTtQuery = '';
+let openModules = new Set();
+let resTabs = {};
+let pendingEnrollModule = null;
+let activeQuiz = null;
+let quizTimerInterval = null;
+let quizRemainingSec = 0;
+let quizUrgentWarned = false;
+
+const facSel = document.getElementById('studentFaculty');
+const depSel = document.getElementById('studentDepartment');
+const sysSel = document.getElementById('studentSystem');
+const yearSel = document.getElementById('studentYear');
+const specSel = document.getElementById('studentSpecialty');
+
+function esc(v){ return String(v??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+async function apiGet(action, extra=''){
+  const r = await fetch(API_URL + '?action=' + encodeURIComponent(action) + extra, {cache:'no-store', credentials:'same-origin'});
+  const j = await r.json();
+  if (!r.ok || !j.success) throw new Error(j.message || 'Erreur serveur');
+  return j;
+}
+let STUDENT_CSRF = '';
+async function apiPost(action, payload={}){
+  const headers = {'Content-Type':'application/json'};
+  if (STUDENT_CSRF) headers['X-CSRF-Token'] = STUDENT_CSRF;
+  const r = await fetch(API_URL + '?action=' + encodeURIComponent(action), {
+    method:'POST',
+    headers,
+    credentials:'same-origin',
+    body: JSON.stringify(payload)
+  });
+  const j = await r.json();
+  if (!r.ok || !j.success) throw new Error(j.message || 'Erreur serveur');
+  return j;
+}
+
+let toastTimer;
+function showToast(msg, isErr=false){
+  if (typeof window.ustoToast === 'function') {
+    window.ustoToast(msg, isErr);
+    return;
+  }
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+const menuLinks = document.querySelectorAll('.menu a[data-page]');
+const STUDENT_SEARCH_PLACEHOLDERS = {
+  dashboard: 'Rechercher un cours, un module, un enseignant...',
+  modules: 'Rechercher un module, une spécialité ou un enseignant...',
+  resources: 'Rechercher une ressource, un cours ou un TP...',
+  timetables: 'Rechercher un emploi du temps par spécialité, année ou fichier PDF...',
+  announcements: 'Rechercher une annonce, un module, un auteur...'
+};
+const studentSearchQueries = {};
+let activeStudentPage = 'dashboard';
+function syncStudentSearchVisibility(id){
+  activeStudentPage = id;
+  const box = document.querySelector('.topbar .search-box');
+  const inp = document.getElementById('globalSearch');
+  const clearBtn = document.getElementById('clearSearchBtn');
+  if (!box || !inp) return;
+  const placeholder = STUDENT_SEARCH_PLACEHOLDERS[id];
+  if (!placeholder) {
+    box.style.display = 'none';
+    inp.value = '';
+    if (clearBtn) clearBtn.style.display = 'none';
+    return;
+  }
+  box.style.display = 'flex';
+  inp.placeholder = placeholder;
+  const saved = studentSearchQueries[id] || '';
+  inp.value = saved;
+  if (clearBtn) clearBtn.style.display = saved.trim() ? 'inline-flex' : 'none';
+  if (id === 'timetables') {
+    stuTtQuery = saved.toLowerCase().trim();
+    if (typeof renderStudentTimetables === 'function') renderStudentTimetables();
+  } else if (id === 'announcements') {
+    stuAnnQuery = saved.toLowerCase().trim();
+    if (typeof renderStudentAnnouncements === 'function') renderStudentAnnouncements();
+  } else if (typeof applyGlobalSearch === 'function') {
+    applyGlobalSearch();
+  }
+}
+function showPage(id){
+  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id)?.classList.add('active');
+  menuLinks.forEach(l => l.classList.toggle('active', l.dataset.page === id));
+  syncStudentSearchVisibility(id);
+  if (id === 'timetables') loadTimetables();
+  if (id === 'profile' && typeof window.ustoSyncPrefsUI === 'function') window.ustoSyncPrefsUI();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+syncStudentSearchVisibility('dashboard');
+menuLinks.forEach(l => l.addEventListener('click', () => showPage(l.dataset.page)));
+document.getElementById('todayDate').textContent = new Date().toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+
+function toggleResource(id){
+  const el = document.getElementById(id); if (!el) return;
+  el.classList.toggle('open');
+  if (el.classList.contains('open')) openModules.add(id); else openModules.delete(id);
+}
+function openResource(id){
+  openModules = new Set([id]);
+  showPage('resources');
+  renderStudent();
+  document.getElementById(id)?.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function allModules(){
+  const list = [];
+  faculties.forEach(f => (f.departments||[]).forEach(d => (d.systems||[]).forEach(sy => (sy.years||[]).forEach(y => (y.specialties||[]).forEach(sp => {
+    (sp.modules||[]).forEach(m => list.push({
+      ...m,
+      faculty_id: f.id, faculty_name: f.name,
+      department_id: d.id, department_name: d.name,
+      system_code: sy.code, system_label: sy.label,
+      year_id: y.id, year_code: y.code, year_label: y.label,
+      specialty_id: sp.id, specialty_name: sp.name
+    }));
+  })))));
+  return list;
+}
+
+function fillCascade(){
+  const curF = facSel.value;
+  facSel.innerHTML = '<option value="">Toutes</option>' + faculties.map(f => `<option value="${f.id}">${esc(f.name)}</option>`).join('');
+  if (faculties.some(f => String(f.id) === curF)) facSel.value = curF;
+
+  const deps = [];
+  faculties.filter(f => !facSel.value || String(f.id) === facSel.value).forEach(f => (f.departments||[]).forEach(d => deps.push(d)));
+  const curD = depSel.value;
+  depSel.innerHTML = '<option value="">Tous</option>' + deps.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join('');
+  if (deps.some(d => String(d.id) === curD)) depSel.value = curD;
+
+  const sysCodes = new Map();
+  deps.filter(d => !depSel.value || String(d.id) === depSel.value).forEach(d => (d.systems||[]).forEach(s => sysCodes.set(s.code, s.label)));
+  const curS = sysSel.value;
+  sysSel.innerHTML = '<option value="">Tous</option>' + [...sysCodes.entries()].map(([c,l]) => `<option value="${c}">${esc(l)}</option>`).join('');
+  if (sysCodes.has(curS)) sysSel.value = curS;
+
+  const yCodes = new Map();
+  deps.filter(d => !depSel.value || String(d.id) === depSel.value)
+    .forEach(d => (d.systems||[]).filter(s => !sysSel.value || s.code === sysSel.value)
+      .forEach(s => (s.years||[]).forEach(y => yCodes.set(y.code, y.label))));
+  const curY = yearSel.value;
+  yearSel.innerHTML = '<option value="">Toutes</option>' + [...yCodes.entries()].map(([c,l]) => `<option value="${c}">${esc(c)} — ${esc(l)}</option>`).join('');
+  if (yCodes.has(curY)) yearSel.value = curY;
+
+  const specs = [];
+  deps.filter(d => !depSel.value || String(d.id) === depSel.value)
+    .forEach(d => (d.systems||[]).filter(s => !sysSel.value || s.code === sysSel.value)
+      .forEach(s => (s.years||[]).filter(y => !yearSel.value || y.code === yearSel.value)
+        .forEach(y => (y.specialties||[]).forEach(sp => specs.push({...sp, year_code:y.code})))));
+  const curSp = specSel.value;
+  specSel.innerHTML = '<option value="">Toutes</option>' + specs.map(sp => `<option value="${sp.id}">${esc(sp.name)} (${esc(sp.year_code)})</option>`).join('');
+  if (specs.some(sp => String(sp.id) === curSp)) specSel.value = curSp;
+  updateBreadcrumbs();
+}
+
+function updateBreadcrumbs(){
+  const parts = ['<a onclick="showPage(\'dashboard\')"><i class="fa-solid fa-house"></i> Tableau de bord</a>', '<span class="sep">›</span>', '<a onclick="resetCatalogFilters()">Explorer les modules</a>'];
+  [facSel, depSel, sysSel, yearSel, specSel].forEach(sel => {
+    if (sel && sel.value) {
+      const txt = sel.options[sel.selectedIndex]?.textContent || '';
+      if (txt) {
+        parts.push('<span class="sep">›</span>');
+        parts.push(`<strong>${esc(txt)}</strong>`);
+      }
+    }
+  });
+  const mb = document.getElementById('modulesBreadcrumb');
+  if (mb) mb.innerHTML = parts.join(' ');
+}
+
+function resetCatalogFilters(){
+  [facSel, depSel, sysSel, yearSel, specSel].forEach(sel => { if (sel) sel.value = ''; });
+  fillCascade();
+  renderStudent();
+  applyGlobalSearch();
+}
+
+function visibleCatalogModules(){
+  return allModules().filter(m =>
+    (!facSel.value || String(m.faculty_id) === facSel.value) &&
+    (!depSel.value || String(m.department_id) === depSel.value) &&
+    (!sysSel.value || m.system_code === sysSel.value) &&
+    (!yearSel.value || m.year_code === yearSel.value) &&
+    (!specSel.value || String(m.specialty_id) === specSel.value)
+  );
+}
+
+function coursesOf(modId){ return allCourses.filter(c => String(c.module_id) === String(modId)); }
+function emptyState(icon, txt, ctaHtml=''){
+  return `<div class="empty-state"><i class="fa-solid ${icon}"></i><div>${txt}</div>${ctaHtml}</div>`;
+}
+
+function openEnrollModal(modId){
+  const m = allModules().find(x => String(x.id) === String(modId));
+  if (!m) return;
+  if (m.is_enrolled) {
+    openResource('mod-' + m.id);
+    return;
+  }
+  pendingEnrollModule = m;
+  document.getElementById('enrollModName').textContent = m.title;
+  document.getElementById('enrollTeacherName').textContent = m.teacher_name || 'Enseignant';
+  document.getElementById('enrollPath').textContent = `${m.faculty_name} › ${m.department_name} › ${m.year_code} › ${m.specialty_name}`;
+
+  const accessRow = document.getElementById('enrollAccessRow');
+  const accessLabel = document.getElementById('enrollAccessLabel');
+  const keyGroup = document.getElementById('enrollKeyGroup');
+  const keyInput = document.getElementById('enrollKeyInput');
+  const err = document.getElementById('enrollErr');
+
+  err.style.display = 'none';
+  keyInput.value = '';
+
+  if (m.has_key) {
+    accessRow.innerHTML = '<i class="fa-solid fa-lock" style="color:#9a5b00"></i><span>Module sécurisé par <strong>clé d\'inscription</strong></span>';
+    keyGroup.style.display = 'block';
+    setTimeout(() => keyInput.focus(), 60);
+  } else {
+    accessRow.innerHTML = '<i class="fa-solid fa-lock-open" style="color:#16834c"></i><span>Module en <strong>accès libre</strong> (aucune clé requise)</span>';
+    keyGroup.style.display = 'none';
+  }
+
+  document.getElementById('enrollOverlay').classList.add('open');
+}
+
+function closeEnrollModal(){
+  document.getElementById('enrollOverlay').classList.remove('open');
+  pendingEnrollModule = null;
+}
+
+document.getElementById('enrollOverlay').addEventListener('mousedown', e => {
+  if (e.target.id === 'enrollOverlay') closeEnrollModal();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeEnrollModal();
+});
+
+document.getElementById('enrollForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!pendingEnrollModule) return;
+  const err = document.getElementById('enrollErr');
+  const btn = document.getElementById('enrollSubmitBtn');
+  const keyVal = document.getElementById('enrollKeyInput').value.trim();
+
+  if (pendingEnrollModule.has_key && !keyVal) {
+    err.textContent = "Veuillez saisir la clé d'inscription du module.";
+    err.style.display = 'block';
+    return;
+  }
+
+  err.style.display = 'none';
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Inscription...';
+
+  try {
+    const res = await apiPost('enroll_module', {
+      module_id: pendingEnrollModule.id,
+      enrollment_key: keyVal
+    });
+    const enrolledId = pendingEnrollModule.id;
+    closeEnrollModal();
+    showToast(res.message || 'Inscription réussie !');
+    await loadData();
+    openModules.add('mod-' + enrolledId);
+  } catch (error) {
+    err.textContent = error.message;
+    err.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-user-check"></i> Inscrire';
+  }
+});
+
+async function unenrollModule(modId, title){
+  const ok = await ustoConfirm(`Se désinscrire du module « ${title} » ? Il ne s'affichera plus sur votre tableau de bord.`, 'Désinscription');
+  if (!ok) return;
+  try {
+    await apiPost('unenroll_module', { module_id: modId });
+    showToast('Module retiré de votre tableau de bord.');
+    await loadData();
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
+function moduleCard(m, i, forDashboard = false){
+  const n = Number(m.course_count ?? coursesOf(m.id).length);
+  const corner = m.is_enrolled
+    ? '<span class="status-corner enrolled"><i class="fa-solid fa-circle-check"></i> Inscrit</span>'
+    : m.has_key
+      ? '<span class="status-corner locked"><i class="fa-solid fa-lock"></i> Clé requise</span>'
+      : '<span class="status-corner free"><i class="fa-solid fa-lock-open"></i> Libre</span>';
+
+  const actionBtn = m.is_enrolled
+    ? `<button class="open-btn" onclick="openResource('mod-${m.id}')"><i class="fa-solid fa-folder-open"></i> Consulter</button>`
+    : `<button class="enroll-btn" onclick="openEnrollModal(${m.id})"><i class="fa-solid ${m.has_key ? 'fa-key' : 'fa-user-plus'}"></i> Inscrire</button>`;
+
+  const unenrollBtn = (forDashboard && m.is_enrolled)
+    ? `<button class="unenroll-btn" title="Se désinscrire" onclick="unenrollModule(${m.id}, '${esc(m.title)}')"><i class="fa-solid fa-xmark"></i></button>`
+    : '';
+
+  let progressHtml = '';
+  if (forDashboard && m.is_enrolled) {
+    const cs = coursesOf(m.id);
+    const done = cs.filter(c => Number(c.completed) === 1).length;
+    const pct = cs.length ? Math.round((done / cs.length) * 100) : 0;
+    progressHtml = `
+      <div class="prog-wrap">
+        <div class="prog-head"><span>Progression</span><span>${done}/${cs.length} cours (${pct}%)</span></div>
+        <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+      </div>`;
+  }
+
+  return `
+  <div class="module-card" ${!m.is_enrolled ? `onclick="if(!event.target.closest('button')) openEnrollModal(${m.id})" style="cursor:pointer"` : ''}>
+    <div class="module-cover ${COVERS[i % 4]}">
+      <i class="fa-solid ${MODULE_ICONS[i % 4]}"></i>
+      ${corner}
+    </div>
+    <div class="module-details">
+      <h4>${esc(m.title)}</h4>
+      <p>${esc(m.faculty_name)} · ${esc(m.department_name)}<br>${esc(m.system_label)} · ${esc(m.year_code)} · ${esc(m.specialty_name)}</p>
+      <div class="badges-row">
+        <span class="creator-tag"><i class="fa-solid fa-user-tie"></i> ${esc(m.teacher_name || 'Enseignant')}</span>
+        ${!m.is_enrolled ? (m.has_key ? '<span class="lock-tag"><i class="fa-solid fa-key"></i> Clé requise</span>' : '<span class="free-tag"><i class="fa-solid fa-unlock"></i> Accès libre</span>') : ''}
+      </div>
+      ${progressHtml}
+      <div class="module-footer">
+        <span><i class="fa-solid fa-file"></i> ${n} cours</span>
+        <div style="display:flex;gap:6px;align-items:center">
+          ${unenrollBtn}
+          ${actionBtn}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function fileKind(name){
+  const ext = String(name).split('.').pop().toLowerCase();
+  if (ext==='pdf') return {cls:'pdf', icon:'fa-file-pdf', ext:'PDF'};
+  if (ext==='doc'||ext==='docx') return {cls:'doc', icon:'fa-file-word', ext:'Word'};
+  if (ext==='ppt'||ext==='pptx') return {cls:'ppt', icon:'fa-file-powerpoint', ext:'PPT'};
+  if (ext==='mp4'||ext==='mp3') return {cls:'video', icon:'fa-circle-play', ext:ext.toUpperCase()};
+  return {cls:'pdf', icon:'fa-file', ext:ext.toUpperCase()};
+}
+
+function courseRow(c){
+  const k = fileKind(c.original_name);
+  const url = 'download.php?type=course&id=' + c.id;
+  const done = Number(c.completed) === 1;
+  return `
+  <div class="course-item">
+    <div class="file-icon ${k.cls}"><i class="fa-solid ${k.icon}"></i></div>
+    <div class="course-info">
+      <h4>${esc(c.title)}${Number(c.is_new)===1 ? '<span class="new-badge">Nouveau</span>' : ''}</h4>
+      <p>${esc(c.module_title)} · ${k.ext} · ${esc(c.teacher_name)} · ${esc(c.created_at)}</p>
+    </div>
+    <button type="button" class="done-btn ${done ? 'is-done' : ''}" onclick="toggleCourseProgress(${c.id})">
+      <i class="fa-solid ${done ? 'fa-circle-check' : 'fa-regular fa-circle'}"></i> ${done ? 'Terminé' : 'Marquer lu'}
+    </button>
+    <button type="button" class="done-btn" onclick="ustoPreviewCourse(${c.id}, '${esc(c.title)}', '${esc(c.original_name)}')">
+      <i class="fa-solid fa-eye"></i> Aperçu
+    </button>
+    <a class="download-btn" href="${url}" target="_blank" rel="noopener"><i class="fa-solid fa-download"></i> Télécharger</a>
+  </div>`;
+}
+
+async function toggleCourseProgress(courseId){
+  try {
+    const res = await apiPost('toggle_progress', { course_id: courseId });
+    const target = allCourses.find(c => String(c.id) === String(courseId));
+    if (target) target.completed = res.completed ? 1 : 0;
+    renderStudent();
+  } catch (err) { showToast(err.message); }
+}
+
+function setResTab(modId, tabName){
+  resTabs[modId] = tabName;
+  renderStudent();
+}
+
+async function submitStudentTp(e, assignmentId){
+  e.preventDefault();
+  const form = e.target;
+  const fileInput = form.querySelector('input[type=file]');
+  const noteInput = form.querySelector('input[type=text]');
+  if (!fileInput.files[0]) { showToast('Sélectionnez un fichier à remettre.'); return; }
+  const fd = new FormData();
+  fd.append('assignment_id', assignmentId);
+  fd.append('note', noteInput.value.trim());
+  fd.append('file', fileInput.files[0]);
+  if (STUDENT_CSRF) fd.append('csrf_token', STUDENT_CSRF);
+  const btn = form.querySelector('button[type=submit]');
+  btn.disabled = true; btn.textContent = 'Envoi...';
+  try {
+    const headers = STUDENT_CSRF ? {'X-CSRF-Token': STUDENT_CSRF} : {};
+    const r = await fetch(API_URL + '?action=submit_assignment', {method:'POST', headers, body:fd, credentials:'same-origin'});
+    const j = await r.json();
+    if (!r.ok || !j.success) throw new Error(j.message || 'Erreur');
+    showToast(j.message);
+    await loadData();
+  } catch (err) { showToast(err.message); }
+  finally { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-upload"></i> Remettre'; }
+}
+
+function formatTimer(sec){
+  const s = Math.max(0, Math.floor(sec));
+  const mm = String(Math.floor(s / 60)).padStart(2, '0');
+  const ss = String(s % 60).padStart(2, '0');
+  return `${mm}:${ss}`;
+}
+
+function stopQuizTimer(){
+  if (quizTimerInterval) {
+    clearInterval(quizTimerInterval);
+    quizTimerInterval = null;
+  }
+}
+
+function updateQuizTimerDisplay(){
+  const badge = document.getElementById('quizTimerBadge');
+  const txt = document.getElementById('quizTimerText');
+  if (!badge || !txt) return;
+  txt.textContent = formatTimer(quizRemainingSec);
+  const urgent = quizRemainingSec <= 60;
+  badge.classList.toggle('urgent', urgent);
+  if (urgent && !quizUrgentWarned && quizRemainingSec > 0) {
+    quizUrgentWarned = true;
+    if (typeof window.ustoPlayNotifSound === 'function') window.ustoPlayNotifSound('error');
+    showToast('Attention : il vous reste moins d’une minute !', true);
+  }
+}
+
+function openStudentQuiz(quizId){
+  const qz = allQuizzes.find(x => String(x.id) === String(quizId));
+  if (!qz) return;
+  stopQuizTimer();
+  activeQuiz = qz;
+  quizUrgentWarned = false;
+  const durMin = Number(qz.duration_minutes || 0);
+  document.getElementById('quizModalTitle').textContent = qz.title;
+  document.getElementById('quizModalSub').textContent = qz.module_title + ' · ' + qz.question_count + ' question(s)' + (durMin > 0 ? ` · ${durMin} min` : ' · Sans limite');
+  const scoreBox = document.getElementById('studentQuizScore');
+  scoreBox.style.display = 'none';
+  document.getElementById('studentQuizSubmitBtn').style.display = '';
+  document.getElementById('studentQuizQuestions').innerHTML = (qz.questions || []).map((q, qi) => `
+    <div class="qz-q" data-qi="${qi}">
+      <strong style="display:block;font-size:13px;color:var(--navy);margin-bottom:6px">${qi+1}. ${esc(q.question)}</strong>
+      ${(q.options || []).map((opt, oi) => `
+        <label class="qz-opt" data-oi="${oi}">
+          <input type="radio" name="sq_${qi}" value="${oi}">
+          <span>${esc(opt)}</span>
+        </label>`).join('')}
+    </div>`).join('');
+
+  const timerBadge = document.getElementById('quizTimerBadge');
+  if (durMin > 0) {
+    quizRemainingSec = durMin * 60;
+    timerBadge.style.display = 'inline-flex';
+    updateQuizTimerDisplay();
+    quizTimerInterval = setInterval(() => {
+      quizRemainingSec--;
+      updateQuizTimerDisplay();
+      if (quizRemainingSec <= 0) {
+        stopQuizTimer();
+        submitStudentQuiz(true);
+      }
+    }, 1000);
+  } else {
+    timerBadge.style.display = 'none';
+    timerBadge.classList.remove('urgent');
+  }
+  document.getElementById('quizOverlay').classList.add('open');
+}
+function closeStudentQuizModal(){
+  stopQuizTimer();
+  document.getElementById('quizOverlay').classList.remove('open');
+  activeQuiz = null;
+}
+
+async function submitStudentQuiz(autoSubmit = false){
+  if (!activeQuiz) return;
+  const answers = (activeQuiz.questions || []).map((_, qi) => {
+    const checked = document.querySelector(`input[name="sq_${qi}"]:checked`);
+    return checked ? Number(checked.value) : -1;
+  });
+  if (!autoSubmit && answers.includes(-1)) {
+    showToast('Veuillez répondre à toutes les questions avant de valider.', true);
+    return;
+  }
+  stopQuizTimer();
+  try {
+    const res = await apiPost('submit_quiz', { quiz_id: activeQuiz.id, answers });
+    const scoreBox = document.getElementById('studentQuizScore');
+    scoreBox.textContent = (autoSubmit ? 'Temps écoulé ! Réponses envoyées automatiquement — ' : '') + `Votre score : ${res.score} / ${res.total}`;
+    scoreBox.style.display = 'block';
+    document.getElementById('studentQuizSubmitBtn').style.display = 'none';
+    (res.correct_answers || []).forEach((corrIdx, qi) => {
+      const qEl = document.querySelector(`.qz-q[data-qi="${qi}"]`);
+      if (!qEl) return;
+      qEl.querySelectorAll('.qz-opt').forEach(optEl => {
+        const oi = Number(optEl.dataset.oi);
+        if (oi === corrIdx) optEl.classList.add('right');
+        else if (oi === answers[qi]) optEl.classList.add('wrong');
+      });
+    });
+    showToast(`Quiz terminé : ${res.score} / ${res.total}`);
+    await loadData();
+  } catch (err) { showToast(err.message, true); }
+}
+
+document.getElementById('studentQuizForm').addEventListener('submit', e => {
+  e.preventDefault();
+  submitStudentQuiz(false);
+});
+
+function renderStudent(){
+  const allMods = allModules();
+  const enrolledMods = allMods.filter(m => m.is_enrolled);
+  const enrolledIds = new Set(enrolledMods.map(m => String(m.id)));
+  const enrolledCourses = allCourses.filter(c => enrolledIds.has(String(c.module_id)));
+
+  const catalogMods = visibleCatalogModules();
+
+  document.getElementById('statModules').textContent = enrolledMods.length;
+  document.getElementById('statCourses').textContent = enrolledCourses.length;
+  document.getElementById('modulesCount').textContent = catalogMods.length + (catalogMods.length > 1 ? ' modules' : ' module');
+
+  const noEnrolledHtml = emptyState(
+    'fa-compass',
+    "Vous n'êtes inscrit à aucun module pour le moment.",
+    `<button class="cta-btn" onclick="showPage('modules')"><i class="fa-solid fa-compass"></i> Explorer les modules et m'inscrire</button>`
+  );
+
+  // Tableau de bord : UNIQUEMENT les modules inscrits
+  document.getElementById('dashModules').innerHTML = enrolledMods.length
+    ? enrolledMods.map((m,i) => moduleCard(m, i, true)).join('')
+    : noEnrolledHtml;
+
+  // Explorer les modules : catalogue filtrable avec bouton Inscrire / Consulter
+  const noCatalogHtml = emptyState('fa-layer-group', 'Aucun module disponible pour cette sélection.');
+  document.getElementById('modulesGrid').innerHTML = catalogMods.length
+    ? catalogMods.map((m,i) => moduleCard(m, i, false)).join('')
+    : noCatalogHtml;
+
+  // Mes Ressources : uniquement les modules inscrits avec Cours + Devoirs/TP + Quiz/QCM
+  document.getElementById('resourcesContainer').innerHTML = enrolledMods.length ? enrolledMods.map((m,i) => {
+    const cs = coursesOf(m.id);
+    const tps = allAssignments.filter(a => String(a.module_id) === String(m.id));
+    const qzs = allQuizzes.filter(q => String(q.module_id) === String(m.id));
+    const tab = resTabs[m.id] || 'courses';
+    const open = openModules.has('mod-' + m.id) ? ' open' : '';
+
+    let inner = '';
+    if (tab === 'courses') {
+      inner = cs.length ? cs.map(courseRow).join('') : emptyState('fa-folder-open', 'Aucun cours dans ce module.');
+    } else if (tab === 'assignments') {
+      inner = tps.length ? tps.map(a => `
+        <div class="tp-card">
+          <div class="tp-top">
+            <div>
+              <strong style="font-size:13px;color:var(--navy)">${esc(a.title)}</strong>
+              <p style="font-size:11px;color:var(--muted);margin-top:3px">${a.description ? esc(a.description) + ' · ' : ''}${a.due_date ? 'À rendre avant le ' + esc(a.due_date) : 'Sans date limite'}</p>
+            </div>
+            ${a.my_submission
+              ? `<span class="tp-status"><i class="fa-solid fa-circle-check"></i> Remis : ${esc(a.my_submission.original_name)}</span>`
+              : `<span class="lock-tag"><i class="fa-solid fa-clock"></i> À remettre</span>`}
+          </div>
+          <form class="tp-form" onsubmit="submitStudentTp(event, ${a.id})">
+            <input type="file" required accept=".pdf,.doc,.docx,.zip,.rar,.ppt,.pptx,.txt">
+            <input type="text" placeholder="Commentaire / binôme (optionnel)">
+            <button type="submit" class="enroll-btn"><i class="fa-solid fa-upload"></i> ${a.my_submission ? 'Remplacer mon fichier' : 'Remettre'}</button>
+            ${a.my_submission ? `<a class="download-btn" href="download.php?type=submission&id=${a.my_submission.id}" target="_blank" rel="noopener"><i class="fa-solid fa-eye"></i> Mon dépôt</a>` : ''}
+          </form>
+        </div>`).join('') : emptyState('fa-clipboard-list', 'Aucun devoir / TP pour ce module.');
+    } else {
+      inner = qzs.length ? qzs.map(q => `
+        <div class="qz-card">
+          <div class="qz-top">
+            <div>
+              <strong style="font-size:13px;color:var(--navy)">${esc(q.title)}</strong>
+              <p style="font-size:11px;color:var(--muted);margin-top:3px">${q.question_count} question(s) · <i class="fa-solid fa-stopwatch"></i> ${Number(q.duration_minutes) > 0 ? Number(q.duration_minutes) + ' min' : 'Sans limite'}${q.description ? ' · ' + esc(q.description) : ''}</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              ${q.my_attempt ? `<span class="tp-status"><i class="fa-solid fa-star"></i> Score : ${q.my_attempt.score} / ${q.my_attempt.total}</span>` : ''}
+              <button type="button" class="enroll-btn" onclick="openStudentQuiz(${q.id})"><i class="fa-solid fa-play"></i> ${q.my_attempt ? 'Refaire' : 'Passer le quiz'}</button>
+            </div>
+          </div>
+        </div>`).join('') : emptyState('fa-list-check', 'Aucun quiz QCM pour ce module.');
+    }
+
+    return `
+    <div class="resource-module${open}" id="mod-${m.id}">
+      <div class="resource-module-header" onclick="toggleResource('mod-${m.id}')">
+        <div>
+          <h3><i class="fa-solid ${MODULE_ICONS[i % 4]}"></i> ${esc(m.title)}</h3>
+          <p>${esc(m.specialty_name)} (${esc(m.year_code)}) · Enseignant : <strong>${esc(m.teacher_name || 'Enseignant')}</strong> · ${cs.length} cours · ${tps.length} TP · ${qzs.length} quiz</p>
+        </div>
+        <i class="fa-solid fa-chevron-down"></i>
+      </div>
+      <div class="resource-list">
+        <div class="res-tabs">
+          <button type="button" class="res-tab ${tab==='courses'?'active':''}" onclick="setResTab(${m.id},'courses')">Cours (${cs.length})</button>
+          <button type="button" class="res-tab ${tab==='assignments'?'active':''}" onclick="setResTab(${m.id},'assignments')">Devoirs / TP (${tps.length})</button>
+          <button type="button" class="res-tab ${tab==='quizzes'?'active':''}" onclick="setResTab(${m.id},'quizzes')">Quiz / QCM (${qzs.length})</button>
+        </div>
+        ${inner}
+      </div>
+    </div>`;
+  }).join('') : `<div class="panel">${noEnrolledHtml}</div>`;
+
+  document.getElementById('latestCourses').innerHTML = enrolledCourses.length
+    ? enrolledCourses.slice(0, 5).map(courseRow).join('')
+    : emptyState('fa-folder-open', 'Inscrivez-vous à un module pour voir ses cours récents ici.');
+}
+
+async function loadData(){
+  try {
+    const [cat, crs, asg, qzs] = await Promise.all([
+      apiGet('catalog'),
+      apiGet('courses'),
+      apiGet('assignments'),
+      apiGet('quizzes')
+    ]);
+    faculties = cat.faculties || [];
+    allCourses = crs.courses || [];
+    allAssignments = asg.assignments || [];
+    allQuizzes = qzs.quizzes || [];
+    fillCascade();
+    fillStudentTimetableCascade();
+    renderStudent();
+    renderStudentTimetables();
+  } catch (err) {
+    document.getElementById('dashModules').innerHTML = emptyState('fa-triangle-exclamation', esc(err.message));
+  }
+}
+
+[facSel, depSel, sysSel, yearSel, specSel].forEach(el => el.addEventListener('change', () => {
+  fillCascade();
+  renderStudent();
+}));
+
+/* EMPLOIS DU TEMPS ETUDIANT */
+const ttStuFac = document.getElementById('ttStuFac');
+const ttStuDep = document.getElementById('ttStuDep');
+const ttStuSys = document.getElementById('ttStuSys');
+const ttStuYear = document.getElementById('ttStuYear');
+const ttStuSpec = document.getElementById('ttStuSpec');
+
+function formatTtSize(bytes){
+  const b = Number(bytes || 0);
+  if (b >= 1024 * 1024) return (b / (1024 * 1024)).toFixed(1) + ' Mo';
+  if (b >= 1024) return Math.round(b / 1024) + ' Ko';
+  return b ? b + ' o' : 'PDF';
+}
+
+function fillStudentTimetableCascade(){
+  if (!ttStuFac) return;
+  const curF = ttStuFac.value;
+  ttStuFac.innerHTML = '<option value="">Toutes</option>' + faculties.map(f => `<option value="${f.id}">${esc(f.name)}</option>`).join('');
+  if (faculties.some(f => String(f.id) === curF)) ttStuFac.value = curF;
+
+  const deps = [];
+  faculties.filter(f => !ttStuFac.value || String(f.id) === ttStuFac.value).forEach(f => (f.departments||[]).forEach(d => deps.push(d)));
+  const curD = ttStuDep.value;
+  ttStuDep.innerHTML = '<option value="">Tous</option>' + deps.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join('');
+  if (deps.some(d => String(d.id) === curD)) ttStuDep.value = curD;
+
+  const sysCodes = new Map();
+  deps.filter(d => !ttStuDep.value || String(d.id) === ttStuDep.value).forEach(d => (d.systems||[]).forEach(s => sysCodes.set(s.code, s.label)));
+  const curS = ttStuSys.value;
+  ttStuSys.innerHTML = '<option value="">Tous</option>' + [...sysCodes.entries()].map(([c,l]) => `<option value="${c}">${esc(l)}</option>`).join('');
+  if (sysCodes.has(curS)) ttStuSys.value = curS;
+
+  const yCodes = new Map();
+  deps.filter(d => !ttStuDep.value || String(d.id) === ttStuDep.value)
+    .forEach(d => (d.systems||[]).filter(s => !ttStuSys.value || s.code === ttStuSys.value)
+      .forEach(s => (s.years||[]).forEach(y => yCodes.set(y.code, y.label))));
+  const curY = ttStuYear.value;
+  ttStuYear.innerHTML = '<option value="">Toutes</option>' + [...yCodes.entries()].map(([c,l]) => `<option value="${c}">${esc(c)} — ${esc(l)}</option>`).join('');
+  if (yCodes.has(curY)) ttStuYear.value = curY;
+
+  const specs = [];
+  deps.filter(d => !ttStuDep.value || String(d.id) === ttStuDep.value)
+    .forEach(d => (d.systems||[]).filter(s => !ttStuSys.value || s.code === ttStuSys.value)
+      .forEach(s => (s.years||[]).filter(y => !ttStuYear.value || y.code === ttStuYear.value)
+        .forEach(y => (y.specialties||[]).forEach(sp => specs.push({...sp, year_code:y.code})))));
+  const curSp = ttStuSpec.value;
+  ttStuSpec.innerHTML = '<option value="">Toutes</option>' + specs.map(sp => `<option value="${sp.id}">${esc(sp.name)} (${esc(sp.year_code)})</option>`).join('');
+  if (specs.some(sp => String(sp.id) === curSp)) ttStuSpec.value = curSp;
+}
+
+function resetStudentTimetableFilters(){
+  [ttStuFac, ttStuDep, ttStuSys, ttStuYear, ttStuSpec].forEach(sel => { if (sel) sel.value = ''; });
+  stuTtSemFilter = 'all';
+  stuTtQuery = '';
+  studentSearchQueries.timetables = '';
+  if (activeStudentPage === 'timetables') {
+    const g = document.getElementById('globalSearch');
+    const c = document.getElementById('clearSearchBtn');
+    if (g) g.value = '';
+    if (c) c.style.display = 'none';
+  }
+  document.querySelectorAll('#ttStuSemChips .chipf').forEach(b => b.classList.toggle('on', b.dataset.sem === 'all'));
+  fillStudentTimetableCascade();
+  renderStudentTimetables();
+}
+
+function renderStudentTimetables(){
+  const grid = document.getElementById('studentTimetablesGrid');
+  if (!grid) return;
+
+  const totalEl = document.getElementById('stuTtTotal');
+  const impairEl = document.getElementById('stuTtImpair');
+  const pairEl = document.getElementById('stuTtPair');
+  const specsEl = document.getElementById('stuTtSpecs');
+  if (totalEl) totalEl.textContent = allTimetables.length;
+  if (impairEl) impairEl.textContent = allTimetables.filter(t => t.semester === 'impair').length;
+  if (pairEl) pairEl.textContent = allTimetables.filter(t => t.semester === 'pair').length;
+  if (specsEl) specsEl.textContent = new Set(allTimetables.map(t => t.specialty_id)).size;
+
+  const filtered = allTimetables.filter(t =>
+    (!ttStuFac?.value || String(t.faculty_id) === ttStuFac.value) &&
+    (!ttStuDep?.value || String(t.department_id) === ttStuDep.value) &&
+    (!ttStuSys?.value || t.system_code === ttStuSys.value) &&
+    (!ttStuYear?.value || t.year_code === ttStuYear.value) &&
+    (!ttStuSpec?.value || String(t.specialty_id) === ttStuSpec.value) &&
+    (stuTtSemFilter === 'all' || t.semester === stuTtSemFilter) &&
+    (!stuTtQuery || `${t.title||''} ${t.specialty_name||''} ${t.year_code||''} ${t.department_name||''} ${t.faculty_name||''} ${t.original_name||''}`.toLowerCase().includes(stuTtQuery))
+  );
+
+  const countEl = document.getElementById('stuTtCount');
+  if (countEl) countEl.textContent = filtered.length + (filtered.length > 1 ? ' emplois' : ' emploi');
+
+  if (!filtered.length) {
+    grid.innerHTML = emptyState('fa-calendar-xmark', 'Aucun emploi du temps PDF disponible pour cette sélection.');
+    return;
+  }
+
+  grid.innerHTML = filtered.map(tt => {
+    const isPair = tt.semester === 'pair';
+    const semLabel = isPair ? 'Semestre Pair' : 'Semestre Impair';
+    const ttTitle = tt.title || ('Emploi du temps — ' + tt.specialty_name);
+    const dlUrl = 'download.php?type=timetable&id=' + tt.id;
+    return `
+      <article class="usto-tt-card">
+        <div class="usto-tt-top">
+          <div class="usto-tt-ico"><i class="fa-solid fa-file-pdf"></i></div>
+          <div class="usto-tt-badges">
+            <span class="usto-tt-year">${esc(tt.year_code)} · ${esc(tt.system_code || '')}</span>
+            <span class="usto-tt-sem ${isPair ? 'pair' : 'impair'}">${semLabel}</span>
+          </div>
+        </div>
+        <h4>${esc(ttTitle)}</h4>
+        <div class="usto-tt-meta">
+          <span><i class="fa-solid fa-building-columns"></i> ${esc(tt.faculty_name)} · ${esc(tt.department_name)}</span>
+          <span><i class="fa-solid fa-graduation-cap"></i> <strong>${esc(tt.specialty_name)}</strong> (${esc(tt.year_label || tt.year_code)})</span>
+        </div>
+        <div class="usto-tt-file">
+          <i class="fa-solid fa-paperclip"></i>
+          <span>${esc(tt.original_name)}</span>
+          <small style="margin-left:auto;color:var(--muted)">${formatTtSize(tt.file_size)}</small>
+        </div>
+        <div class="usto-tt-actions">
+          <button type="button" class="done-btn" onclick="ustoPreviewTimetable(${tt.id}, '${esc(ttTitle)}', '${esc(tt.original_name)}')">
+            <i class="fa-solid fa-eye"></i> Aperçu PDF
+          </button>
+          <a class="download-btn" href="${dlUrl}" download="${esc(tt.original_name)}" target="_blank" rel="noopener">
+            <i class="fa-solid fa-download"></i> Télécharger PDF
+          </a>
+        </div>
+      </article>`;
+  }).join('');
+}
+
+async function loadTimetables(){
+  try {
+    const j = await apiGet('timetables');
+    allTimetables = j.timetables || [];
+    renderStudentTimetables();
+  } catch (err) {
+    const grid = document.getElementById('studentTimetablesGrid');
+    if (grid) grid.innerHTML = emptyState('fa-triangle-exclamation', esc(err.message));
+  }
+}
+
+[ttStuFac, ttStuDep, ttStuSys, ttStuYear, ttStuSpec].forEach(el => el?.addEventListener('change', () => {
+  fillStudentTimetableCascade();
+  renderStudentTimetables();
+}));
+document.getElementById('ttStuSemChips')?.addEventListener('click', e => {
+  const btn = e.target.closest('.chipf');
+  if (!btn) return;
+  stuTtSemFilter = btn.dataset.sem || 'all';
+  document.querySelectorAll('#ttStuSemChips .chipf').forEach(b => b.classList.toggle('on', b === btn));
+  renderStudentTimetables();
+});
+
+/* CALENDRIER & ANNONCES & PROFIL */
+let currentMonth = new Date().getMonth(), currentYear = new Date().getFullYear(), calEvents = [];
+const MONTHS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+function renderCalendar(){
+  document.getElementById('calendarTitle').textContent = MONTHS[currentMonth] + ' ' + currentYear;
+  const grid = document.getElementById('calendarGrid'); grid.innerHTML = '';
+  ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].forEach(d => { const c = document.createElement('div'); c.className='calendar-day head'; c.textContent=d; grid.appendChild(c); });
+  const first = (new Date(currentYear, currentMonth, 1).getDay() + 6) % 7;
+  const days = new Date(currentYear, currentMonth + 1, 0).getDate();
+  for (let i=0; i<first; i++) { const c = document.createElement('div'); c.className='calendar-day'; grid.appendChild(c); }
+  for (let d=1; d<=days; d++) {
+    const c = document.createElement('div'); c.className='calendar-day'; c.innerHTML = `<strong>${d}</strong>`;
+    const key = `${currentYear}-${String(currentMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    calEvents.filter(e => e.date === key).forEach(e => { const ev = document.createElement('div'); ev.className='calendar-event'; ev.textContent=e.title; c.appendChild(ev); });
+    grid.appendChild(c);
+  }
+}
+function changeMonth(dir){ currentMonth += dir; if (currentMonth>11){currentMonth=0;currentYear++} if(currentMonth<0){currentMonth=11;currentYear--} renderCalendar(); }
+async function loadEvents(){
+  try {
+    const j = await apiGet('events');
+    calEvents = j.events || [];
+    const today = new Date().toISOString().slice(0,10);
+    const up = calEvents.filter(e => e.date >= today);
+    document.getElementById('statEvents').textContent = up.length;
+    const html = up.length ? up.slice(0,6).map(e => `<div class="event-item"><div class="event-date"><strong>${e.date.slice(8)}</strong><span>${e.date.slice(5,7)}</span></div><div class="event-info"><h4>${esc(e.title)}${e.module_title ? `<span class="mod-pill">${esc(e.module_title)}</span>` : ''}</h4><p>${esc(e.start||'Journée')} ${e.place?'· '+esc(e.place):''}</p></div></div>`).join('') : emptyState('fa-calendar-days', 'Aucun événement à venir.');
+    document.getElementById('dashEvents').innerHTML = html;
+    document.getElementById('calUpcoming').innerHTML = html;
+    renderCalendar();
+  } catch {}
+}
+let allStudentAnnouncements = [];
+let stuAnnFilter = 'all';
+let stuAnnQuery = '';
+
+function renderStudentAnnouncements(){
+  const totalEl = document.getElementById('stuAnnTotal');
+  const prioEl = document.getElementById('stuAnnPriority');
+  const modEl = document.getElementById('stuAnnModules');
+  if (totalEl) totalEl.textContent = allStudentAnnouncements.length;
+  if (prioEl) prioEl.textContent = allStudentAnnouncements.filter(a => Number(a.pin)===1 || a.imp==='Importante' || a.imp==='Urgente').length;
+  if (modEl) modEl.textContent = allStudentAnnouncements.filter(a => !!a.module_title).length;
+
+  const list = [...allStudentAnnouncements]
+    .filter(a => {
+      if (stuAnnFilter === 'pinned') return Number(a.pin) === 1;
+      if (stuAnnFilter === 'priority') return a.imp === 'Importante' || a.imp === 'Urgente';
+      if (stuAnnFilter === 'module') return !!a.module_title;
+      return true;
+    })
+    .filter(a => !stuAnnQuery || ((a.title||'') + ' ' + (a.body||'') + ' ' + (a.author||'') + ' ' + (a.module_title||'')).toLowerCase().includes(stuAnnQuery))
+    .sort((a,b) => Number(b.pin||0) - Number(a.pin||0) || Number(b.ts||0) - Number(a.ts||0));
+
+  const container = document.getElementById('announcementsList');
+  if (!container) return;
+  if (!list.length) {
+    container.innerHTML = `<div class="panel">${emptyState('fa-envelope-open', 'Aucune annonce disponible pour cette sélection.')}</div>`;
+    return;
+  }
+  container.innerHTML = list.map(a => {
+    const imp = a.imp || 'Normale';
+    const ico = imp === 'Urgente' ? 'fa-triangle-exclamation' : imp === 'Importante' ? 'fa-bullhorn' : 'fa-circle-info';
+    const pinned = Number(a.pin) === 1;
+    const dt = a.ts ? new Date(Number(a.ts)).toLocaleString('fr-FR', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '';
+    return `
+      <article class="usto-ann-card ${esc(imp)}">
+        <div class="usto-ann-ico"><i class="fa-solid ${ico}"></i></div>
+        <div class="usto-ann-body">
+          <div class="usto-ann-head">
+            ${pinned ? '<span class="usto-ann-pill pinned"><i class="fa-solid fa-thumbtack"></i> Épinglée</span>' : ''}
+            <h4>${esc(a.title)}</h4>
+            <span class="usto-ann-pill ${esc(imp)}">${esc(imp)}</span>
+            ${a.module_title ? `<span class="usto-ann-pill"><i class="fa-solid fa-book"></i> ${esc(a.module_title)}</span>` : ''}
+          </div>
+          <p class="usto-ann-text">${esc(a.body)}</p>
+          <div class="usto-ann-meta">
+            <span><i class="fa-solid fa-user-tie"></i> ${esc(a.author || 'Administration')}</span>
+            <span>•</span>
+            <span><i class="fa-regular fa-clock"></i> ${esc(dt)}</span>
+          </div>
+        </div>
+      </article>`;
+  }).join('');
+}
+
+document.getElementById('stuAnnFilters')?.addEventListener('click', e => {
+  const btn = e.target.closest('.chipf');
+  if (!btn) return;
+  stuAnnFilter = btn.dataset.filter || 'all';
+  document.querySelectorAll('#stuAnnFilters .chipf').forEach(b => b.classList.toggle('on', b === btn));
+  renderStudentAnnouncements();
+});
+
+async function loadAnnouncements(){
+  try {
+    const j = await apiGet('announcements', '&audience=etudiants');
+    const list = j.announcements || [];
+    allStudentAnnouncements = list;
+    document.getElementById('statAnnouncements').textContent = list.length;
+    const annBadge = document.getElementById('annBadge');
+    const annBell = document.getElementById('annBell');
+    if (annBadge) { annBadge.textContent = list.length; annBadge.style.display = list.length > 0 ? 'inline-flex' : 'none'; }
+    if (annBell) { annBell.textContent = list.length; annBell.style.display = list.length > 0 ? 'flex' : 'none'; }
+    renderStudentAnnouncements();
+  } catch {}
+}
+let studentCsrfToken = '';
+
+async function loadProfile(){
+  try {
+    const r = await fetch('api/profil.php', {credentials:'same-origin', cache:'no-store'});
+    const j = await r.json();
+    if (r.status === 401 || j.session_invalidated) {
+      location.replace('connecter.html');
+      return;
+    }
+    if (!r.ok || !j.success) return;
+    if (j.csrf_token) studentCsrfToken = j.csrf_token;
+    const p = j.profile, full = `${p.prenom||''} ${p.nom||''}`.trim();
+    document.getElementById('topName').textContent = full;
+    document.getElementById('profFullName').textContent = full;
+    document.getElementById('profNom').textContent = p.nom || '—';
+    document.getElementById('profPrenom').textContent = p.prenom || '—';
+    document.getElementById('profMatricule').textContent = p.matricule_bac || '—';
+    document.getElementById('profEmail').textContent = p.email || '—';
+    const specEl = document.getElementById('profSpecialite');
+    if (specEl) specEl.textContent = p.specialty_name || 'Non définie';
+    document.getElementById('profInitials').textContent = ((p.prenom||'?')[0]+(p.nom||'')[0]).toUpperCase();
+  } catch {}
+}
+
+(function initStudentSecurityForm(){
+  const newPwd = document.getElementById('stuNewPwd');
+  const rulesBox = document.getElementById('stuPwdRules');
+  const form = document.getElementById('studentPwdForm');
+  const msgEl = document.getElementById('stuPwdMsg');
+  const btn = document.getElementById('stuPwdBtn');
+  if (!form || !newPwd || !rulesBox) return;
+
+  const syncRules = () => {
+    if (typeof window.ustoRenderPasswordRules === 'function') {
+      window.ustoRenderPasswordRules(rulesBox, newPwd.value);
+    }
+  };
+  document.addEventListener('DOMContentLoaded', syncRules);
+  setTimeout(syncRules, 0);
+  newPwd.addEventListener('input', syncRules);
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const cur = document.getElementById('stuCurPwd').value;
+    const np = newPwd.value;
+    const cp = document.getElementById('stuConfPwd').value;
+    if (window.ustoSetPwdMsg) window.ustoSetPwdMsg(msgEl, '', false);
+
+    if (!cur || !np || !cp) {
+      if (window.ustoSetPwdMsg) window.ustoSetPwdMsg(msgEl, 'Veuillez remplir tous les champs.', false);
+      return;
+    }
+    if (np !== cp) {
+      if (window.ustoSetPwdMsg) window.ustoSetPwdMsg(msgEl, 'La confirmation ne correspond pas au nouveau mot de passe.', false);
+      return;
+    }
+    if (typeof window.ustoIsPasswordPolicyMet === 'function' && !window.ustoIsPasswordPolicyMet(np)) {
+      if (window.ustoSetPwdMsg) window.ustoSetPwdMsg(msgEl, 'Le nouveau mot de passe ne respecte pas tous les critères de sécurité.', false);
+      return;
+    }
+
+    btn.disabled = true;
+    try {
+      const r = await fetch('api/profil.php', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': studentCsrfToken
+        },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          action: 'change_password',
+          csrf_token: studentCsrfToken,
+          current_password: cur,
+          new_password: np,
+          confirm_password: cp
+        })
+      });
+      const j = await r.json();
+      if (r.status === 401 || j.session_invalidated) {
+        location.replace('connecter.html');
+        return;
+      }
+      if (!r.ok || !j.success) throw new Error(j.message || 'Impossible de mettre à jour le mot de passe.');
+      if (j.csrf_token) studentCsrfToken = j.csrf_token;
+      form.reset();
+      syncRules();
+      if (window.ustoSetPwdMsg) window.ustoSetPwdMsg(msgEl, j.message || 'Mot de passe mis à jour.', true);
+      if (window.ustoToast) window.ustoToast('Mot de passe mis à jour avec succès.');
+    } catch (err) {
+      if (window.ustoSetPwdMsg) window.ustoSetPwdMsg(msgEl, err.message || 'Erreur lors de la mise à jour.', false);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+})();
+
+function applyGlobalSearch(){
+  const inp = document.getElementById('globalSearch');
+  const clearBtn = document.getElementById('clearSearchBtn');
+  const raw = inp ? inp.value : '';
+  studentSearchQueries[activeStudentPage] = raw;
+  const q = raw.toLowerCase().trim();
+  if (clearBtn) clearBtn.style.display = q ? 'inline-flex' : 'none';
+  if (activeStudentPage === 'timetables') {
+    stuTtQuery = q;
+    renderStudentTimetables();
+    return;
+  }
+  if (activeStudentPage === 'announcements') {
+    stuAnnQuery = q;
+    renderStudentAnnouncements();
+    return;
+  }
+  document.querySelectorAll('.module-card, .resource-module, .course-item').forEach(el => {
+    const match = !q || el.textContent.toLowerCase().includes(q);
+    el.style.display = match ? '' : 'none';
+  });
+}
+
+document.getElementById('globalSearch').addEventListener('input', applyGlobalSearch);
+document.getElementById('clearSearchBtn')?.addEventListener('click', () => {
+  const inp = document.getElementById('globalSearch');
+  if (inp) { inp.value = ''; inp.focus(); }
+  applyGlobalSearch();
+});
+
+async function bootStudent(){
+  try {
+    const me = await apiGet('me');
+    if (!me.authenticated || !me.user || me.user.role !== 'etudiant') {
+      location.replace('connecter.html');
+      return;
+    }
+    if (me.csrf_token) STUDENT_CSRF = me.csrf_token;
+  } catch {
+    location.replace('connecter.html');
+    return;
+  }
+  renderCalendar();
+  loadData();
+  loadTimetables();
+  loadEvents();
+  loadAnnouncements();
+  loadProfile();
+}
+bootStudent();
+</script>
+</body>
+</html>

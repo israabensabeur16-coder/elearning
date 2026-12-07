@@ -1,0 +1,2464 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Espace Administrateur - USTO Learning</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="assets/usto_i18n.js" defer></script>
+<script src="assets/usto_ui.js" defer></script>
+
+<style>
+:root{
+--navy:#172554;--blue:#1D4ED8;--blue2:#2563EB;
+--light:#DBEAFE;--bg:#f3f6fc;--border:#d6def7;
+--text:#172554;--muted:#5b6b92;--white:#fff;
+--green:#16834c;--red:#dc2626;--orange:#d97706;--purple:#7c3aed
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Plus Jakarta Sans','DM Sans',sans-serif;background:var(--bg);color:var(--text)}
+
+.sidebar{
+width:262px;height:100vh;position:fixed;left:0;top:0;
+z-index:100;background:linear-gradient(180deg,#172554,#1e3a8a);
+color:white;padding:18px 10px;display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none
+}
+.sidebar::-webkit-scrollbar{display:none}
+.search-box.hide-search{display:none !important}
+.logo{display:flex;align-items:center;gap:12px;padding:4px 14px 20px}
+.logo i{font-size:38px}
+.logo span{font-size:20px;font-weight:800;line-height:1.15}
+.menu{display:flex;flex-direction:column;gap:4px}
+.menu a{
+min-height:44px;padding:8px 14px;display:flex;align-items:center;
+gap:12px;border-radius:11px;color:#f1f5ff;text-decoration:none;
+font-size:13px;font-weight:600;transition:.18s;cursor:pointer;position:relative
+}
+.menu a i{width:20px;text-align:center;font-size:16px;flex-shrink:0}
+.menu a:hover{background:#ffffff1f}
+.menu a.active{background:linear-gradient(90deg,#1D4ED8,#3b82f6);box-shadow:0 4px 12px #0003}
+.menu-badge{
+margin-left:auto;background:#ef4444;border-radius:20px;color:#fff;
+min-width:20px;height:20px;display:flex;justify-content:center;
+align-items:center;font-size:11px;padding:0 6px
+}
+.sidebar-bottom{margin-top:auto;padding-top:10px}
+.sidebar-divider{height:1px;background:#ffffff33;margin:10px 8px}
+
+.main{margin-left:262px;min-height:100vh}
+.topbar{
+height:74px;background:white;border-bottom:1px solid #e0e6f8;
+display:flex;align-items:center;justify-content:space-between;
+padding:0 26px;position:sticky;top:0;z-index:50
+}
+.search-box{
+width:min(490px,55%);height:43px;background:#eff4ff;
+border:1px solid #dbe4fc;border-radius:30px;
+display:flex;align-items:center;padding:0 16px;gap:12px
+}
+.search-box i{color:#1D4ED8;font-size:16px}
+.search-box input{
+border:none;outline:none;background:transparent;width:100%;
+font-family:inherit;font-size:13px;color:var(--text)
+}
+.top-actions{display:flex;align-items:center;gap:20px}
+.notification{position:relative;font-size:21px;color:var(--navy);cursor:pointer}
+.notification span{
+position:absolute;top:-7px;right:-8px;background:#ef4444;color:white;
+border-radius:50%;min-width:19px;height:19px;font-size:10px;
+display:flex;align-items:center;justify-content:center;padding:0 4px
+}
+.top-profile{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;position:relative;cursor:pointer;user-select:none}
+.top-avatar{
+width:41px;height:41px;background:#DBEAFE;border-radius:50%;
+display:flex;justify-content:center;align-items:center;
+color:#1D4ED8;font-size:18px
+}
+.profile-chevron{transition:.2s}
+.top-profile.open .profile-chevron{transform:rotate(180deg)}
+
+.profile-dropdown{
+display:none;position:absolute;right:0;top:calc(100% + 12px);
+width:230px;background:#fff;border:1px solid var(--border);
+border-radius:12px;box-shadow:0 12px 35px #17255420;
+padding:8px;z-index:150
+}
+.top-profile.open .profile-dropdown{display:block}
+.profile-dropdown button{
+width:100%;border:0;background:transparent;padding:10px;
+border-radius:8px;text-align:left;color:var(--text);
+font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;
+display:flex;align-items:center;gap:10px
+}
+.profile-dropdown button:hover{background:#eff6ff;color:#1D4ED8}
+.profile-dropdown button.logout-link{color:#dc2626}
+.profile-dropdown .dropdown-user{padding:10px;border-bottom:1px solid #edf0fa;margin-bottom:5px}
+.dropdown-user strong{display:block;font-size:13px;color:var(--navy)}
+.dropdown-user small{font-size:11px;color:var(--muted)}
+
+.content{padding:20px 24px 36px}
+.page-banner{
+min-height:116px;border-radius:16px;padding:20px 28px;
+display:flex;align-items:center;justify-content:space-between;
+background:linear-gradient(115deg,#DBEAFE,#eff6ff);
+border:1px solid #bfdbfe;margin-bottom:18px;overflow:hidden;gap:16px
+}
+.banner-left{display:flex;align-items:center;gap:22px}
+.banner-icon{width:76px;height:76px;display:flex;align-items:center;justify-content:center;font-size:48px;color:#1D4ED8;flex-shrink:0}
+.banner-text h1{font-size:24px;color:#172554;font-weight:800}
+.banner-text p{font-size:13px;color:#1e3a8a;margin-top:4px}
+.banner-date{font-size:12px;font-weight:700;color:#1D4ED8;background:#ffffffb8;padding:10px 16px;border-radius:10px;white-space:nowrap}
+.page-section{display:none}
+.page-section.active{display:block}
+
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.stat-card{background:white;border:1px solid var(--border);border-radius:14px;padding:16px;display:flex;align-items:center;gap:13px}
+.stat-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.stat-icon.blue{background:#DBEAFE;color:#1D4ED8}
+.stat-icon.green{background:#dcfce7;color:#15803d}
+.stat-icon.orange{background:#fef3c7;color:#d97706}
+.stat-icon.purple{background:#f3e8ff;color:#7c3aed}
+.stat-info span{font-size:11.5px;color:var(--muted);font-weight:600}
+.stat-info h3{font-size:22px;font-weight:800;color:var(--navy);margin-top:2px}
+.stat-info small{display:block;font-size:10.5px;color:var(--muted);margin-top:1px}
+
+.dashboard-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
+.panel{background:white;border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:18px}
+.panel-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px;flex-wrap:wrap}
+.panel-header h3{font-size:15.5px;font-weight:700;color:var(--navy);display:flex;align-items:center;gap:8px}
+.panel-header a{font-size:12px;color:var(--blue);text-decoration:none;font-weight:700;cursor:pointer}
+
+.btn{border:none;background:var(--blue);color:white;border-radius:9px;padding:9px 14px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:.18s;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn:hover{background:#1e40af}
+.btn.secondary{background:#eff6ff;color:#1D4ED8;border:1px solid #bfdbfe}
+.btn.secondary:hover{background:#dbeafe}
+.btn.danger{background:#fee2e2;color:#b91c1c}
+.btn.danger:hover{background:#fecaca}
+.btn.success{background:#dcfce7;color:#15803d}
+.btn.success:hover{background:#bbf7d0}
+.btn.warning{background:#fef3c7;color:#b45309}
+.btn.small{padding:6px 10px;font-size:11.5px;border-radius:8px}
+
+.table-wrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th{text-align:left;color:#5b6b92;font-size:11px;font-weight:700;background:#f8faff;padding:11px 10px;white-space:nowrap;border-bottom:1px solid #e5ebfb}
+td{padding:11px 10px;border-bottom:1px solid #edf1fb;font-size:12px;color:#273761;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+.user-cell{display:flex;align-items:center;gap:9px;min-width:165px}
+.mini-avatar{width:34px;height:34px;border-radius:50%;background:#DBEAFE;color:#1D4ED8;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;flex-shrink:0}
+.user-cell strong{display:block;color:var(--navy);font-size:12px}
+.user-cell small{color:var(--muted);font-size:10.5px}
+.status{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:20px;font-size:10.5px;font-weight:700;white-space:nowrap}
+.status.active{background:#dcfce7;color:#15803d}
+.status.inactive{background:#fee2e2;color:#b91c1c}
+.status.pending{background:#fef3c7;color:#b45309}
+.status.super{background:#172554;color:#DBEAFE}
+.status.secondary-adm{background:#DBEAFE;color:#1D4ED8}
+.action-group{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.icon-btn{border:0;border-radius:8px;width:30px;height:30px;cursor:pointer;background:#eff6ff;color:#1D4ED8;display:inline-grid;place-items:center;transition:.15s}
+.icon-btn:hover{background:#dbeafe}
+.icon-btn.delete{background:#fee2e2;color:#dc2626}
+.icon-btn.delete:hover{background:#fecaca}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.filters input,.filters select,.field input,.field select{
+border:1px solid var(--border);background:#fff;border-radius:9px;
+padding:9px 12px;font-family:inherit;font-size:12px;color:var(--text);outline:none
+}
+.filters input{min-width:210px;flex:1}
+.filters select{min-width:155px}
+.quick-list{display:flex;flex-direction:column;gap:12px}
+.quick-item{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:10px;background:#f8faff;border:1px solid #e7edfc}
+.quick-item .mini-avatar{width:37px;height:37px}
+.quick-item .qi-meta{flex:1;min-width:0}
+.quick-item strong{display:block;font-size:12px;color:var(--navy)}
+.quick-item small{font-size:10.5px;color:var(--muted)}
+.activity-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #edf0fa}
+.activity-item:last-child{border:0}
+.activity-item i{width:32px;height:32px;border-radius:9px;background:#DBEAFE;color:#1D4ED8;display:grid;place-items:center;flex-shrink:0}
+.activity-item strong{font-size:12px;display:block;color:var(--navy)}
+.activity-item small{font-size:11px;color:var(--muted)}
+.empty{padding:25px;text-align:center;color:var(--muted);font-size:12.5px}
+
+.modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.58);backdrop-filter:blur(3px);z-index:200;align-items:center;justify-content:center;padding:16px}
+.modal.show{display:flex}
+.modal-card{background:#ffffff;color:#172554;border:1px solid var(--border);border-radius:16px;width:min(540px,100%);padding:22px;box-shadow:0 20px 50px rgba(15,23,42,.28);max-height:92vh;overflow-y:auto}
+.modal-card.wide{width:min(680px,100%)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px}
+.modal-head h3{font-size:17px;font-weight:800;color:var(--navy)}
+.close{border:0;background:#eff6ff;color:var(--navy);width:32px;height:32px;border-radius:9px;cursor:pointer;display:grid;place-items:center}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+.field label{font-size:11px;font-weight:700;color:#475569}
+.field input,.field select,.field textarea{width:100%}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
+.notice{padding:12px 14px;background:#eff6ff;border-left:3px solid var(--blue);border-radius:9px;font-size:12px;color:#1e3a8a;line-height:1.55;margin-bottom:15px}
+
+.limits-bar{
+display:grid;grid-template-columns:repeat(3,1fr) auto;gap:12px;align-items:end;
+padding:14px;background:#f8faff;border:1px solid var(--border);border-radius:11px;margin-bottom:16px
+}
+.limits-bar .field label{font-size:11px}
+
+.faculty-grid{display:grid;grid-template-columns:1fr;gap:14px}
+.faculty-card{background:white;border:1px solid var(--border);border-radius:13px;padding:16px;transition:.2s;min-width:0}
+.faculty-card:hover{border-color:var(--blue2);box-shadow:0 5px 18px #17255412}
+.tree-head{cursor:pointer;user-select:none;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tree-title{display:flex;align-items:center;gap:10px;min-width:0}
+.tree-title h3,.tree-title strong{font-size:14px;color:var(--navy);overflow-wrap:anywhere}
+.tree-title small{display:block;font-size:10.5px;color:var(--muted)}
+.tree-chevron{font-size:11px;color:var(--muted);transition:.2s;flex-shrink:0;width:12px}
+.node.open>.tree-head .tree-chevron{transform:rotate(90deg)}
+.node-body{display:none;margin-top:12px}
+.node.open>.node-body{display:block}
+.specialty-icon{width:42px;height:42px;flex-shrink:0;border-radius:11px;background:#DBEAFE;color:var(--blue);display:grid;place-items:center;font-size:18px}
+.specialty-actions{display:flex;gap:5px;flex-shrink:0;align-items:center}
+
+.dep-node{border:1px solid var(--border);border-radius:11px;background:#fafbff;padding:12px;margin-top:10px}
+.sys-node{border:1px solid #dce4fb;border-radius:10px;background:#fff;padding:11px;margin-top:10px}
+.sys-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;font-size:10.5px;font-weight:700}
+.sys-badge.LMD{background:#DBEAFE;color:#1D4ED8}
+.sys-badge.ING{background:#f3e8ff;color:#7c3aed}
+
+.cycle-label{font-size:11.5px;font-weight:700;color:var(--navy);margin:10px 0 6px;display:flex;align-items:center;gap:6px}
+.years-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
+.year-box{border:1px solid var(--border);border-radius:9px;background:#f8faff;padding:10px}
+.year-box-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #e8edf9}
+.year-box-head strong{font-size:12px;color:var(--navy)}
+.year-box-head small{font-size:10px;color:var(--muted)}
+
+.spec-box{background:#fff;border:1px solid #e1e7f7;border-radius:8px;padding:9px;margin-top:7px}
+.spec-box-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.spec-box-head strong{font-size:12px;color:#172554}
+.spec-box-desc{font-size:10.5px;color:var(--muted);margin-top:2px}
+
+.module-list{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.module-item{
+display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+gap:6px;padding:7px 9px;background:#f4f7ff;border-radius:7px
+}
+.module-item-title{font-size:11.5px;color:#1e3a8a;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.teacher-pill{
+background:#dcfce7;color:#15803d;border-radius:16px;padding:2px 8px;
+font-size:10px;font-weight:700;display:inline-flex;align-items:center;gap:4px
+}
+.module-item-actions{display:flex;gap:4px;flex-shrink:0}
+.module-item-actions button{border:0;background:transparent;color:var(--muted);cursor:pointer;padding:3px}
+.module-item-actions button:hover{color:var(--blue)}
+.module-item-actions button.delete:hover{color:var(--red)}
+.empty-modules{padding:9px;text-align:center;color:var(--muted);font-size:10.5px;background:#f7f9ff;border-radius:7px;margin-top:6px}
+.context-path{padding:9px 12px;background:#eff6ff;border-radius:8px;font-size:11.5px;color:var(--navy);font-weight:700;margin-bottom:12px}
+
+.field textarea{width:100%;min-height:110px;resize:vertical;border:1px solid var(--border);background:#fff;border-radius:9px;padding:10px 12px;font-family:inherit;font-size:12px;color:var(--text);outline:none}
+.check-row{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:11.5px;color:#475569;cursor:pointer;font-weight:600}
+.status.aud-etudiants{background:#DBEAFE;color:#1D4ED8}
+.status.aud-enseignants{background:#dcfce7;color:#15803d}
+.status.aud-tous{background:#f3e8ff;color:#7c3aed}
+.status.imp-Normale{background:#eef2ff;color:#475569}
+.status.imp-Importante{background:#fef3c7;color:#b45309}
+.status.imp-Urgente{background:#fee2e2;color:#b91c1c}
+.ann-title-cell strong{display:block;color:var(--navy);font-size:12px}
+.ann-title-cell small{display:block;color:var(--muted);font-size:10.5px;margin-top:3px;max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.settings-row{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:12px 0;border-bottom:1px solid #edf0fa}
+.settings-row:last-child{border-bottom:0}
+.settings-row strong{font-size:12.5px;color:var(--navy)}
+.settings-row small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.switch{appearance:none;width:38px;height:21px;background:#cbd3e6;border-radius:20px;position:relative;cursor:pointer;flex-shrink:0;transition:.2s}
+.switch:checked{background:#1D4ED8}
+.switch:before{content:'';position:absolute;width:17px;height:17px;background:#fff;border-radius:50%;top:2px;left:2px;transition:.2s}
+.switch:checked:before{left:19px}
+.logout-card{text-align:center;padding:8px 3px}
+.logout-icon{width:58px;height:58px;border-radius:18px;background:#fee2e2;color:#dc2626;display:grid;place-items:center;font-size:24px;margin:0 auto 14px}
+.logout-card h3{font-size:17px;color:var(--navy);margin-bottom:7px}
+.logout-card p{font-size:12.5px;color:var(--muted);line-height:1.6}
+
+@media(max-width:1100px){.stats-grid{grid-template-columns:repeat(2,1fr)}.dashboard-grid{grid-template-columns:1fr}.limits-bar{grid-template-columns:1fr 1fr}}
+@media(max-width:750px){
+.content{padding:13px}
+.settings-grid,.limits-bar,.form-grid{grid-template-columns:1fr}
+}
+</style>
+<link rel="stylesheet" href="assets/usto_theme.css">
+<script src="/_aistudio-iframe.js?v=659ba4cc"></script></head>
+<body data-role="admin">
+
+<aside class="sidebar">
+<div class="logo"><i class="fa-solid fa-graduation-cap"></i><span>USTO<br>Learning</span></div>
+
+<nav class="menu">
+<a class="active" data-page="dashboard"><i class="fa-solid fa-chart-pie"></i><span>Tableau de bord</span></a>
+<a data-page="students" data-perm="manage_students"><i class="fa-solid fa-user-graduate"></i><span>Gestion des étudiants</span></a>
+<a data-page="teachers" data-perm="manage_teachers"><i class="fa-solid fa-chalkboard-user"></i><span>Gestion des enseignants</span></a>
+<a data-page="enrollments" data-perm="validate_registrations"><i class="fa-solid fa-clipboard-list"></i><span>Demandes d'inscription</span><b class="menu-badge" id="pendingBadge" style="display:none">0</b></a>
+<a data-page="admins" data-super-only="1"><i class="fa-solid fa-user-shield"></i><span>Gestion des administrateurs</span></a>
+<a data-page="specialties" data-perm="manage_pedagogy"><i class="fa-solid fa-sitemap"></i><span>Spécialités et modules</span></a>
+<a data-page="courses" data-perm="manage_courses"><i class="fa-solid fa-book-open"></i><span>Gestion des cours</span></a>
+<a data-page="timetables" data-perm="manage_timetables"><i class="fa-solid fa-calendar-week"></i><span>Emplois du temps</span></a>
+<a data-page="announcements" data-perm="manage_announcements"><i class="fa-solid fa-bullhorn"></i><span>Annonces</span></a>
+<a data-page="stats" data-perm="view_stats"><i class="fa-solid fa-chart-column"></i><span>Statistiques</span></a>
+<a data-page="logs" data-perm="view_logs"><i class="fa-solid fa-clock-rotate-left"></i><span>Journal des activités</span></a>
+<a data-page="settings"><i class="fa-solid fa-shield-halved"></i><span>Sécurité et paramètres</span></a>
+<a data-page="profile"><i class="fa-solid fa-id-card"></i><span>Mon profil</span></a>
+</nav>
+
+<div class="sidebar-bottom">
+<div class="sidebar-divider"></div>
+<nav class="menu">
+<a onclick="openLogoutModal()"><i class="fa-solid fa-right-from-bracket"></i><span>Déconnexion</span></a>
+</nav>
+</div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+<div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input id="globalSearch" placeholder="Rechercher..."><button type="button" class="search-clear-btn" id="clearAdminSearchBtn" title="Effacer la recherche"><i class="fa-solid fa-xmark"></i></button></div>
+<div class="top-actions">
+<div class="notification" id="topBellBtn" onclick="showPage('enrollments')" title="Demandes en attente"><i class="fa-regular fa-bell"></i><span id="notificationCount" style="display:none">0</span></div>
+<div class="top-profile" id="topProfile" onclick="toggleProfileMenu(event)">
+<div class="top-avatar"><i class="fa-solid fa-user-shield"></i></div>
+<strong id="topAdminName">Administrateur</strong>
+<i class="fa-solid fa-chevron-down profile-chevron"></i>
+<div class="profile-dropdown" id="profileDropdown">
+<div class="dropdown-user"><strong id="dropAdminName">Administrateur</strong><small id="dropAdminLevel">Administration USTO</small></div>
+<button onclick="event.stopPropagation();showPage('profile');closeProfileMenu()"><i class="fa-solid fa-id-card"></i> Mon profil</button>
+<button onclick="event.stopPropagation();showPage('settings');closeProfileMenu()"><i class="fa-solid fa-shield-halved"></i> Sécurité &amp; paramètres</button>
+<button class="logout-link" onclick="event.stopPropagation();openLogoutModal()"><i class="fa-solid fa-right-from-bracket"></i> Déconnexion</button>
+</div>
+</div>
+</div>
+</header>
+
+<div class="content">
+
+<!-- 1. TABLEAU DE BORD -->
+<section class="page-section active" id="dashboard">
+<div class="page-banner">
+<div class="banner-left"><div class="banner-icon"><i class="fa-solid fa-user-shield"></i></div><div class="banner-text"><h1>Tableau de bord administrateur</h1><p id="dashSubtitle">Supervision globale des utilisateurs, facultés, cours et sécurité</p></div></div>
+<div class="banner-date" id="todayDate"></div>
+</div>
+<div class="stats-grid">
+<div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-user-graduate"></i></div><div class="stat-info"><span>Étudiants activés</span><h3 id="totalStudents">0</h3><small id="totalStudentsAll">0 inscrits au total</small></div></div>
+<div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-chalkboard-user"></i></div><div class="stat-info"><span>Enseignants activés</span><h3 id="totalTeachers">0</h3><small id="totalTeachersAll">0 inscrits au total</small></div></div>
+<div class="stat-card"><div class="stat-icon orange"><i class="fa-solid fa-user-clock"></i></div><div class="stat-info"><span>Demandes en attente</span><h3 id="totalPending">0</h3><small id="totalAdminsSummary">0 administrateur(s)</small></div></div>
+<div class="stat-card"><div class="stat-icon purple"><i class="fa-solid fa-book-open"></i></div><div class="stat-info"><span>Cours publiés</span><h3 id="totalCoursesDash">0</h3><small id="totalPedagogyDash">0 spécialités · 0 modules</small></div></div>
+</div>
+<div class="dashboard-grid">
+<div>
+<div class="panel">
+<div class="panel-header"><h3><i class="fa-solid fa-user-plus"></i> Comptes récents</h3><a id="dashRecentUsersLink" onclick="showPage('students')">Gérer les étudiants →</a></div>
+<div class="table-wrap"><table><thead><tr><th>Utilisateur</th><th>Rôle</th><th>Statut</th><th>Ajout</th><th>Détails</th></tr></thead><tbody id="recentUsers"></tbody></table></div>
+</div>
+<div class="panel" id="dashLogsPanel">
+<div class="panel-header"><h3><i class="fa-solid fa-clock-rotate-left"></i> Activités récentes</h3><a onclick="showPage('logs')">Journal complet →</a></div>
+<div id="dashRecentLogs"><div class="empty">Chargement...</div></div>
+</div>
+</div>
+<div>
+<div class="panel" id="dashPendingPanel">
+<div class="panel-header"><h3><i class="fa-solid fa-clock"></i> Demandes en attente</h3><a onclick="showPage('enrollments')">Examiner →</a></div>
+<div id="recentRequests" class="quick-list"></div>
+</div>
+<div class="panel">
+<div class="panel-header"><h3><i class="fa-solid fa-bolt"></i> Actions rapides</h3></div>
+<div style="display:flex;gap:9px;flex-wrap:wrap">
+<button class="btn" data-perm-btn="manage_pedagogy" onclick="showPage('specialties')"><i class="fa-solid fa-sitemap"></i> Spécialités &amp; Modules</button>
+<button class="btn secondary" data-perm-btn="manage_courses" onclick="showPage('courses')"><i class="fa-solid fa-book-open"></i> Gestion des cours</button>
+<button class="btn secondary" data-perm-btn="manage_timetables" onclick="showPage('timetables')"><i class="fa-solid fa-calendar-week"></i> Emplois du temps</button>
+<button class="btn secondary" data-perm-btn="validate_registrations" onclick="showPage('enrollments')"><i class="fa-solid fa-list-check"></i> Valider inscriptions</button>
+<button class="btn secondary" data-super-btn="1" onclick="showPage('admins')"><i class="fa-solid fa-user-shield"></i> Administrateurs</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 2. GESTION DES ETUDIANTS -->
+<section class="page-section" id="students">
+<div class="page-banner">
+<div class="banner-left"><div class="banner-icon"><i class="fa-solid fa-user-graduate"></i></div><div class="banner-text"><h1>Gestion des étudiants</h1><p>Consulter, filtrer, ajouter, modifier, activer/désactiver et réinitialiser les mots de passe</p></div></div>
+</div>
+<div class="panel">
+<div class="panel-header">
+<h3><i class="fa-solid fa-user-graduate"></i> Comptes étudiants <span id="studentListCount" style="font-size:12px;color:var(--muted)"></span></h3>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn small" onclick="openUserModal(null,'etudiant')"><i class="fa-solid fa-user-plus"></i> Nouvel étudiant</button>
+<button class="btn secondary small" onclick="loadRegistrationRequests()"><i class="fa-solid fa-rotate"></i> Actualiser</button>
+</div>
+</div>
+<div class="filters">
+<select id="studentStatusFilter" onchange="renderStudentsTable()">
+<option value="">Tous les statuts</option>
+<option value="approved">Activés</option>
+<option value="pending">En attente</option>
+<option value="disabled">Désactivés</option>
+<option value="rejected">Refusés</option>
+</select>
+<select id="studentSpecFilter" onchange="renderStudentsTable()">
+<option value="">Toutes les spécialités</option>
+</select>
+</div>
+<div class="table-wrap"><table style="min-width:840px"><thead><tr><th>Étudiant</th><th>Matricule BAC</th><th>Spécialité</th><th>Naissance</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="studentsTable"></tbody></table></div>
+</div>
+</section>
+
+<!-- 3. GESTION DES ENSEIGNANTS -->
+<section class="page-section" id="teachers">
+<div class="page-banner">
+<div class="banner-left"><div class="banner-icon"><i class="fa-solid fa-chalkboard-user"></i></div><div class="banner-text"><h1>Gestion des enseignants</h1><p>Consulter, filtrer, ajouter, modifier, activer/désactiver et réinitialiser les mots de passe</p></div></div>
+</div>
+<div class="panel">
+<div class="panel-header">
+<h3><i class="fa-solid fa-chalkboard-user"></i> Comptes enseignants <span id="teacherListCount" style="font-size:12px;color:var(--muted)"></span></h3>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn small" onclick="openUserModal(null,'enseignant')"><i class="fa-solid fa-user-plus"></i> Nouvel enseignant</button>
+<button class="btn secondary small" onclick="loadRegistrationRequests()"><i class="fa-solid fa-rotate"></i> Actualiser</button>
+</div>
+</div>
+<div class="filters">
+<select id="teacherStatusFilter" onchange="renderTeachersTable()">
+<option value="">Tous les statuts</option>
+<option value="approved">Activés</option>
+<option value="pending">En attente</option>
+<option value="disabled">Désactivés</option>
+<option value="rejected">Refusés</option>
+</select>
+</div>
+<div class="table-wrap"><table style="min-width:800px"><thead><tr><th>Enseignant</th><th>ID enseignant</th><th>Naissance</th><th>Inscription</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="teachersTable"></tbody></table></div>
+</div>
+</section>
+
+<!-- 4. DEMANDES D'INSCRIPTION -->
+<section class="page-section" id="enrollments">
+<div class="page-banner"><div class="banner-left"><div class="banner-icon"><i class="fa-solid fa-clipboard-list"></i></div><div class="banner-text"><h1>Demandes d'inscription</h1><p>Examinez chaque dossier complet puis acceptez, refusez ou gérez les comptes inscrits</p></div></div></div>
+<div class="stats-grid">
+<div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-list-check"></i></div><div class="stat-info"><span>Total dossiers</span><h3 id="regTotal">0</h3></div></div>
+<div class="stat-card"><div class="stat-icon orange"><i class="fa-solid fa-hourglass-half"></i></div><div class="stat-info"><span>En attente</span><h3 id="regPending">0</h3></div></div>
+<div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div><div class="stat-info"><span>Acceptés / Actifs</span><h3 id="regActive">0</h3></div></div>
+<div class="stat-card"><div class="stat-icon purple"><i class="fa-solid fa-user-lock"></i></div><div class="stat-info"><span>Refusés / Désactivés</span><h3 id="regDisabled">0</h3></div></div>
+</div>
+<div class="panel">
+<div class="panel-header"><h3>Dossiers d'inscription</h3><button class="btn secondary small" onclick="loadRegistrationRequests()"><i class="fa-solid fa-rotate"></i> Actualiser</button></div>
+<div class="filters">
+<select id="regRoleFilter" onchange="renderRegistrations()"><option value="">Étudiants et enseignants</option><option value="etudiant">Étudiants</option><option value="enseignant">Enseignants</option></select>
+<select id="regStatusFilter" onchange="renderRegistrations()"><option value="pending">En attente</option><option value="approved">Acceptés / Actifs</option><option value="rejected">Refusés</option><option value="disabled">Désactivés</option><option value="all">Tous les statuts</option></select>
+</div>
+<div class="table-wrap"><table style="min-width:920px"><thead><tr><th>Candidat</th><th>Rôle</th><th>Identifiant</th><th>Spécialité / Infos</th><th>Inscription</th><th>Statut &amp; Décision</th><th>Actions</th></tr></thead><tbody id="regTable"></tbody></table></div>
+</div>
+</section>
+
+<!-- 5. GESTION DES ADMINISTRATEURS (SUPER ADMIN UNIQUEMENT) -->
+<section class="page-section" id="admins">
+<div class="page-banner"><div class="banner-left"><div class="banner-icon"><i class="fa-solid fa-user-shield"></i></div><div class="banner-text"><h1>Gestion des administrateurs</h1><p>Créez des administrateurs secondaires et attribuez leurs permissions vérifiées côté serveur</p></div></div></div>
+<div class="notice"><i class="fa-solid fa-shield-halved"></i> <strong>Gouvernance à deux niveaux :</strong> Le <strong>Super Administrateur</strong> principal reste protégé contre toute suppression ou désactivation. Les administrateurs secondaires n'accèdent qu'aux rubriques autorisées et ne peuvent ni modifier le Super Administrateur ni élever leurs privilèges.</div>
+<div class="panel">
+<div class="panel-header">
+<h3><i class="fa-solid fa-users-gear"></i> Équipe d'administration</h3>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn small" onclick="openAdminModal()"><i class="fa-solid fa-user-plus"></i> Nouvel administrateur secondaire</button>
+<button class="btn secondary small" onclick="loadRegistrationRequests()"><i class="fa-solid fa-rotate"></i> Actualiser</button>
+</div>
+</div>
+<div class="table-wrap"><table style="min-width:880px"><thead><tr><th>Administrateur</th><th>Identifiant</th><th>Niveau</th><th>Permissions accordées</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="adminsTable"></tbody></table></div>
+</div>
+</section>
+
+<!-- 6. SPECIALITES ET MODULES -->
+<section class="page-section" id="specialties">
+<div class="page-banner">
+<div class="banner-left">
+<div class="banner-icon"><i class="fa-solid fa-sitemap"></i></div>
+<div class="banner-text">
+<h1>Spécialités et modules</h1>
+<p>Faculté › Département › Système (LMD / Ingénieur) › Année › Spécialité › Modules</p>
+</div>
+</div>
+</div>
+<div class="stats-grid">
+<div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-building-columns"></i></div><div class="stat-info"><span>Facultés</span><h3 id="facultyCount">0</h3></div></div>
+<div class="stat-card"><div class="stat-icon orange"><i class="fa-solid fa-diagram-project"></i></div><div class="stat-info"><span>Départements</span><h3 id="departmentCount">0</h3></div></div>
+<div class="stat-card"><div class="stat-icon purple"><i class="fa-solid fa-layer-group"></i></div><div class="stat-info"><span>Spécialités</span><h3 id="specialtyCount">0</h3></div></div>
+<div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-book"></i></div><div class="stat-info"><span>Modules</span><h3 id="moduleCount">0</h3></div></div>
+</div>
+<div class="panel">
+<div class="panel-header"><h3><i class="fa-solid fa-sliders"></i> Contrôle du nombre maximal (0 = illimité)</h3></div>
+<form class="limits-bar" id="limitsForm">
+<div class="field"><label>Max facultés</label><input type="number" min="0" id="limitMaxFaculties" value="0"></div>
+<div class="field"><label>Max départements / faculté</label><input type="number" min="0" id="limitMaxDepartments" value="0"></div>
+<div class="field"><label>Max spécialités / année</label><input type="number" min="0" id="limitMaxSpecialties" value="0"></div>
+<button class="btn" type="submit"><i class="fa-solid fa-floppy-disk"></i> Appliquer</button>
+</form>
+<div class="panel-header">
+<h3><i class="fa-solid fa-building-columns"></i> Arborescence académique</h3>
+<button class="btn" onclick="openFacultyModal()"><i class="fa-solid fa-plus"></i> Ajouter une faculté</button>
+</div>
+<div id="facultyGrid" class="faculty-grid"></div>
+</div>
+</section>
+
+<!-- 7. GESTION DES COURS -->
+<section class="page-section" id="courses">
+<div class="page-banner"><div class="banner-left"><div class="banner-icon"><i class="fa-solid fa-book-open"></i></div><div class="banner-text"><h1>Gestion des cours</h1><p>Supervisez les supports pédagogiques, filtrez par spécialité/enseignant et activez ou désactivez l'accès étudiant</p></div></div></div>
+<div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+<div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-file-lines"></i></div><div class="stat-info"><span>Cours déposés</span><h3 id="courseStatTotal">0</h3></div></div>
+<div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div><div class="stat-info"><span>Cours actifs</span><h3 id="courseStatActive">0</h3></div></div>
+<div class="stat-card"><div class="stat-icon orange"><i class="fa-solid fa-eye-slash"></i></div><div class="stat-info"><span>Cours désactivés</span><h3 id="courseStatDisabled">0</h3></div></div>
+</div>
+<div class="panel">
+<div class="panel-header">
+<h3><i class="fa-solid fa-file-arrow-up"></i> Catalogue des cours déposés</h3>
+<button class="btn secondary small" onclick="loadAdminCourses()"><i class="fa-solid fa-rotate"></i> Actualiser</button>
+</div>
+<div class="filters">
+<select id="courseFilterSpec" onchange="renderAdminCourses()"><option value="">Toutes les spécialités</option></select>
+<select id="courseFilterModule" onchange="renderAdminCourses()"><option value="">Tous les modules</option></select>
+<select id="courseFilterTeacher" onchange="renderAdminCourses()"><option value="">Tous les enseignants</option></select>
+<select id="courseFilterStatus" onchange="renderAdminCourses()"><option value="">Tous les statuts</option><option value="active">Actifs</option><option value="disabled">Désactivés</option></select>
+<button type="button" class="btn secondary small" onclick="resetCourseFilters()"><i class="fa-solid fa-rotate-left"></i> Réinitialiser</button>
+</div>
+<div class="table-wrap">
+<table style="min-width:980px">
+<thead><tr><th>Cours &amp; Fichier</th><th>Parcours académique</th><th>Module &amp; Enseignant</th><th>Métadonnées</th><th>Statut</th><th>Actions</th></tr></thead>
+<tbody id="adminCoursesTable"><tr><td colspan="6" class="empty">Chargement...</td></tr></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- 8. EMPLOIS DU TEMPS -->
+<section class="page-section" id="timetables">
+<div class="page-banner"><div class="banner-left"><div class="banner-icon"><i class="fa-solid fa-calendar-week"></i></div><div class="banner-text"><h1>Emplois du temps (PDF)</h1><p>Déposez un emploi du temps PDF pour chaque année selon la spécialité et le semestre (Impair / Pair)</p></div></div></div>
+<div class="stats-grid">
+<div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-file-pdf"></i></div><div class="stat-info"><span>Emplois publiés</span><h3 id="ttTotal">0</h3></div></div>
+<div class="stat-card"><div class="stat-icon purple"><i class="fa-solid fa-calendar-days"></i></div><div class="stat-info"><span>Semestre Impair</span><h3 id="ttImpair">0</h3></div></div>
+<div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-calendar-check"></i></div><div class="stat-info"><span>Semestre Pair</span><h3 id="ttPair">0</h3></div></div>
+<div class="stat-card"><div class="stat-icon orange"><i class="fa-solid fa-graduation-cap"></i></div><div class="stat-info"><span>Spécialités couvertes</span><h3 id="ttSpecs">0</h3></div></div>
+</div>
+<div class="panel">
+<div class="panel-header"><h3><i class="fa-solid fa-cloud-arrow-up"></i> Déposer / Mettre à jour un emploi du temps PDF</h3></div>
+<div class="notice"><i class="fa-solid fa-circle-info"></i> Sélectionnez le parcours académique et le semestre (<strong>Impair</strong> ou <strong>Pair</strong>) puis joignez votre fichier <strong>PDF</strong>.</div>
+<form id="timetableUploadForm">
+<div class="usto-tt-upload-grid" style="margin-bottom:12px">
+<div class="field"><label>Faculté</label><select id="ttFac" required></select></div>
+<div class="field"><label>Département</label><select id="ttDep" required></select></div>
+<div class="field"><label>Système</label><select id="ttSys" required></select></div>
+<div class="field"><label>Année</label><select id="ttYear" required></select></div>
+<div class="field"><label>Spécialité</label><select id="ttSpec" required></select></div>
+<div class="field"><label>Semestre</label><select id="ttSemester" required><option value="impair">Semestre Impair (S1 / S3 / S5)</option><option value="pair">Semestre Pair (S2 / S4 / S6)</option></select></div>
+</div>
+<div class="usto-tt-upload-grid">
+<div class="field"><label>Titre personnalisé (optionnel)</label><input id="ttTitle" maxlength="255" placeholder="Ex : Emploi du temps L3 SI — Semestre Impair"></div>
+<div class="field"><label>Fichier PDF (max 30 Mo)</label><input id="ttFile" type="file" accept=".pdf,application/pdf" required></div>
+<div><button class="btn" type="submit" id="ttSubmitBtn" style="width:100%"><i class="fa-solid fa-file-arrow-up"></i> Publier le PDF</button></div>
+</div>
+</form>
+</div>
+<div class="panel">
+<div class="panel-header"><h3><i class="fa-solid fa-table-list"></i> Emplois du temps publiés</h3><button class="btn secondary small" onclick="loadTimetables()"><i class="fa-solid fa-rotate"></i> Actualiser</button></div>
+<div class="filters">
+<select id="ttFilterYear" onchange="renderTimetables()"><option value="">Toutes les années</option></select>
+<select id="ttFilterSem" onchange="renderTimetables()"><option value="">Tous les semestres</option><option value="impair">Semestre Impair</option><option value="pair">Semestre Pair</option></select>
+<button type="button" class="btn secondary small" onclick="resetAdminTimetableFilters()"><i class="fa-solid fa-rotate-left"></i> Réinitialiser</button>
+</div>
+<div class="table-wrap"><table style="min-width:900px"><thead><tr><th>Année</th><th>Spécialité &amp; Parcours</th><th>Semestre</th><th>Titre &amp; Fichier PDF</th><th>Mis à jour</th><th>Actions</th></tr></thead><tbody id="timetablesTable"><tr><td colspan="6" class="empty">Chargement...</td></tr></tbody></table></div>
+</div>
+</section>
+
+<!-- 9. ANNONCES -->
+<section class="page-section" id="announcements">
+<div class="page-banner"><div class="banner-left"><div class="banner-icon"><i class="fa-solid fa-bullhorn"></i></div><div class="banner-text"><h1>Annonces</h1><p>Publiez et modérez les annonces destinées aux étudiants et aux enseignants</p></div></div></div>
+<div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+<div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-bullhorn"></i></div><div class="stat-info"><span>Annonces publiées</span><h3 id="annTotal">0</h3></div></div>
+<div class="stat-card"><div class="stat-icon orange"><i class="fa-solid fa-user-graduate"></i></div><div class="stat-info"><span>Visibles étudiants</span><h3 id="annForStudents">0</h3></div></div>
+<div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-chalkboard-user"></i></div><div class="stat-info"><span>Visibles enseignants</span><h3 id="annForTeachers">0</h3></div></div>
+</div>
+<div class="panel">
+<div class="panel-header"><h3><i class="fa-solid fa-bullhorn"></i> Annonces publiées</h3><button class="btn" onclick="openAnnouncementModal()"><i class="fa-solid fa-plus"></i> Nouvelle annonce</button></div>
+<div class="filters">
+<select id="announcementFilter" onchange="renderAnnouncements()"><option value="">Tous les destinataires</option><option value="etudiants">Étudiants</option><option value="enseignants">Enseignants</option></select>
+<select id="announcementImpFilter" onchange="renderAnnouncements()"><option value="">Toutes importances</option><option value="Normale">Normale</option><option value="Importante">Importante</option><option value="Urgente">Urgente</option></select>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Annonce</th><th>Destinataires</th><th>Importance</th><th>Date</th><th>Actions</th></tr></thead><tbody id="announcementsTable"></tbody></table></div>
+</div>
+</section>
+
+<!-- 10. STATISTIQUES -->
+<section class="page-section" id="stats">
+<div class="page-banner"><div class="banner-left"><div class="banner-icon"><i class="fa-solid fa-chart-column"></i></div><div class="banner-text"><h1>Statistiques de la plateforme</h1><p>Indicateurs calculés en temps réel depuis la base MySQL usto_learning_v2</p></div></div></div>
+<div class="stats-grid">
+<div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-users"></i></div><div class="stat-info"><span>Étudiants (actifs / total)</span><h3 id="stStudents">0 / 0</h3></div></div>
+<div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-chalkboard-user"></i></div><div class="stat-info"><span>Enseignants (actifs / total)</span><h3 id="stTeachers">0 / 0</h3></div></div>
+<div class="stat-card"><div class="stat-icon purple"><i class="fa-solid fa-book"></i></div><div class="stat-info"><span>Modules &amp; Cours actifs</span><h3 id="stPedagogy">0 / 0</h3></div></div>
+<div class="stat-card"><div class="stat-icon orange"><i class="fa-solid fa-list-check"></i></div><div class="stat-info"><span>Inscriptions modules &amp; Quiz</span><h3 id="stActivity">0 / 0</h3></div></div>
+</div>
+<div class="dashboard-grid">
+<div class="panel">
+<div class="panel-header"><h3><i class="fa-solid fa-layer-group"></i> Répartition par spécialité</h3><button class="btn secondary small" onclick="loadDetailedStats()"><i class="fa-solid fa-rotate"></i> Actualiser</button></div>
+<div id="statsSpecialtyBars"><div class="empty">Chargement...</div></div>
+</div>
+<div class="panel">
+<div class="panel-header"><h3><i class="fa-solid fa-database"></i> Synthèse des contenus</h3></div>
+<div class="settings-row"><div><strong>Facultés / Départements / Spécialités</strong><small>Structure hiérarchique active</small></div><strong id="stStructure">0 / 0 / 0</strong></div>
+<div class="settings-row"><div><strong>Cours actifs / désactivés</strong><small>Visibilité des supports pédagogiques</small></div><strong id="stCoursesState">0 / 0</strong></div>
+<div class="settings-row"><div><strong>Devoirs TP / Quiz chronométrés</strong><small>Évaluations créées par les enseignants</small></div><strong id="stEvals">0 / 0</strong></div>
+<div class="settings-row"><div><strong>Emplois du temps PDF / Annonces</strong><small>Publications officielles</small></div><strong id="stPubs">0 / 0</strong></div>
+<div class="settings-row"><div><strong>Administrateurs (Super / Secondaires)</strong><small>Comptes d'administration enregistrés</small></div><strong id="stAdmins">0 / 0</strong></div>
+</div>
+</div>
+</section>
+
+<!-- 11. JOURNAL DES ACTIVITES (LECTURE SEULE) -->
+<section class="page-section" id="logs">
+<div class="page-banner"><div class="banner-left"><div class="banner-icon"><i class="fa-solid fa-clock-rotate-left"></i></div><div class="banner-text"><h1>Journal des activités</h1><p>Historique horodaté en lecture seule des opérations administratives et tentatives bloquées</p></div></div></div>
+<div class="panel">
+<div class="panel-header">
+<h3><i class="fa-solid fa-shield-halved"></i> Traces d'audit (lecture seule)</h3>
+<button class="btn secondary small" onclick="loadAuditLogs()"><i class="fa-solid fa-rotate"></i> Actualiser</button>
+</div>
+<div class="filters">
+<select id="logResultFilter" onchange="loadAuditLogs()">
+<option value="">Tous les résultats</option>
+<option value="success">Succès</option>
+<option value="denied">Refusé / Bloqué</option>
+<option value="error">Erreur</option>
+</select>
+<select id="logActionFilter" onchange="loadAuditLogs()">
+<option value="">Toutes les actions</option>
+</select>
+<select id="logLimitFilter" onchange="loadAuditLogs()">
+<option value="50">50 derniers</option>
+<option value="100" selected>100 derniers</option>
+<option value="200">200 derniers</option>
+</select>
+</div>
+<div class="table-wrap">
+<table style="min-width:960px">
+<thead><tr><th>Date &amp; Heure</th><th>Administrateur</th><th>Action</th><th>Cible</th><th>Résultat</th><th>Détails &amp; IP</th></tr></thead>
+<tbody id="logsTable"><tr><td colspan="6" class="empty">Chargement...</td></tr></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- 12. SECURITE ET PARAMETRES -->
+<section class="page-section" id="settings">
+<div class="page-banner"><div class="banner-left"><div class="banner-icon"><i class="fa-solid fa-shield-halved"></i></div><div class="banner-text"><h1>Sécurité et paramètres</h1><p>Mot de passe personnel, préférences et état de durcissement de la plateforme</p></div></div></div>
+<div class="settings-grid">
+<div class="panel">
+<div class="panel-header"><h3><i class="fa-solid fa-sliders"></i> Préférences &amp; Architecture</h3></div>
+<div class="settings-row"><div><strong>Notifications d'inscription</strong><small>Afficher le compteur des demandes en attente</small></div><input class="switch" id="settingNotifications" type="checkbox" checked></div>
+<div class="settings-row"><div><strong>Base de données connectée</strong><small>Isolation XAMPP / MySQL PDO</small></div><strong>usto_learning_v2</strong></div>
+<div class="settings-row"><div><strong>Protection brute-force &amp; CSRF</strong><small>5 échecs max / 15 min · Jeton session obligatoire</small></div><span class="status active">Activée</span></div>
+<div class="settings-row"><div><strong>Validation réelle des fichiers</strong><small>Inspection MIME + exécution bloquée dans uploads/</small></div><span class="status active">Activée</span></div>
+</div>
+<div class="panel">
+<div class="panel-header"><h3><i class="fa-solid fa-key"></i> Modifier mon mot de passe</h3></div>
+<div class="usto-sec-note">
+<i class="fa-solid fa-lock"></i>
+<span>Vos autres sessions actives seront automatiquement déconnectées après la mise à jour.</span>
+</div>
+<form id="adminPwdForm" class="usto-sec-form">
+<div class="usto-sec-field"><label for="admCurPwd">Mot de passe actuel</label><div class="usto-pwd-wrap"><input id="admCurPwd" type="password" autocomplete="current-password" required placeholder="Mot de passe actuel"><button type="button" class="usto-pwd-eye" data-pwd-toggle="admCurPwd" aria-label="Afficher ou masquer"><i class="fa-regular fa-eye"></i></button></div></div>
+<div class="usto-sec-field"><label for="admNewPwd">Nouveau mot de passe</label><div class="usto-pwd-wrap"><input id="admNewPwd" type="password" autocomplete="new-password" minlength="8" required placeholder="Minimum 8 caractères sécurisés"><button type="button" class="usto-pwd-eye" data-pwd-toggle="admNewPwd" aria-label="Afficher ou masquer"><i class="fa-regular fa-eye"></i></button></div></div>
+<ul class="usto-pwd-rules" id="admPwdRules"></ul>
+<div class="usto-sec-field"><label for="admConfPwd">Confirmer le nouveau mot de passe</label><div class="usto-pwd-wrap"><input id="admConfPwd" type="password" autocomplete="new-password" minlength="8" required placeholder="Confirmer le nouveau mot de passe"><button type="button" class="usto-pwd-eye" data-pwd-toggle="admConfPwd" aria-label="Afficher ou masquer"><i class="fa-regular fa-eye"></i></button></div></div>
+<div id="admPwdMsg" class="usto-pwd-msg" role="status" aria-live="polite"></div>
+<button class="usto-sec-submit" id="admPwdBtn" type="submit"><i class="fa-solid fa-key"></i> Mettre à jour le mot de passe</button>
+</form>
+</div>
+</div>
+</section>
+
+<!-- 13. MON PROFIL -->
+<section class="page-section" id="profile">
+<div class="page-banner"><div class="banner-left"><div class="banner-icon"><i class="fa-solid fa-id-card"></i></div><div class="banner-text"><h1>Mon profil administrateur</h1><p>Informations de session, niveau d'accès et permissions attribuées</p></div></div></div>
+<div class="settings-grid">
+<div class="panel">
+<div class="panel-header"><h3><i class="fa-solid fa-user-shield"></i> Identité et niveau d'accès</h3></div>
+<div class="usto-detail-grid">
+<div class="usto-detail-cell"><span>Nom complet</span><strong id="profileFullName">—</strong></div>
+<div class="usto-detail-cell"><span>Identifiant</span><strong id="profileUsername">—</strong></div>
+<div class="usto-detail-cell"><span>Adresse e-mail</span><strong id="profileEmail">—</strong></div>
+<div class="usto-detail-cell"><span>Niveau d'administration</span><strong id="profileLevel">—</strong></div>
+<div class="usto-detail-cell" style="grid-column:1/-1"><span>Dernière modification du mot de passe</span><strong id="profilePwdUpdated">—</strong></div>
+</div>
+</div>
+<div class="panel">
+<div class="panel-header"><h3><i class="fa-solid fa-key"></i> Permissions actives sur votre compte</h3></div>
+<div id="profilePermissions" style="display:flex;flex-wrap:wrap;gap:6px"><span class="empty">Chargement...</span></div>
+<div style="margin-top:16px">
+<button class="btn secondary small" onclick="showPage('settings')"><i class="fa-solid fa-lock"></i> Changer mon mot de passe</button>
+</div>
+</div>
+</div>
+</section>
+
+</div>
+</main>
+
+<!-- MODAL DECONNEXION -->
+<div class="modal" id="logoutModal">
+<div class="modal-card"><div class="logout-card">
+<div class="logout-icon"><i class="fa-solid fa-right-from-bracket"></i></div>
+<h3>Confirmer la déconnexion</h3>
+<p>Voulez-vous vraiment quitter votre espace administrateur ?</p>
+<div class="modal-actions" style="justify-content:center">
+<button type="button" class="btn secondary" onclick="closeModal('logoutModal')">Annuler</button>
+<button type="button" class="btn danger" onclick="logoutAdmin()"><i class="fa-solid fa-right-from-bracket"></i> Oui, me déconnecter</button>
+</div>
+</div></div>
+</div>
+
+<!-- MODAL DETAILS UTILISATEUR -->
+<div class="modal" id="userDetailsModal">
+<div class="modal-card wide">
+<div class="modal-head"><h3><i class="fa-solid fa-id-card" style="color:var(--blue);margin-right:6px"></i>Détails du compte</h3><button class="close" onclick="closeModal('userDetailsModal')"><i class="fa-solid fa-xmark"></i></button></div>
+<div id="userDetailsBody"></div>
+<div class="modal-actions" id="userDetailsActions"></div>
+</div>
+</div>
+
+<!-- MODAL EXAMEN DEMANDE D'INSCRIPTION -->
+<div class="modal" id="inspectRequestModal">
+<div class="modal-card wide">
+<div class="modal-head"><h3><i class="fa-solid fa-file-circle-check" style="color:var(--blue);margin-right:6px"></i>Examen de la demande d'inscription</h3><button class="close" onclick="closeModal('inspectRequestModal')"><i class="fa-solid fa-xmark"></i></button></div>
+<div id="inspectRequestBody"></div>
+<div id="inspectRejectBox" style="display:none;margin-top:10px" class="field">
+<label for="inspectRejectReason">Motif du refus (obligatoire en cas de refus)</label>
+<input id="inspectRejectReason" placeholder="Ex : Matricule non conforme ou dossier incomplet">
+</div>
+<div class="modal-actions" id="inspectRequestActions"></div>
+</div>
+</div>
+
+<!-- MODAL ADMIN SECONDAIRE -->
+<div class="modal" id="adminModal">
+<div class="modal-card wide">
+<div class="modal-head"><h3 id="adminModalTitle">Nouvel administrateur secondaire</h3><button class="close" onclick="closeModal('adminModal')"><i class="fa-solid fa-xmark"></i></button></div>
+<form id="adminForm">
+<input type="hidden" id="admEditId">
+<div class="form-grid">
+<div class="field"><label>Nom</label><input id="admNom" required maxlength="80" placeholder="Nom"></div>
+<div class="field"><label>Prénom</label><input id="admPrenom" required maxlength="80" placeholder="Prénom"></div>
+<div class="field"><label>Adresse e-mail</label><input id="admEmail" type="email" required maxlength="150" placeholder="prenom.nom@usto.dz"></div>
+<div class="field"><label>Identifiant de connexion</label><input id="admUsername" required maxlength="50" placeholder="Ex : admin_scolarite"></div>
+<div class="field full" id="admPwdWrap"><label>Mot de passe initial (min 8 car., maj/min/chiffre/spécial)</label><div class="usto-pwd-wrap"><input id="admInitPwd" type="password" minlength="8" autocomplete="new-password" placeholder="Définir un mot de passe robuste"><button type="button" class="usto-pwd-eye" data-pwd-toggle="admInitPwd" aria-label="Afficher ou masquer"><i class="fa-regular fa-eye"></i></button></div></div>
+<div class="field full">
+<label>Permissions attribuées</label>
+<div style="display:flex;gap:8px;margin-bottom:4px">
+<button type="button" class="btn secondary small" onclick="toggleAllAdminPerms(true)">Tout cocher</button>
+<button type="button" class="btn secondary small" onclick="toggleAllAdminPerms(false)">Tout décocher</button>
+</div>
+<div class="usto-perm-grid" id="adminPermCheckboxes"></div>
+</div>
+</div>
+<div class="modal-actions"><button type="button" class="btn secondary" onclick="closeModal('adminModal')">Annuler</button><button type="submit" class="btn"><i class="fa-solid fa-floppy-disk"></i> Enregistrer</button></div>
+</form>
+</div>
+</div>
+
+<!-- MODAL FACULTE -->
+<div class="modal" id="facultyModal">
+<div class="modal-card">
+<div class="modal-head"><h3 id="facultyModalTitle">Ajouter une faculté</h3><button class="close" onclick="closeModal('facultyModal')"><i class="fa-solid fa-xmark"></i></button></div>
+<form id="facultyForm">
+<input type="hidden" id="facultyEditId">
+<div class="field"><label>Nom de la faculté</label><input id="facultyName" required placeholder="Ex : Faculté des Mathématiques et Informatique"></div>
+<div class="field" style="margin-top:12px"><label>Description (facultatif)</label><input id="facultyDescription" placeholder="Description de la faculté"></div>
+<div class="modal-actions"><button type="button" class="btn secondary" onclick="closeModal('facultyModal')">Annuler</button><button type="submit" class="btn"><i class="fa-solid fa-floppy-disk"></i> Enregistrer</button></div>
+</form>
+</div>
+</div>
+
+<!-- MODAL DEPARTEMENT -->
+<div class="modal" id="departmentModal">
+<div class="modal-card">
+<div class="modal-head"><h3 id="departmentModalTitle">Ajouter un département</h3><button class="close" onclick="closeModal('departmentModal')"><i class="fa-solid fa-xmark"></i></button></div>
+<form id="departmentForm">
+<input type="hidden" id="departmentFacultyId">
+<input type="hidden" id="departmentEditId">
+<div class="context-path"><i class="fa-solid fa-building-columns"></i> <span id="departmentContext"></span></div>
+<div class="field"><label>Nom du département</label><input id="departmentName" required placeholder="Ex : Département d'Informatique"></div>
+<div class="field" style="margin-top:12px"><label>Description (facultatif)</label><input id="departmentDescription" placeholder="Description du département"></div>
+<div id="departmentSystemsBox" style="margin-top:12px;display:flex;flex-direction:column;gap:8px">
+<label style="font-size:11px;font-weight:700;color:#475569">Systèmes de formation à créer automatiquement :</label>
+<label class="check-row"><input type="checkbox" id="sysLMD" checked> Système LMD (Licence L1..L3 + Master M1..M2)</label>
+<label class="check-row"><input type="checkbox" id="sysING" checked> Système Ingénieur (ING1..ING5)</label>
+</div>
+<div class="modal-actions"><button type="button" class="btn secondary" onclick="closeModal('departmentModal')">Annuler</button><button type="submit" class="btn"><i class="fa-solid fa-floppy-disk"></i> Enregistrer</button></div>
+</form>
+</div>
+</div>
+
+<!-- MODAL SPECIALITE -->
+<div class="modal" id="specialtyModal">
+<div class="modal-card">
+<div class="modal-head"><h3 id="specialtyModalTitle">Ajouter une spécialité</h3><button class="close" onclick="closeModal('specialtyModal')"><i class="fa-solid fa-xmark"></i></button></div>
+<form id="specialtyForm">
+<input type="hidden" id="specialtyYearId">
+<input type="hidden" id="specialtyEditId">
+<div class="context-path"><i class="fa-solid fa-folder-open"></i> <span id="specialtyContext"></span></div>
+<div class="field"><label>Nom de la spécialité</label><input id="specialtyName" required placeholder="Ex : Intelligence Artificielle"></div>
+<div class="field" style="margin-top:12px"><label>Description (facultatif)</label><input id="specialtyDescription" placeholder="Description de la spécialité"></div>
+<div class="modal-actions"><button type="button" class="btn secondary" onclick="closeModal('specialtyModal')">Annuler</button><button type="submit" class="btn"><i class="fa-solid fa-floppy-disk"></i> Enregistrer</button></div>
+</form>
+</div>
+</div>
+
+<!-- MODAL MODULE -->
+<div class="modal" id="moduleModal">
+<div class="modal-card">
+<div class="modal-head"><h3>Modifier le titre du module</h3><button class="close" onclick="closeModal('moduleModal')"><i class="fa-solid fa-xmark"></i></button></div>
+<form id="moduleForm">
+<input type="hidden" id="moduleEditId">
+<div class="field"><label>Titre du module</label><input id="moduleTitle" required placeholder="Ex : Machine Learning"></div>
+<div class="modal-actions"><button type="button" class="btn secondary" onclick="closeModal('moduleModal')">Annuler</button><button type="submit" class="btn"><i class="fa-solid fa-floppy-disk"></i> Enregistrer</button></div>
+</form>
+</div>
+</div>
+
+<!-- MODAL ANNONCE -->
+<div class="modal" id="announcementModal">
+<div class="modal-card">
+<div class="modal-head"><h3 id="announcementModalTitle">Nouvelle annonce</h3><button class="close" onclick="closeModal('announcementModal')"><i class="fa-solid fa-xmark"></i></button></div>
+<form id="announcementForm">
+<input type="hidden" id="announcementId">
+<div class="form-grid">
+<div class="field full"><label>Titre</label><input id="announcementTitle" required maxlength="255" placeholder="Titre de l'annonce"></div>
+<div class="field"><label>Destinataires</label><select id="announcementAudience"><option value="etudiants">Les étudiants</option><option value="enseignants">Les enseignants</option><option value="tous">Étudiants et enseignants</option></select></div>
+<div class="field"><label>Importance</label><select id="announcementImportance"><option>Normale</option><option>Importante</option><option>Urgente</option></select></div>
+<div class="field full"><label>Contenu</label><textarea id="announcementBody" required placeholder="Rédigez votre annonce..."></textarea></div>
+<label class="check-row"><input type="checkbox" id="announcementPin"> Épingler en haut de la liste</label>
+</div>
+<div class="modal-actions"><button type="button" class="btn secondary" onclick="closeModal('announcementModal')">Annuler</button><button type="submit" class="btn"><i class="fa-solid fa-paper-plane"></i> Publier</button></div>
+</form>
+</div>
+</div>
+
+<!-- MODAL CREATION / MODIFICATION UTILISATEUR -->
+<div class="modal" id="userEditModal">
+<div class="modal-card">
+<div class="modal-head"><h3 id="userEditModalTitle">Nouvel utilisateur</h3><button class="close" onclick="closeModal('userEditModal')"><i class="fa-solid fa-xmark"></i></button></div>
+<form id="userEditForm">
+<input type="hidden" id="ueId">
+<div class="form-grid">
+<div class="field"><label>Rôle</label><select id="ueRole" required><option value="etudiant">Étudiant</option><option value="enseignant">Enseignant</option></select></div>
+<div class="field"><label id="ueMatLabel">Matricule BAC / Enseignant</label><input id="ueMatricule" required maxlength="60" placeholder="Ex : 20240012 ou ENS005"></div>
+<div class="field"><label>Nom</label><input id="ueNom" required maxlength="80" placeholder="Nom"></div>
+<div class="field"><label>Prénom</label><input id="uePrenom" required maxlength="80" placeholder="Prénom"></div>
+<div class="field full"><label>Adresse e-mail</label><input id="ueEmail" type="email" required maxlength="150" placeholder="prenom.nom@usto.dz"></div>
+<div class="field"><label>Date de naissance (optionnel)</label><input id="ueDob" type="date"></div>
+<div class="field"><label>Lieu de naissance (optionnel)</label><input id="uePob" maxlength="100" placeholder="Ex : Oran"></div>
+<div class="field full" id="ueSpecWrap"><label>Spécialité (optionnel pour étudiant)</label><select id="ueSpecialty"><option value="">Aucune spécialité</option></select></div>
+<div class="field full" id="uePasswordWrap"><label>Mot de passe initial (min 8 car., maj/min/chiffre/spécial)</label><div class="usto-pwd-wrap"><input id="uePassword" type="password" minlength="8" autocomplete="new-password" placeholder="Définir un mot de passe robuste"><button type="button" class="usto-pwd-eye" data-pwd-toggle="uePassword" aria-label="Afficher ou masquer"><i class="fa-regular fa-eye"></i></button></div></div>
+</div>
+<div class="modal-actions"><button type="button" class="btn secondary" onclick="closeModal('userEditModal')">Annuler</button><button type="submit" class="btn"><i class="fa-solid fa-floppy-disk"></i> Enregistrer</button></div>
+</form>
+</div>
+</div>
+
+<!-- MODAL REINITIALISATION MOT DE PASSE -->
+<div class="modal" id="userPasswordModal">
+<div class="modal-card">
+<div class="modal-head"><h3><i class="fa-solid fa-key" style="color:var(--blue);margin-right:6px"></i>Réinitialiser le mot de passe</h3><button class="close" onclick="closeModal('userPasswordModal')"><i class="fa-solid fa-xmark"></i></button></div>
+<form id="userPasswordForm">
+<input type="hidden" id="upUserId">
+<div class="context-path"><i class="fa-solid fa-user-lock"></i> <span id="upUserLabel">Utilisateur</span></div>
+<div class="usto-sec-note" style="margin-bottom:12px">
+<i class="fa-solid fa-shield-halved"></i>
+<span>Le mot de passe actuel n'est jamais affiché ni consultable. Le nouveau mot de passe sera haché et déconnectera immédiatement les sessions actives de cet utilisateur.</span>
+</div>
+<div class="field"><label for="upNewPwd">Nouveau mot de passe</label><div class="usto-pwd-wrap"><input id="upNewPwd" type="password" autocomplete="new-password" minlength="8" required placeholder="Minimum 8 caractères sécurisés"><button type="button" class="usto-pwd-eye" data-pwd-toggle="upNewPwd" aria-label="Afficher ou masquer"><i class="fa-regular fa-eye"></i></button></div></div>
+<ul class="usto-pwd-rules" id="upPwdRules" style="margin-top:8px"></ul>
+<div class="field" style="margin-top:10px"><label for="upConfPwd">Confirmer le nouveau mot de passe</label><div class="usto-pwd-wrap"><input id="upConfPwd" type="password" autocomplete="new-password" minlength="8" required placeholder="Confirmez le nouveau mot de passe"><button type="button" class="usto-pwd-eye" data-pwd-toggle="upConfPwd" aria-label="Afficher ou masquer"><i class="fa-regular fa-eye"></i></button></div></div>
+<div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap">
+<button type="button" class="btn secondary small" onclick="genRandomUserPwd()"><i class="fa-solid fa-wand-magic-sparkles"></i> Générer un mot de passe robuste</button>
+</div>
+<div id="upPwdMsg" class="usto-pwd-msg" style="margin-top:10px" role="status" aria-live="polite"></div>
+<div class="modal-actions"><button type="button" class="btn secondary" onclick="closeModal('userPasswordModal')">Annuler</button><button type="submit" class="btn" id="upPwdBtn"><i class="fa-solid fa-key"></i> Réinitialiser le mot de passe</button></div>
+</form>
+</div>
+</div>
+
+<script>
+const API_URL = 'api.php';
+let faculties = [];
+let limits = {max_faculties:0, max_departments_per_faculty:0, max_specialties_per_year:0};
+const openNodes = new Set();
+
+let currentAdmin = null;
+let currentAdminLevel = 'secondary_admin';
+let currentAdminPerms = [];
+let permCatalog = {
+  manage_students: 'Gérer les étudiants',
+  manage_teachers: 'Gérer les enseignants',
+  validate_registrations: "Valider les demandes d'inscription",
+  manage_pedagogy: 'Gérer facultés, spécialités et modules',
+  manage_courses: 'Gérer et modérer les cours',
+  manage_timetables: 'Publier les emplois du temps PDF',
+  manage_announcements: 'Publier et gérer les annonces',
+  view_stats: 'Consulter les statistiques globales',
+  view_logs: "Consulter le journal des activités",
+  reset_passwords: 'Réinitialiser les mots de passe utilisateurs'
+};
+
+let regCsrf = '';
+let regUsers = [];
+let adminCourses = [];
+let adminTimetables = [];
+let announcements = [];
+let auditLogs = [];
+
+function esc(v){
+  return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function isSuperAdmin(){ return currentAdminLevel === 'super_admin'; }
+function hasPerm(key){ return isSuperAdmin() || currentAdminPerms.includes(key); }
+
+async function apiRequest(action, options = {}){
+  const opts = {...options, credentials:'same-origin'};
+  const method = String(opts.method || 'GET').toUpperCase();
+  if (method === 'POST' && regCsrf) {
+    if (opts.body instanceof FormData) {
+      if (!opts.body.has('csrf_token')) opts.body.append('csrf_token', regCsrf);
+    }
+    const headers = new Headers(opts.headers || {});
+    if (!headers.has('X-CSRF-Token')) headers.set('X-CSRF-Token', regCsrf);
+    opts.headers = headers;
+  }
+  const r = await fetch(`${API_URL}?action=${encodeURIComponent(action)}`, opts);
+  const t = await r.text();
+  let j;
+  try { j = JSON.parse(t); } catch { throw new Error('Erreur PHP (réponse non JSON). Vérifiez api.php et MySQL.'); }
+  if (!r.ok || !j.success) throw new Error(j.message || 'Erreur serveur');
+  return j;
+}
+
+/* RBAC SIDEBAR & VISIBILITE */
+function applyAdminRbacUI(){
+  document.querySelectorAll('.menu a[data-page]').forEach(a => {
+    const needSuper = a.dataset.superOnly === '1';
+    const needPerm = a.dataset.perm || '';
+    let allowed = true;
+    if (needSuper && !isSuperAdmin()) allowed = false;
+    if (needPerm && !hasPerm(needPerm)) allowed = false;
+    a.style.display = allowed ? '' : 'none';
+  });
+  document.querySelectorAll('[data-perm-btn]').forEach(b => {
+    b.style.display = hasPerm(b.dataset.permBtn) ? '' : 'none';
+  });
+  document.querySelectorAll('[data-super-btn]').forEach(b => {
+    b.style.display = isSuperAdmin() ? '' : 'none';
+  });
+  const bell = document.getElementById('topBellBtn');
+  if (bell) bell.style.display = hasPerm('validate_registrations') ? '' : 'none';
+  const pendPanel = document.getElementById('dashPendingPanel');
+  if (pendPanel) pendPanel.style.display = hasPerm('validate_registrations') ? '' : 'none';
+  const logsPanel = document.getElementById('dashLogsPanel');
+  if (logsPanel) logsPanel.style.display = hasPerm('view_logs') ? '' : 'none';
+  const recentUsersLink = document.getElementById('dashRecentUsersLink');
+  if (recentUsersLink) recentUsersLink.style.display = hasPerm('manage_students') ? '' : 'none';
+  const levelLabel = isSuperAdmin() ? 'Super Administrateur' : 'Administrateur secondaire';
+  const dropLevel = document.getElementById('dropAdminLevel');
+  if (dropLevel) dropLevel.textContent = levelLabel;
+  const sub = document.getElementById('dashSubtitle');
+  if (sub) sub.textContent = `${levelLabel} · Supervision des services autorisés`;
+}
+
+/* NAVIGATION & RECHERCHE UNIFIEE */
+const menuLinks = document.querySelectorAll('.menu a[data-page]');
+const ADMIN_SEARCH_CONFIG = {
+  students: { placeholder: 'Rechercher un étudiant (nom, e-mail, matricule BAC)...', render: () => renderStudentsTable() },
+  teachers: { placeholder: 'Rechercher un enseignant (nom, e-mail, ID)...', render: () => renderTeachersTable() },
+  enrollments: { placeholder: 'Rechercher une demande (nom, e-mail, matricule)...', render: () => renderRegistrations() },
+  admins: { placeholder: 'Rechercher un administrateur...', render: () => renderAdminsTable() },
+  specialties: { placeholder: 'Rechercher une faculté, département, spécialité ou module...', render: () => renderCatalog() },
+  courses: { placeholder: 'Rechercher un cours, module, enseignant ou fichier...', render: () => renderAdminCourses() },
+  timetables: { placeholder: 'Rechercher un emploi du temps PDF...', render: () => renderTimetables() },
+  announcements: { placeholder: 'Rechercher une annonce...', render: () => renderAnnouncements() },
+  logs: { placeholder: 'Filtrer le journal (admin, action, cible, détails)...', render: () => loadAuditLogs() }
+};
+const adminSearchQueries = {};
+let activeAdminPage = 'dashboard';
+
+function syncAdminSearchVisibility(id){
+  activeAdminPage = id;
+  const box = document.querySelector('.topbar .search-box');
+  const inp = document.getElementById('globalSearch');
+  const clr = document.getElementById('clearAdminSearchBtn');
+  if (!box || !inp) return;
+  const cfg = ADMIN_SEARCH_CONFIG[id];
+  if (!cfg) {
+    box.style.display = 'none';
+    inp.value = '';
+    if (clr) clr.style.display = 'none';
+    return;
+  }
+  box.style.display = 'flex';
+  inp.placeholder = cfg.placeholder;
+  const saved = adminSearchQueries[id] || '';
+  inp.value = saved;
+  if (clr) clr.style.display = saved.trim() ? 'inline-flex' : 'none';
+}
+
+function showPage(id){
+  const link = document.querySelector(`.menu a[data-page="${id}"]`);
+  if (link && link.style.display === 'none') {
+    ustoToast("Vous n'avez pas la permission d'accéder à cette rubrique.", true);
+    id = 'dashboard';
+  }
+  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id)?.classList.add('active');
+  menuLinks.forEach(a => a.classList.toggle('active', a.dataset.page === id));
+  syncAdminSearchVisibility(id);
+  window.scrollTo({top:0, behavior:'smooth'});
+  if (id === 'dashboard') { loadDashboardStats(); if (hasPerm('manage_students') || hasPerm('manage_teachers') || hasPerm('validate_registrations')) loadRegistrationRequests(); }
+  if (['students','teachers','enrollments','admins'].includes(id)) { loadRegistrationRequests(); if (id === 'students') loadCatalog(); }
+  if (id === 'specialties') loadCatalog();
+  if (id === 'courses') { loadCatalog(); loadAdminCourses(); }
+  if (id === 'timetables') { loadCatalog(); loadTimetables(); }
+  if (id === 'announcements') loadAnnouncements();
+  if (id === 'stats') loadDetailedStats();
+  if (id === 'logs') loadAuditLogs();
+  if (id === 'profile') loadAdminProfile();
+}
+syncAdminSearchVisibility('dashboard');
+menuLinks.forEach(a => a.addEventListener('click', () => showPage(a.dataset.page)));
+document.getElementById('todayDate').textContent = new Date().toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+
+function toggleNode(key, el){
+  el.classList.toggle('open');
+  if (el.classList.contains('open')) openNodes.add(key); else openNodes.delete(key);
+}
+function openCls(key){ return openNodes.has(key) ? ' open' : ''; }
+
+/* ===================================================
+   CATALOGUE : Faculte > Departement > Systeme > Annee > Specialite > Modules
+   =================================================== */
+async function loadCatalog(){
+  if (!hasPerm('manage_pedagogy') && !hasPerm('manage_timetables') && !hasPerm('manage_students') && !hasPerm('manage_courses')) return;
+  try {
+    const res = await apiRequest('catalog');
+    faculties = res.faculties || [];
+    limits = res.limits || limits;
+    const fInp = document.getElementById('limitMaxFaculties');
+    const dInp = document.getElementById('limitMaxDepartments');
+    const sInp = document.getElementById('limitMaxSpecialties');
+    if (fInp) fInp.value = limits.max_faculties || 0;
+    if (dInp) dInp.value = limits.max_departments_per_faculty || 0;
+    if (sInp) sInp.value = limits.max_specialties_per_year || 0;
+    if (openNodes.size === 0 && faculties.length > 0) {
+      openNodes.add('fac-' + faculties[0].id);
+      if (faculties[0].departments?.length) openNodes.add('dep-' + faculties[0].departments[0].id);
+    }
+    renderCatalog();
+    fillAdminTimetableCascade();
+    fillStudentSpecialtyFilter();
+  } catch (err) {
+    const g = document.getElementById('facultyGrid');
+    if (g) g.innerHTML = `<div class="empty">${esc(err.message)}</div>`;
+  }
+}
+
+document.getElementById('limitsForm')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    const payload = {
+      max_faculties: Number(document.getElementById('limitMaxFaculties').value) || 0,
+      max_departments_per_faculty: Number(document.getElementById('limitMaxDepartments').value) || 0,
+      max_specialties_per_year: Number(document.getElementById('limitMaxSpecialties').value) || 0
+    };
+    const r = await apiRequest('save_limits', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+    limits = r.limits;
+    ustoToast('Limites de contrôle enregistrées.');
+  } catch (err) { ustoToast(err.message, true); }
+});
+
+function countStats(){
+  let depCount = 0, specCount = 0, modCount = 0;
+  faculties.forEach(f => (f.departments || []).forEach(d => {
+    depCount++;
+    (d.systems || []).forEach(sy => (sy.years || []).forEach(y => (y.specialties || []).forEach(sp => {
+      specCount++;
+      modCount += (sp.modules || []).length;
+    })));
+  }));
+  const fc = document.getElementById('facultyCount'); if (fc) fc.textContent = faculties.length;
+  const dc = document.getElementById('departmentCount'); if (dc) dc.textContent = depCount;
+  const sc = document.getElementById('specialtyCount'); if (sc) sc.textContent = specCount;
+  const mc = document.getElementById('moduleCount'); if (mc) mc.textContent = modCount;
+}
+
+function renderYearBox(fac, dep, sys, y){
+  const specs = y.specialties || [];
+  const lim = limits.max_specialties_per_year > 0 ? ` / ${limits.max_specialties_per_year}` : '';
+  return `
+  <div class="year-box">
+    <div class="year-box-head">
+      <div><strong>${esc(y.code)}</strong> <small>${esc(y.label)} · ${specs.length}${lim} spécialité(s)</small></div>
+      <button class="btn secondary small" onclick="openSpecialtyModal(${y.id}, '${esc(fac.name)} › ${esc(dep.name)} › ${esc(y.code)}')"><i class="fa-solid fa-plus"></i> Spécialité</button>
+    </div>
+    ${specs.length ? specs.map(sp => {
+      const mods = sp.modules || [];
+      return `
+      <div class="spec-box">
+        <div class="spec-box-head">
+          <div>
+            <strong><i class="fa-solid fa-graduation-cap" style="color:var(--blue);margin-right:5px"></i>${esc(sp.name)}</strong>
+            ${sp.description ? `<div class="spec-box-desc">${esc(sp.description)}</div>` : ''}
+          </div>
+          <div class="specialty-actions">
+            ${hasPerm('manage_timetables') ? `<button class="icon-btn" title="Déposer un emploi du temps PDF" onclick="jumpToTimetableUpload(${fac.id}, ${dep.id}, ${sys.id}, ${y.id}, ${sp.id})"><i class="fa-solid fa-calendar-week"></i></button>` : ''}
+            <button class="icon-btn" title="Modifier spécialité" onclick="editSpecialty(${sp.id}, '${esc(fac.name)} › ${esc(dep.name)} › ${esc(y.code)}')"><i class="fa-solid fa-pen"></i></button>
+            <button class="icon-btn delete" title="Supprimer spécialité" onclick="deleteSpecialty(${sp.id}, '${esc(sp.name)}')"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+        <div class="module-list">
+          ${mods.length ? mods.map(m => `
+            <div class="module-item">
+              <div class="module-item-title">
+                <span><i class="fa-solid fa-book-open" style="color:var(--blue);margin-right:4px"></i>${esc(m.title)}</span>
+                <span class="teacher-pill"><i class="fa-solid fa-user-tie"></i> ${esc(m.teacher_name || 'Enseignant')}</span>
+                ${m.has_key ? `<span class="teacher-pill" style="background:#fef3c7;color:#9a5b00"><i class="fa-solid fa-lock"></i> ${m.enrollment_key ? esc(m.enrollment_key) : 'Clé'}</span>` : ''}
+              </div>
+              <div class="module-item-actions">
+                <button title="Modifier titre" onclick="editModule(${m.id}, '${esc(m.title)}')"><i class="fa-solid fa-pen"></i></button>
+                <button class="delete" title="Supprimer module" onclick="deleteModule(${m.id}, '${esc(m.title)}')"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+          `).join('') : '<div class="empty-modules">Aucun module dans cette spécialité.</div>'}
+        </div>
+      </div>`;
+    }).join('') : '<div class="empty-modules">Aucune spécialité dans cette année.</div>'}
+  </div>`;
+}
+
+function renderSystemNode(fac, dep, sys){
+  const years = sys.years || [];
+  let bodyHtml = '';
+  if (sys.code === 'LMD') {
+    const lic = years.filter(y => y.cycle === 'Licence');
+    const mas = years.filter(y => y.cycle === 'Master');
+    bodyHtml = `
+      <div class="cycle-label"><i class="fa-solid fa-award" style="color:var(--blue)"></i> Licence (L1, L2, L3)</div>
+      <div class="years-grid">${lic.map(y => renderYearBox(fac, dep, sys, y)).join('')}</div>
+      <div class="cycle-label"><i class="fa-solid fa-user-graduate" style="color:var(--green)"></i> Master (M1, M2)</div>
+      <div class="years-grid">${mas.map(y => renderYearBox(fac, dep, sys, y)).join('')}</div>`;
+  } else {
+    bodyHtml = `
+      <div class="cycle-label"><i class="fa-solid fa-gears" style="color:var(--purple)"></i> Cycle Ingénieur (ING1 à ING5)</div>
+      <div class="years-grid">${years.map(y => renderYearBox(fac, dep, sys, y)).join('')}</div>`;
+  }
+  return `
+  <div class="sys-node">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+      <span class="sys-badge ${sys.code}"><i class="fa-solid fa-graduation-cap"></i> ${esc(sys.label)} (${years.length} années)</span>
+      <button class="icon-btn delete" title="Supprimer ce système" onclick="deleteSystem(${sys.id}, '${esc(sys.label)}')"><i class="fa-solid fa-trash"></i></button>
+    </div>
+    ${bodyHtml}
+  </div>`;
+}
+
+function renderDepartmentNode(fac, dep){
+  const key = 'dep-' + dep.id;
+  const systems = dep.systems || [];
+  const hasLMD = systems.some(s => s.code === 'LMD');
+  const hasING = systems.some(s => s.code === 'ING');
+  return `
+  <div class="dep-node node${openCls(key)}">
+    <div class="tree-head" onclick="toggleNode('${key}', this.parentNode)">
+      <div class="tree-title">
+        <i class="fa-solid fa-chevron-right tree-chevron"></i>
+        <i class="fa-solid fa-diagram-project" style="color:var(--orange)"></i>
+        <div><strong>${esc(dep.name)}</strong><small>${systems.length} système(s)${dep.description ? ' · ' + esc(dep.description) : ''}</small></div>
+      </div>
+      <div class="specialty-actions">
+        ${!hasLMD ? `<button class="btn secondary small" onclick="event.stopPropagation();addSystem(${dep.id},'LMD')"><i class="fa-solid fa-plus"></i> LMD</button>` : ''}
+        ${!hasING ? `<button class="btn secondary small" onclick="event.stopPropagation();addSystem(${dep.id},'ING')"><i class="fa-solid fa-plus"></i> Ingénieur</button>` : ''}
+        <button class="icon-btn" title="Modifier département" onclick="event.stopPropagation();editDepartment(${fac.id}, ${dep.id})"><i class="fa-solid fa-pen"></i></button>
+        <button class="icon-btn delete" title="Supprimer département" onclick="event.stopPropagation();deleteDepartment(${dep.id}, '${esc(dep.name)}')"><i class="fa-solid fa-trash"></i></button>
+      </div>
+    </div>
+    <div class="node-body">${systems.length ? systems.map(sys => renderSystemNode(fac, dep, sys)).join('') : '<div class="empty-modules">Aucun système activé.</div>'}</div>
+  </div>`;
+}
+
+function renderCatalog(){
+  countStats();
+  const grid = document.getElementById('facultyGrid');
+  if (!grid) return;
+  const q = (adminSearchQueries.specialties || '').toLowerCase().trim();
+  const filtered = q ? faculties.filter(f => JSON.stringify(f).toLowerCase().includes(q)) : faculties;
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="empty">Aucune faculté trouvée.</div>';
+    return;
+  }
+  const depLim = limits.max_departments_per_faculty > 0 ? ` / ${limits.max_departments_per_faculty}` : '';
+  grid.innerHTML = filtered.map(f => {
+    const key = 'fac-' + f.id;
+    const deps = f.departments || [];
+    return `
+    <div class="faculty-card node${openCls(key)}">
+      <div class="tree-head" onclick="toggleNode('${key}', this.parentNode)">
+        <div class="tree-title">
+          <i class="fa-solid fa-chevron-right tree-chevron"></i>
+          <div class="specialty-icon"><i class="fa-solid fa-building-columns"></i></div>
+          <div><h3>${esc(f.name)}</h3><small>${deps.length}${depLim} département(s)${f.description ? ' · ' + esc(f.description) : ''}</small></div>
+        </div>
+        <div class="specialty-actions">
+          <button class="btn secondary small" onclick="event.stopPropagation();openDepartmentModal(${f.id})"><i class="fa-solid fa-plus"></i> Département</button>
+          <button class="icon-btn" title="Modifier faculté" onclick="event.stopPropagation();editFaculty(${f.id})"><i class="fa-solid fa-pen"></i></button>
+          <button class="icon-btn delete" title="Supprimer faculté" onclick="event.stopPropagation();deleteFaculty(${f.id}, '${esc(f.name)}')"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </div>
+      <div class="node-body">${deps.length ? deps.map(d => renderDepartmentNode(f, d)).join('') : '<div class="empty-modules">Aucun département dans cette faculté.</div>'}</div>
+    </div>`;
+  }).join('');
+}
+
+function openFacultyModal(){
+  document.getElementById('facultyForm').reset();
+  document.getElementById('facultyEditId').value = '';
+  document.getElementById('facultyModalTitle').textContent = 'Ajouter une faculté';
+  document.getElementById('facultyModal').classList.add('show');
+}
+function editFaculty(id){
+  const f = faculties.find(x => Number(x.id) === Number(id)); if (!f) return;
+  document.getElementById('facultyEditId').value = f.id;
+  document.getElementById('facultyName').value = f.name;
+  document.getElementById('facultyDescription').value = f.description || '';
+  document.getElementById('facultyModalTitle').textContent = 'Modifier la faculté';
+  document.getElementById('facultyModal').classList.add('show');
+}
+document.getElementById('facultyForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const payload = { id: document.getElementById('facultyEditId').value, name: document.getElementById('facultyName').value.trim(), description: document.getElementById('facultyDescription').value.trim() };
+  try {
+    const r = await apiRequest('save_faculty', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+    openNodes.add('fac-' + r.id); closeModal('facultyModal'); ustoToast('Faculté enregistrée.'); await loadCatalog();
+  } catch (err) { ustoToast(err.message, true); }
+});
+async function deleteFaculty(id, name){
+  if (!await ustoConfirm(`Supprimer la faculté « ${name} » ?`, 'Suppression faculté')) return;
+  try { await apiRequest('delete_faculty', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id})}); ustoToast('Faculté supprimée.'); await loadCatalog(); }
+  catch (err) { ustoToast(err.message, true); }
+}
+
+function openDepartmentModal(facultyId){
+  const f = faculties.find(x => Number(x.id) === Number(facultyId)); if (!f) return;
+  document.getElementById('departmentForm').reset();
+  document.getElementById('departmentFacultyId').value = f.id;
+  document.getElementById('departmentEditId').value = '';
+  document.getElementById('departmentContext').textContent = f.name;
+  document.getElementById('departmentSystemsBox').style.display = 'flex';
+  document.getElementById('sysLMD').checked = true;
+  document.getElementById('sysING').checked = true;
+  document.getElementById('departmentModalTitle').textContent = 'Ajouter un département';
+  document.getElementById('departmentModal').classList.add('show');
+}
+function editDepartment(facultyId, depId){
+  const f = faculties.find(x => Number(x.id) === Number(facultyId));
+  const d = f?.departments.find(x => Number(x.id) === Number(depId)); if (!d) return;
+  document.getElementById('departmentFacultyId').value = f.id;
+  document.getElementById('departmentEditId').value = d.id;
+  document.getElementById('departmentContext').textContent = f.name;
+  document.getElementById('departmentName').value = d.name;
+  document.getElementById('departmentDescription').value = d.description || '';
+  document.getElementById('departmentSystemsBox').style.display = 'none';
+  document.getElementById('departmentModalTitle').textContent = 'Modifier le département';
+  document.getElementById('departmentModal').classList.add('show');
+}
+document.getElementById('departmentForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const sys = [];
+  if (document.getElementById('sysLMD').checked) sys.push('LMD');
+  if (document.getElementById('sysING').checked) sys.push('ING');
+  const payload = { id: document.getElementById('departmentEditId').value, faculty_id: document.getElementById('departmentFacultyId').value, name: document.getElementById('departmentName').value.trim(), description: document.getElementById('departmentDescription').value.trim(), systems: sys };
+  try {
+    const r = await apiRequest('save_department', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+    openNodes.add('fac-' + payload.faculty_id); openNodes.add('dep-' + r.id); closeModal('departmentModal'); ustoToast('Département enregistré.'); await loadCatalog();
+  } catch (err) { ustoToast(err.message, true); }
+});
+async function deleteDepartment(id, name){
+  if (!await ustoConfirm(`Supprimer le département « ${name} » ?`, 'Suppression département')) return;
+  try { await apiRequest('delete_department', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id})}); ustoToast('Département supprimé.'); await loadCatalog(); }
+  catch (err) { ustoToast(err.message, true); }
+}
+
+async function addSystem(departmentId, code){
+  try { await apiRequest('save_system', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({department_id:departmentId, code})}); openNodes.add('dep-' + departmentId); ustoToast('Système ajouté.'); await loadCatalog(); }
+  catch (err) { ustoToast(err.message, true); }
+}
+async function deleteSystem(id, label){
+  if (!await ustoConfirm(`Supprimer « ${label} » ?`, 'Suppression système')) return;
+  try { await apiRequest('delete_system', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id})}); ustoToast('Système supprimé.'); await loadCatalog(); }
+  catch (err) { ustoToast(err.message, true); }
+}
+
+function findSpecialtyById(id){
+  for (const f of faculties) for (const d of (f.departments||[])) for (const sy of (d.systems||[])) for (const y of (sy.years||[])) {
+    const sp = (y.specialties||[]).find(x => Number(x.id) === Number(id));
+    if (sp) return sp;
+  }
+  return null;
+}
+function openSpecialtyModal(yearId, context){
+  document.getElementById('specialtyForm').reset();
+  document.getElementById('specialtyYearId').value = yearId;
+  document.getElementById('specialtyEditId').value = '';
+  document.getElementById('specialtyContext').textContent = context;
+  document.getElementById('specialtyModalTitle').textContent = 'Ajouter une spécialité';
+  document.getElementById('specialtyModal').classList.add('show');
+}
+function editSpecialty(id, context){
+  const sp = findSpecialtyById(id); if (!sp) return;
+  document.getElementById('specialtyYearId').value = sp.year_id;
+  document.getElementById('specialtyEditId').value = sp.id;
+  document.getElementById('specialtyContext').textContent = context;
+  document.getElementById('specialtyName').value = sp.name;
+  document.getElementById('specialtyDescription').value = sp.description || '';
+  document.getElementById('specialtyModalTitle').textContent = 'Modifier la spécialité';
+  document.getElementById('specialtyModal').classList.add('show');
+}
+document.getElementById('specialtyForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const payload = { id: document.getElementById('specialtyEditId').value, year_id: document.getElementById('specialtyYearId').value, name: document.getElementById('specialtyName').value.trim(), description: document.getElementById('specialtyDescription').value.trim() };
+  try { await apiRequest('save_specialty', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)}); closeModal('specialtyModal'); ustoToast('Spécialité enregistrée.'); await loadCatalog(); }
+  catch (err) { ustoToast(err.message, true); }
+});
+async function deleteSpecialty(id, name){
+  if (!await ustoConfirm(`Supprimer la spécialité « ${name} » ?`, 'Suppression spécialité')) return;
+  try { await apiRequest('delete_specialty', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id})}); ustoToast('Spécialité supprimée.'); await loadCatalog(); }
+  catch (err) { ustoToast(err.message, true); }
+}
+
+function editModule(id, title){
+  document.getElementById('moduleEditId').value = id;
+  document.getElementById('moduleTitle').value = title;
+  document.getElementById('moduleModal').classList.add('show');
+}
+document.getElementById('moduleForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    await apiRequest('save_module', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id:document.getElementById('moduleEditId').value, title:document.getElementById('moduleTitle').value.trim()}) });
+    closeModal('moduleModal'); ustoToast('Module mis à jour.'); await loadCatalog();
+  } catch (err) { ustoToast(err.message, true); }
+});
+async function deleteModule(id, title){
+  if (!await ustoConfirm(`Supprimer le module « ${title} » et ses cours ?`, 'Suppression module')) return;
+  try { await apiRequest('delete_module', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id})}); ustoToast('Module supprimé.'); await loadCatalog(); }
+  catch (err) { ustoToast(err.message, true); }
+}
+
+/* ===================================================
+   GESTION DES COURS
+   =================================================== */
+function formatBytes(bytes){
+  const n = Number(bytes || 0);
+  if (n <= 0) return '—';
+  if (n < 1024) return n + ' o';
+  if (n < 1024 * 1024) return Math.round(n / 1024) + ' Ko';
+  return (n / (1024 * 1024)).toFixed(1) + ' Mo';
+}
+
+async function loadAdminCourses(){
+  const tbody = document.getElementById('adminCoursesTable');
+  if (!tbody || !hasPerm('manage_courses')) return;
+  try {
+    const res = await apiRequest('courses');
+    adminCourses = res.courses || [];
+    fillCourseFilterOptions();
+    renderAdminCourses();
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="6" class="empty">${esc(err.message)}</td></tr>`;
+  }
+}
+
+function fillCourseFilterOptions(){
+  const sSel = document.getElementById('courseFilterSpec');
+  const mSel = document.getElementById('courseFilterModule');
+  const tSel = document.getElementById('courseFilterTeacher');
+  if (!sSel || !mSel || !tSel) return;
+  const curS = sSel.value, curM = mSel.value, curT = tSel.value;
+
+  const specs = new Map();
+  const mods = new Map();
+  const teachers = new Map();
+  adminCourses.forEach(c => {
+    if (c.specialty_id) specs.set(String(c.specialty_id), `${c.year_code || ''} · ${c.specialty_name || ''}`.trim());
+    if (c.module_id) mods.set(String(c.module_id), c.module_title || 'Module');
+    if (c.teacher_id) teachers.set(String(c.teacher_id), c.teacher_name || c.module_teacher_name || 'Enseignant');
+  });
+
+  sSel.innerHTML = '<option value="">Toutes les spécialités</option>' + [...specs.entries()].map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join('');
+  mSel.innerHTML = '<option value="">Tous les modules</option>' + [...mods.entries()].map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join('');
+  tSel.innerHTML = '<option value="">Tous les enseignants</option>' + [...teachers.entries()].map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join('');
+
+  if (specs.has(curS)) sSel.value = curS;
+  if (mods.has(curM)) mSel.value = curM;
+  if (teachers.has(curT)) tSel.value = curT;
+}
+
+function resetCourseFilters(){
+  ['courseFilterSpec','courseFilterModule','courseFilterTeacher','courseFilterStatus'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  adminSearchQueries.courses = '';
+  if (activeAdminPage === 'courses') {
+    const g = document.getElementById('globalSearch'); if (g) g.value = '';
+    const c = document.getElementById('clearAdminSearchBtn'); if (c) c.style.display = 'none';
+  }
+  renderAdminCourses();
+}
+
+function renderAdminCourses(){
+  const tbody = document.getElementById('adminCoursesTable');
+  if (!tbody) return;
+  const activeCount = adminCourses.filter(c => Number(c.is_active ?? 1) === 1).length;
+  document.getElementById('courseStatTotal').textContent = adminCourses.length;
+  document.getElementById('courseStatActive').textContent = activeCount;
+  document.getElementById('courseStatDisabled').textContent = adminCourses.length - activeCount;
+
+  const fSpec = document.getElementById('courseFilterSpec')?.value || '';
+  const fMod = document.getElementById('courseFilterModule')?.value || '';
+  const fTeach = document.getElementById('courseFilterTeacher')?.value || '';
+  const fStat = document.getElementById('courseFilterStatus')?.value || '';
+  const q = (adminSearchQueries.courses || '').toLowerCase().trim();
+
+  const rows = adminCourses.filter(c => {
+    const isAct = Number(c.is_active ?? 1) === 1;
+    if (fSpec && String(c.specialty_id) !== fSpec) return false;
+    if (fMod && String(c.module_id) !== fMod) return false;
+    if (fTeach && String(c.teacher_id) !== fTeach) return false;
+    if (fStat === 'active' && !isAct) return false;
+    if (fStat === 'disabled' && isAct) return false;
+    if (q) {
+      const hay = `${c.title} ${c.original_name} ${c.module_title} ${c.teacher_name} ${c.specialty_name} ${c.year_code}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty">Aucun cours trouvé pour ces filtres.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = rows.map(c => {
+    const isAct = Number(c.is_active ?? 1) === 1;
+    return `<tr>
+      <td><strong>${esc(c.title)}</strong><br><small style="color:var(--muted)"><i class="fa-solid fa-file"></i> ${esc(c.original_name)}</small></td>
+      <td><strong>${esc(c.specialty_name)}</strong> (${esc(c.year_code)})<br><small style="color:var(--muted)">${esc(c.faculty_name)} › ${esc(c.department_name)}</small></td>
+      <td>${esc(c.module_title)}<br><span class="teacher-pill"><i class="fa-solid fa-user-tie"></i> ${esc(c.teacher_name || c.module_teacher_name || 'Enseignant')}</span></td>
+      <td><small>${esc(c.mime_type || 'fichier')}<br>${formatBytes(c.file_size)} · ${esc(c.created_at || '')}</small></td>
+      <td><span class="status ${isAct ? 'active' : 'inactive'}">${isAct ? 'Actif' : 'Désactivé'}</span></td>
+      <td>
+        <div class="action-group">
+          <button type="button" class="btn secondary small" onclick="ustoPreviewCourse(${c.id}, '${esc(c.title)}', '${esc(c.original_name)}')"><i class="fa-solid fa-eye"></i> Aperçu</button>
+          <a class="icon-btn" href="download.php?type=course&id=${c.id}" target="_blank" rel="noopener" title="Télécharger"><i class="fa-solid fa-download"></i></a>
+          <button type="button" class="btn ${isAct ? 'warning' : 'success'} small" onclick="toggleCourseStatus(${c.id}, ${isAct ? 0 : 1})"><i class="fa-solid ${isAct ? 'fa-eye-slash' : 'fa-check'}"></i> ${isAct ? 'Désactiver' : 'Activer'}</button>
+          <button type="button" class="icon-btn delete" title="Supprimer" onclick="deleteAdminCourse(${c.id})"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+async function toggleCourseStatus(id, nextState){
+  try {
+    const r = await apiRequest('toggle_course_status', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id, is_active: nextState})});
+    ustoToast(r.message || 'Statut du cours modifié.');
+    await loadAdminCourses();
+  } catch (err) { ustoToast(err.message, true); }
+}
+
+async function deleteAdminCourse(id){
+  if (!await ustoConfirm('Supprimer définitivement ce cours et son fichier ?', 'Suppression cours')) return;
+  try {
+    await apiRequest('delete_course', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id})});
+    ustoToast('Cours supprimé.');
+    await loadAdminCourses();
+  } catch (err) { ustoToast(err.message, true); }
+}
+
+/* ===================================================
+   EMPLOIS DU TEMPS PDF
+   =================================================== */
+function fillAdminTimetableCascade(){
+  const fSel = document.getElementById('ttFac');
+  const dSel = document.getElementById('ttDep');
+  const sSel = document.getElementById('ttSys');
+  const ySel = document.getElementById('ttYear');
+  const spSel = document.getElementById('ttSpec');
+  if (!fSel || !dSel || !sSel || !ySel || !spSel) return;
+
+  const curF = fSel.value;
+  fSel.innerHTML = faculties.length ? faculties.map(f => `<option value="${f.id}">${esc(f.name)}</option>`).join('') : '<option value="">Aucune faculté</option>';
+  if (curF && faculties.some(f => String(f.id) === curF)) fSel.value = curF;
+
+  const fac = faculties.find(f => String(f.id) === fSel.value);
+  const deps = fac?.departments || [];
+  const curD = dSel.value;
+  dSel.innerHTML = deps.length ? deps.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join('') : '<option value="">Aucun département</option>';
+  if (curD && deps.some(d => String(d.id) === curD)) dSel.value = curD;
+
+  const dep = deps.find(d => String(d.id) === dSel.value);
+  const systems = dep?.systems || [];
+  const curS = sSel.value;
+  sSel.innerHTML = systems.length ? systems.map(s => `<option value="${s.id}">${esc(s.label)}</option>`).join('') : '<option value="">Aucun système</option>';
+  if (curS && systems.some(s => String(s.id) === curS)) sSel.value = curS;
+
+  const sys = systems.find(s => String(s.id) === sSel.value);
+  const years = sys?.years || [];
+  const curY = ySel.value;
+  ySel.innerHTML = years.length ? years.map(y => `<option value="${y.id}">${esc(y.code)} — ${esc(y.label)}</option>`).join('') : '<option value="">Aucune année</option>';
+  if (curY && years.some(y => String(y.id) === curY)) ySel.value = curY;
+
+  const yr = years.find(y => String(y.id) === ySel.value);
+  const specs = yr?.specialties || [];
+  const curSp = spSel.value;
+  spSel.innerHTML = specs.length ? specs.map(sp => `<option value="${sp.id}">${esc(sp.name)}</option>`).join('') : '<option value="">Aucune spécialité</option>';
+  if (curSp && specs.some(sp => String(sp.id) === curSp)) spSel.value = curSp;
+}
+
+function jumpToTimetableUpload(facId, depId, sysId, yearId, specId){
+  showPage('timetables');
+  const fSel = document.getElementById('ttFac');
+  const dSel = document.getElementById('ttDep');
+  const sSel = document.getElementById('ttSys');
+  const ySel = document.getElementById('ttYear');
+  const spSel = document.getElementById('ttSpec');
+  if (fSel) { fSel.value = String(facId); fillAdminTimetableCascade(); }
+  if (dSel) { dSel.value = String(depId); fillAdminTimetableCascade(); }
+  if (sSel) { sSel.value = String(sysId); fillAdminTimetableCascade(); }
+  if (ySel) { ySel.value = String(yearId); fillAdminTimetableCascade(); }
+  if (spSel) spSel.value = String(specId);
+}
+['ttFac', 'ttDep', 'ttSys', 'ttYear'].forEach(id => document.getElementById(id)?.addEventListener('change', fillAdminTimetableCascade));
+
+async function loadTimetables(){
+  const tbody = document.getElementById('timetablesTable');
+  if (!tbody || !hasPerm('manage_timetables')) return;
+  try {
+    const res = await apiRequest('timetables');
+    adminTimetables = res.timetables || [];
+    const ySel = document.getElementById('ttFilterYear');
+    if (ySel) {
+      const cur = ySel.value;
+      const codes = [...new Set(adminTimetables.map(t => t.year_code).filter(Boolean))];
+      ySel.innerHTML = '<option value="">Toutes les années</option>' + codes.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      if (codes.includes(cur)) ySel.value = cur;
+    }
+    renderTimetables();
+  } catch (err) { tbody.innerHTML = `<tr><td colspan="6" class="empty">${esc(err.message)}</td></tr>`; }
+}
+
+function resetAdminTimetableFilters(){
+  const ySel = document.getElementById('ttFilterYear'); if (ySel) ySel.value = '';
+  const sSel = document.getElementById('ttFilterSem'); if (sSel) sSel.value = '';
+  adminSearchQueries.timetables = '';
+  if (activeAdminPage === 'timetables') {
+    const g = document.getElementById('globalSearch'); if (g) g.value = '';
+    const c = document.getElementById('clearAdminSearchBtn'); if (c) c.style.display = 'none';
+  }
+  renderTimetables();
+}
+
+function renderTimetables(){
+  const tbody = document.getElementById('timetablesTable');
+  if (!tbody) return;
+  document.getElementById('ttTotal').textContent = adminTimetables.length;
+  document.getElementById('ttImpair').textContent = adminTimetables.filter(t => t.semester === 'impair').length;
+  document.getElementById('ttPair').textContent = adminTimetables.filter(t => t.semester === 'pair').length;
+  document.getElementById('ttSpecs').textContent = new Set(adminTimetables.map(t => t.specialty_id)).size;
+
+  const q = (adminSearchQueries.timetables || '').toLowerCase().trim();
+  const yFilter = document.getElementById('ttFilterYear')?.value || '';
+  const sFilter = document.getElementById('ttFilterSem')?.value || '';
+  const list = adminTimetables.filter(t =>
+    (!yFilter || t.year_code === yFilter) &&
+    (!sFilter || t.semester === sFilter) &&
+    (!q || `${t.title} ${t.specialty_name} ${t.year_code} ${t.faculty_name} ${t.department_name} ${t.original_name}`.toLowerCase().includes(q))
+  );
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty">Aucun emploi du temps PDF publié.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map(t => `<tr>
+    <td><span class="usto-tt-year">${esc(t.year_code)}</span><br><small style="color:var(--muted)">${esc(t.system_code || '')}</small></td>
+    <td><strong>${esc(t.specialty_name)}</strong><br><small style="color:var(--muted)">${esc(t.faculty_name)} › ${esc(t.department_name)}</small></td>
+    <td><span class="usto-tt-sem ${t.semester === 'pair' ? 'pair' : 'impair'}">${t.semester === 'pair' ? 'Semestre Pair' : 'Semestre Impair'}</span></td>
+    <td><strong>${esc(t.title)}</strong><br><small style="color:var(--muted)"><i class="fa-solid fa-file-pdf" style="color:#dc2626"></i> ${esc(t.original_name)} (${formatBytes(t.file_size)})</small></td>
+    <td><small>${esc(t.updated_at || t.created_at || '')}</small></td>
+    <td><div class="action-group">
+      <button type="button" class="btn secondary small" onclick="ustoPreviewTimetable(${t.id}, '${esc(t.title)}', '${esc(t.original_name)}')"><i class="fa-solid fa-eye"></i> Aperçu</button>
+      <a class="btn secondary small" href="download.php?type=timetable&id=${t.id}" download="${esc(t.original_name || 'emploi.pdf')}" target="_blank" rel="noopener"><i class="fa-solid fa-download"></i></a>
+      <button type="button" class="icon-btn delete" title="Supprimer" onclick="deleteTimetable(${t.id}, '${esc(t.specialty_name)}')"><i class="fa-solid fa-trash"></i></button>
+    </div></td>
+  </tr>`).join('');
+}
+
+document.getElementById('timetableUploadForm')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const specId = document.getElementById('ttSpec').value;
+  const sem = document.getElementById('ttSemester').value;
+  const title = document.getElementById('ttTitle').value.trim();
+  const fileInp = document.getElementById('ttFile');
+  const file = fileInp.files[0];
+  if (!specId) { ustoToast('Veuillez sélectionner une spécialité.', true); return; }
+  if (!file || !file.name.toLowerCase().endsWith('.pdf')) { ustoToast('Veuillez choisir un fichier PDF valide.', true); return; }
+  const btn = document.getElementById('ttSubmitBtn');
+  btn.disabled = true;
+  try {
+    const fd = new FormData();
+    fd.append('specialty_id', specId); fd.append('semester', sem); fd.append('title', title); fd.append('file', file);
+    const res = await apiRequest('upload_timetable', { method: 'POST', body: fd });
+    ustoToast(res.message || 'Emploi du temps PDF publié.');
+    document.getElementById('ttTitle').value = ''; fileInp.value = '';
+    await loadTimetables();
+  } catch (err) { ustoToast(err.message, true); }
+  finally { btn.disabled = false; }
+});
+
+async function deleteTimetable(id, specName){
+  if (!await ustoConfirm(`Supprimer l'emploi du temps PDF de « ${specName} » ?`, 'Suppression emploi du temps')) return;
+  try { await apiRequest('delete_timetable', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) }); ustoToast('Emploi du temps supprimé.'); await loadTimetables(); }
+  catch (err) { ustoToast(err.message, true); }
+}
+
+/* ===================================================
+   GESTION UTILISATEURS, DEMANDES & ADMINISTRATEURS
+   =================================================== */
+const REG_STATUS_LABELS = {pending:'En attente', approved:'Accepté / Actif', rejected:'Refusé', disabled:'Désactivé'};
+function regFullName(u){ return `${u.prenom||''} ${u.nom||''}`.trim(); }
+function regRoleLabel(r){ return {etudiant:'Étudiant', enseignant:'Enseignant', admin:'Administrateur'}[r] || r; }
+function regIdentifier(u){ return (u.role==='etudiant' ? u.matricule_bac : (u.role==='enseignant' ? u.matricule_enseignant : u.username)) || '—'; }
+function initials(n){ return n.split(' ').filter(Boolean).slice(0,2).map(s=>s[0]).join('').toUpperCase() || '?'; }
+function regBadge(st){ const c = st==='approved'?'active':st==='pending'?'pending':'inactive'; return `<span class="status ${c}">${esc(REG_STATUS_LABELS[st]||st)}</span>`; }
+
+function userRowActions(u){
+  const id = Number(u.id);
+  const canManage = (u.role === 'etudiant' && hasPerm('manage_students')) || (u.role === 'enseignant' && hasPerm('manage_teachers'));
+  const canValidate = hasPerm('validate_registrations');
+  const canReset = hasPerm('reset_passwords');
+  let btns = `<button type="button" class="icon-btn" title="Consulter les détails" onclick="openUserDetailsModal(${id})"><i class="fa-solid fa-eye"></i></button>`;
+  if (canValidate && u.status === 'pending') {
+    btns += `<button class="btn success small" onclick="regAction(${id},'approve')"><i class="fa-solid fa-check"></i></button>`;
+    btns += `<button class="btn danger small" onclick="openInspectRequestModal(${id}, true)"><i class="fa-solid fa-xmark"></i></button>`;
+  } else if (canManage && u.status === 'approved') {
+    btns += `<button class="btn danger small" title="Désactiver" onclick="regStatus(${id},'disable')"><i class="fa-solid fa-lock"></i></button>`;
+  } else if (canManage && (u.status === 'disabled' || u.status === 'rejected')) {
+    btns += `<button class="btn success small" title="Activer" onclick="regStatus(${id},'enable')"><i class="fa-solid fa-lock-open"></i></button>`;
+  }
+  if (canReset) {
+    btns += `<button type="button" class="btn secondary small" title="Réinitialiser le mot de passe" onclick="openUserPwdModal(${id})"><i class="fa-solid fa-key"></i></button>`;
+  }
+  if (canManage) {
+    btns += `<button type="button" class="icon-btn" title="Modifier" onclick="openUserModal(${id})"><i class="fa-solid fa-pen"></i></button>`;
+    btns += `<button type="button" class="icon-btn delete" title="Supprimer" onclick="deleteUserAccount(${id})"><i class="fa-solid fa-trash"></i></button>`;
+  }
+  return `<div class="action-group">${btns}</div>`;
+}
+
+async function loadRegistrationRequests(){
+  try {
+    const res = await fetch('api/admin_demandes.php?status=all', {credentials:'same-origin'});
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.message || 'Accès refusé.');
+    regCsrf = data.csrf_token || regCsrf;
+    if (data.admin_level) currentAdminLevel = data.admin_level;
+    if (Array.isArray(data.permissions)) currentAdminPerms = data.permissions;
+    if (data.permission_catalog) permCatalog = data.permission_catalog;
+    regUsers = data.users || [];
+    applyAdminRbacUI();
+    renderRegistrations();
+    renderStudentsTable();
+    renderTeachersTable();
+    renderAdminsTable();
+    renderRecentDashboardLists();
+  } catch (err) {
+    ['regTable:7','studentsTable:6','teachersTable:6','adminsTable:6'].forEach(x => {
+      const [id, n] = x.split(':');
+      const tb = document.getElementById(id);
+      if (tb) tb.innerHTML = `<tr><td colspan="${n}" class="empty">${esc(err.message)}</td></tr>`;
+    });
+  }
+}
+
+function fillStudentSpecialtyFilter(){
+  const sel = document.getElementById('studentSpecFilter');
+  if (!sel) return;
+  const cur = sel.value;
+  const opts = ['<option value="">Toutes les spécialités</option>'];
+  faculties.forEach(f => (f.departments||[]).forEach(d => (d.systems||[]).forEach(sy => (sy.years||[]).forEach(y => (y.specialties||[]).forEach(sp => {
+    opts.push(`<option value="${sp.id}">${esc(y.code)} · ${esc(sp.name)}</option>`);
+  })))));
+  sel.innerHTML = opts.join('');
+  if (cur) sel.value = cur;
+}
+
+function renderStudentsTable(){
+  const tb = document.getElementById('studentsTable'); if (!tb) return;
+  const q = (adminSearchQueries.students || '').toLowerCase().trim();
+  const st = document.getElementById('studentStatusFilter')?.value || '';
+  const sp = document.getElementById('studentSpecFilter')?.value || '';
+  const all = regUsers.filter(u => u.role === 'etudiant');
+  const rows = all.filter(u =>
+    (!st || u.status === st) &&
+    (!sp || String(u.specialty_id || '') === sp) &&
+    (!q || `${regFullName(u)} ${u.email||''} ${u.matricule_bac||''} ${u.specialty_name||''}`.toLowerCase().includes(q))
+  );
+  const c = document.getElementById('studentListCount'); if (c) c.textContent = `· ${rows.length} / ${all.length}`;
+  tb.innerHTML = rows.map(u => `<tr>
+    <td><div class="user-cell"><div class="mini-avatar">${esc(initials(regFullName(u)))}</div><div><strong>${esc(regFullName(u))}</strong><small>${esc(u.email||'—')}</small></div></div></td>
+    <td><code>${esc(u.matricule_bac||'—')}</code></td>
+    <td>${esc(u.specialty_name || 'Non définie')}</td>
+    <td>${esc(u.date_naissance||'—')}<br><small>${esc(u.lieu_naissance||'')}</small></td>
+    <td>${regBadge(u.status)}</td>
+    <td>${userRowActions(u)}</td>
+  </tr>`).join('') || '<tr><td colspan="6" class="empty">Aucun compte étudiant trouvé.</td></tr>';
+}
+
+function renderTeachersTable(){
+  const tb = document.getElementById('teachersTable'); if (!tb) return;
+  const q = (adminSearchQueries.teachers || '').toLowerCase().trim();
+  const st = document.getElementById('teacherStatusFilter')?.value || '';
+  const all = regUsers.filter(u => u.role === 'enseignant');
+  const rows = all.filter(u =>
+    (!st || u.status === st) &&
+    (!q || `${regFullName(u)} ${u.email||''} ${u.matricule_enseignant||''}`.toLowerCase().includes(q))
+  );
+  const c = document.getElementById('teacherListCount'); if (c) c.textContent = `· ${rows.length} / ${all.length}`;
+  tb.innerHTML = rows.map(u => `<tr>
+    <td><div class="user-cell"><div class="mini-avatar">${esc(initials(regFullName(u)))}</div><div><strong>${esc(regFullName(u))}</strong><small>${esc(u.email||'—')}</small></div></div></td>
+    <td><code>${esc(u.matricule_enseignant||'—')}</code></td>
+    <td>${esc(u.date_naissance||'—')}<br><small>${esc(u.lieu_naissance||'')}</small></td>
+    <td><small>${esc(u.created_at||'—')}</small></td>
+    <td>${regBadge(u.status)}</td>
+    <td>${userRowActions(u)}</td>
+  </tr>`).join('') || '<tr><td colspan="6" class="empty">Aucun compte enseignant trouvé.</td></tr>';
+}
+
+function renderAdminsTable(){
+  const tb = document.getElementById('adminsTable'); if (!tb || !isSuperAdmin()) return;
+  const q = (adminSearchQueries.admins || '').toLowerCase().trim();
+  const rows = regUsers.filter(u => u.role === 'admin' && (!q || `${regFullName(u)} ${u.email||''} ${u.username||''}`.toLowerCase().includes(q)));
+  tb.innerHTML = rows.map(u => {
+    const isSup = u.admin_level === 'super_admin';
+    const perms = Array.isArray(u.permissions) ? u.permissions : [];
+    const permHtml = isSup
+      ? '<span class="usto-perm-chip">Accès complet (toutes permissions)</span>'
+      : (perms.length
+          ? perms.slice(0, 4).map(k => `<span class="usto-perm-chip">${esc(permCatalog[k] || k)}</span>`).join('') + (perms.length > 4 ? `<span class="usto-perm-chip">+${perms.length - 4}</span>` : '')
+          : '<small style="color:var(--muted)">Aucune permission accordée</small>');
+    const actions = isSup
+      ? '<span class="status super"><i class="fa-solid fa-lock"></i> Protégé</span>'
+      : `<div class="action-group">
+          <button type="button" class="btn secondary small" onclick="openAdminModal(${u.id})"><i class="fa-solid fa-sliders"></i> Permissions / Éditer</button>
+          <button type="button" class="btn secondary small" title="Réinitialiser mot de passe" onclick="openUserPwdModal(${u.id})"><i class="fa-solid fa-key"></i></button>
+          ${u.status === 'approved'
+            ? `<button type="button" class="btn danger small" title="Désactiver" onclick="regStatus(${u.id},'disable')"><i class="fa-solid fa-lock"></i></button>`
+            : `<button type="button" class="btn success small" title="Activer" onclick="regStatus(${u.id},'enable')"><i class="fa-solid fa-lock-open"></i></button>`}
+          <button type="button" class="icon-btn delete" title="Supprimer" onclick="deleteAdminAccount(${u.id})"><i class="fa-solid fa-trash"></i></button>
+        </div>`;
+    return `<tr>
+      <td><div class="user-cell"><div class="mini-avatar">${esc(initials(regFullName(u)))}</div><div><strong>${esc(regFullName(u))}</strong><small>${esc(u.email||'—')}</small></div></div></td>
+      <td><code>${esc(u.username||'—')}</code></td>
+      <td><span class="status ${isSup ? 'super' : 'secondary-adm'}">${isSup ? 'Super Admin' : 'Admin secondaire'}</span></td>
+      <td>${permHtml}</td>
+      <td>${regBadge(u.status)}</td>
+      <td>${actions}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" class="empty">Aucun administrateur.</td></tr>';
+}
+
+function renderRegistrations(){
+  const nonAdmins = regUsers.filter(u => u.role === 'etudiant' || u.role === 'enseignant');
+  const cnt = st => nonAdmins.filter(u => u.status === st).length;
+  const pending = cnt('pending');
+  document.getElementById('regTotal').textContent = nonAdmins.length;
+  document.getElementById('regPending').textContent = pending;
+  document.getElementById('regActive').textContent = cnt('approved');
+  document.getElementById('regDisabled').textContent = cnt('disabled') + cnt('rejected');
+
+  const showBellCount = pending > 0 && document.getElementById('settingNotifications')?.checked !== false;
+  const b = document.getElementById('pendingBadge'); if (b){ b.textContent=pending; b.style.display=pending?'flex':'none'; }
+  const n = document.getElementById('notificationCount'); if (n){ n.textContent=pending; n.style.display=showBellCount?'flex':'none'; }
+
+  const q = (adminSearchQueries.enrollments || '').toLowerCase().trim();
+  const role = document.getElementById('regRoleFilter')?.value || '';
+  const st = document.getElementById('regStatusFilter')?.value || 'pending';
+  const rows = nonAdmins.filter(u => (!role||u.role===role) && (st==='all'||u.status===st) && (regFullName(u)+' '+(u.email||'')+' '+regIdentifier(u)).toLowerCase().includes(q));
+  document.getElementById('regTable').innerHTML = rows.map(u => `<tr>
+    <td><div class="user-cell"><div class="mini-avatar">${esc(initials(regFullName(u)))}</div><div><strong>${esc(regFullName(u))}</strong><small>${esc(u.email||'—')}</small></div></div></td>
+    <td>${esc(regRoleLabel(u.role))}</td>
+    <td><code>${esc(regIdentifier(u))}</code></td>
+    <td>${esc(u.specialty_name || '—')}<br><small>${esc(u.date_naissance||'')} ${esc(u.lieu_naissance||'')}</small></td>
+    <td><small>${esc(u.created_at||'—')}</small></td>
+    <td>${regBadge(u.status)}${u.decided_by_name ? `<br><small style="color:var(--muted)">Par ${esc(u.decided_by_name)}</small>` : ''}</td>
+    <td><div class="action-group">
+      <button type="button" class="btn secondary small" onclick="openInspectRequestModal(${u.id})"><i class="fa-solid fa-magnifying-glass"></i> Examiner</button>
+      ${u.status==='pending' ? `<button class="btn success small" onclick="regAction(${u.id},'approve')"><i class="fa-solid fa-check"></i> Valider</button><button class="btn danger small" onclick="openInspectRequestModal(${u.id}, true)"><i class="fa-solid fa-xmark"></i> Refuser</button>` : ''}
+      ${u.status==='approved' && ((u.role==='etudiant'&&hasPerm('manage_students'))||(u.role==='enseignant'&&hasPerm('manage_teachers'))) ? `<button class="btn danger small" onclick="regStatus(${u.id},'disable')"><i class="fa-solid fa-lock"></i></button>` : ''}
+      ${(u.status==='disabled'||u.status==='rejected') && ((u.role==='etudiant'&&hasPerm('manage_students'))||(u.role==='enseignant'&&hasPerm('manage_teachers'))) ? `<button class="btn success small" onclick="regStatus(${u.id},'enable')"><i class="fa-solid fa-lock-open"></i></button>` : ''}
+    </div></td>
+  </tr>`).join('') || '<tr><td colspan="7" class="empty">Aucune demande pour ce filtre.</td></tr>';
+}
+
+function renderRecentDashboardLists(){
+  const nonAdmins = regUsers.filter(u => u.role === 'etudiant' || u.role === 'enseignant');
+  const latest = regUsers.slice(0, 5);
+  document.getElementById('recentUsers').innerHTML = latest.map(u => `<tr>
+    <td><div class="user-cell"><div class="mini-avatar">${esc(initials(regFullName(u)))}</div><div><strong>${esc(regFullName(u))}</strong><small>${esc(u.email||'')}</small></div></div></td>
+    <td>${esc(regRoleLabel(u.role))}</td>
+    <td>${regBadge(u.status)}</td>
+    <td><small>${esc(u.created_at||'—')}</small></td>
+    <td><button class="icon-btn" title="Détails" onclick="openUserDetailsModal(${u.id})"><i class="fa-solid fa-eye"></i></button></td>
+  </tr>`).join('') || '<tr><td colspan="5" class="empty">Aucun compte récent.</td></tr>';
+
+  const pend = nonAdmins.filter(u => u.status === 'pending').slice(0, 5);
+  document.getElementById('recentRequests').innerHTML = pend.map(u => `<div class="quick-item">
+    <div class="mini-avatar">${esc(initials(regFullName(u)))}</div>
+    <div class="qi-meta"><strong>${esc(regFullName(u))}</strong><small>${esc(regRoleLabel(u.role))} · ${esc(regIdentifier(u))}</small></div>
+    <button class="btn secondary small" onclick="openInspectRequestModal(${u.id})">Examiner</button>
+  </div>`).join('') || '<div class="empty">Aucune demande en attente.</div>';
+}
+
+/* DETAILS COMPTE & EXAMEN DEMANDE */
+function openUserDetailsModal(userId){
+  const u = regUsers.find(x => Number(x.id) === Number(userId));
+  if (!u) return;
+  const cells = [
+    ['Nom complet', regFullName(u)],
+    ['Rôle', u.role === 'admin' ? (u.admin_level === 'super_admin' ? 'Super Administrateur' : 'Administrateur secondaire') : regRoleLabel(u.role)],
+    ['Identifiant / Matricule', regIdentifier(u)],
+    ['Adresse e-mail', u.email || '—'],
+    ['Spécialité', u.specialty_name || '—'],
+    ['Naissance', `${u.date_naissance || '—'} ${u.lieu_naissance ? '· ' + u.lieu_naissance : ''}`],
+    ['Statut', REG_STATUS_LABELS[u.status] || u.status],
+    ['Date d’inscription', u.created_at || '—'],
+    ['Décision par', u.decided_by_name || '—'],
+    ['Date de décision', u.decided_at || u.validated_at || '—'],
+    ['MAJ mot de passe', u.password_updated_at || '—'],
+    ['Motif de refus', u.rejection_reason || '—']
+  ];
+  document.getElementById('userDetailsBody').innerHTML = `<div class="usto-detail-grid">${cells.map(([l, v]) => `<div class="usto-detail-cell"><span>${esc(l)}</span><strong>${esc(v)}</strong></div>`).join('')}</div>`;
+  let acts = `<button type="button" class="btn secondary" onclick="closeModal('userDetailsModal')">Fermer</button>`;
+  if (u.role !== 'admin') {
+    if (hasPerm('reset_passwords')) acts = `<button type="button" class="btn secondary" onclick="closeModal('userDetailsModal');openUserPwdModal(${u.id})"><i class="fa-solid fa-key"></i> Réinitialiser mot de passe</button>` + acts;
+    if ((u.role==='etudiant'&&hasPerm('manage_students'))||(u.role==='enseignant'&&hasPerm('manage_teachers'))) {
+      acts = `<button type="button" class="btn" onclick="closeModal('userDetailsModal');openUserModal(${u.id})"><i class="fa-solid fa-pen"></i> Modifier</button>` + acts;
+    }
+  }
+  document.getElementById('userDetailsActions').innerHTML = acts;
+  document.getElementById('userDetailsModal').classList.add('show');
+}
+
+function openInspectRequestModal(userId, focusReject = false){
+  const u = regUsers.find(x => Number(x.id) === Number(userId));
+  if (!u) return;
+  const cells = [
+    ['Candidat', regFullName(u)],
+    ['Rôle demandé', regRoleLabel(u.role)],
+    ['Matricule / ID', regIdentifier(u)],
+    ['Adresse e-mail', u.email || '—'],
+    ['Date de naissance', u.date_naissance || '—'],
+    ['Lieu de naissance', u.lieu_naissance || '—'],
+    ['Spécialité choisie', u.specialty_name || 'Non spécifiée'],
+    ['Date de soumission', u.created_at || '—'],
+    ['Statut actuel', REG_STATUS_LABELS[u.status] || u.status],
+    ['Décidé par', u.decided_by_name ? `${u.decided_by_name} (${u.decided_at || ''})` : 'En attente de décision']
+  ];
+  document.getElementById('inspectRequestBody').innerHTML = `<div class="usto-detail-grid">${cells.map(([l, v]) => `<div class="usto-detail-cell"><span>${esc(l)}</span><strong>${esc(v)}</strong></div>`).join('')}</div>${u.rejection_reason ? `<div class="notice" style="background:#fef2f2;border-color:#dc2626;color:#991b1b"><strong>Motif du refus :</strong> ${esc(u.rejection_reason)}</div>` : ''}`;
+
+  const rejBox = document.getElementById('inspectRejectBox');
+  const rejInp = document.getElementById('inspectRejectReason');
+  rejInp.value = '';
+  const canDecide = hasPerm('validate_registrations') && u.status === 'pending';
+  rejBox.style.display = canDecide ? '' : 'none';
+  if (canDecide) {
+    document.getElementById('inspectRequestActions').innerHTML = `
+      <button type="button" class="btn secondary" onclick="closeModal('inspectRequestModal')">Fermer</button>
+      <button type="button" class="btn danger" onclick="submitInspectReject(${u.id})"><i class="fa-solid fa-xmark"></i> Refuser la demande</button>
+      <button type="button" class="btn success" onclick="closeModal('inspectRequestModal');regAction(${u.id},'approve')"><i class="fa-solid fa-check"></i> Accepter et activer</button>`;
+    if (focusReject) setTimeout(() => rejInp.focus(), 60);
+  } else {
+    document.getElementById('inspectRequestActions').innerHTML = `<button type="button" class="btn secondary" onclick="closeModal('inspectRequestModal')">Fermer</button>`;
+  }
+  document.getElementById('inspectRequestModal').classList.add('show');
+}
+
+async function submitInspectReject(userId){
+  const reason = document.getElementById('inspectRejectReason').value.trim();
+  if (!reason) { ustoToast('Veuillez indiquer le motif du refus.', true); document.getElementById('inspectRejectReason').focus(); return; }
+  try {
+    const d = await regPost('api/admin_action.php', {id: userId, action: 'reject', reason});
+    closeModal('inspectRequestModal');
+    ustoToast(d.message || 'Demande refusée.');
+    await loadRegistrationRequests();
+    await loadDashboardStats();
+  } catch (err) { ustoToast(err.message, true); }
+}
+
+async function regPost(url, fields){
+  const fd = new FormData();
+  Object.entries(fields).forEach(([k,v]) => fd.append(k, typeof v === 'string' ? v : JSON.stringify(v)));
+  fd.append('csrf_token', regCsrf);
+  const r = await fetch(url, {method:'POST', body:fd, credentials:'same-origin'});
+  const d = await r.json();
+  if (!r.ok || !d.success) throw new Error(d.message || 'Erreur');
+  return d;
+}
+
+async function regAction(id, action){
+  let reason = '';
+  if (action === 'reject') {
+    reason = await ustoPrompt('Motif du refus :', 'Refuser la demande', 'Ex: Informations incomplètes');
+    if (reason === null) return;
+    if (!reason.trim()) { ustoToast('Le motif est obligatoire.', true); return; }
+  }
+  try {
+    const d = await regPost('api/admin_action.php', {id, action, reason});
+    ustoToast(d.message);
+    await loadRegistrationRequests();
+    await loadDashboardStats();
+  } catch (err) { ustoToast(err.message, true); }
+}
+
+async function regStatus(id, action){
+  if (action === 'disable' && !await ustoConfirm('Désactiver ce compte et fermer ses sessions ?', 'Désactivation')) return;
+  try {
+    const d = await regPost('api/admin_status.php', {id, action});
+    ustoToast(d.message);
+    await loadRegistrationRequests();
+    await loadDashboardStats();
+  } catch (err) { ustoToast(err.message, true); }
+}
+
+/* CREATION / EDITION UTILISATEUR */
+function populateUserSpecialtyOptions(selectedId = ''){
+  const sel = document.getElementById('ueSpecialty'); if (!sel) return;
+  const opts = ['<option value="">Aucune spécialité</option>'];
+  faculties.forEach(f => (f.departments||[]).forEach(d => (d.systems||[]).forEach(sy => (sy.years||[]).forEach(y => (y.specialties||[]).forEach(sp => {
+    opts.push(`<option value="${sp.id}">${esc(sp.name)} (${esc(y.code)} · ${esc(d.name)})</option>`);
+  })))));
+  sel.innerHTML = opts.join('');
+  sel.value = selectedId ? String(selectedId) : '';
+}
+
+function syncUserRoleFields(){
+  const role = document.getElementById('ueRole')?.value || 'etudiant';
+  const lbl = document.getElementById('ueMatLabel');
+  const matInp = document.getElementById('ueMatricule');
+  const specWrap = document.getElementById('ueSpecWrap');
+  if (lbl) lbl.textContent = role === 'enseignant' ? 'ID / Matricule enseignant' : 'Matricule BAC étudiant';
+  if (matInp) matInp.placeholder = role === 'enseignant' ? 'Ex : ENS005' : 'Ex : 20240012';
+  if (specWrap) specWrap.style.display = role === 'etudiant' ? '' : 'none';
+}
+document.getElementById('ueRole')?.addEventListener('change', syncUserRoleFields);
+
+function openUserModal(userId = null, defaultRole = 'etudiant'){
+  const form = document.getElementById('userEditForm'); if (!form) return;
+  form.reset();
+  const u = userId ? regUsers.find(x => Number(x.id) === Number(userId)) : null;
+  document.getElementById('ueId').value = u ? String(u.id) : '';
+  document.getElementById('userEditModalTitle').textContent = u ? 'Modifier le compte utilisateur' : (defaultRole === 'enseignant' ? 'Nouvel enseignant' : 'Nouvel étudiant');
+  const roleSel = document.getElementById('ueRole');
+  const pwdWrap = document.getElementById('uePasswordWrap');
+  const pwdInp = document.getElementById('uePassword');
+  populateUserSpecialtyOptions(u?.specialty_id || '');
+  if (u) {
+    roleSel.value = u.role; roleSel.disabled = true;
+    document.getElementById('ueNom').value = u.nom || '';
+    document.getElementById('uePrenom').value = u.prenom || '';
+    document.getElementById('ueEmail').value = u.email || '';
+    document.getElementById('ueMatricule').value = u.role === 'enseignant' ? (u.matricule_enseignant || '') : (u.matricule_bac || '');
+    document.getElementById('ueDob').value = u.date_naissance || '';
+    document.getElementById('uePob').value = u.lieu_naissance || '';
+    pwdWrap.style.display = 'none'; pwdInp.required = false;
+  } else {
+    roleSel.value = defaultRole; roleSel.disabled = false;
+    pwdWrap.style.display = ''; pwdInp.required = true;
+  }
+  syncUserRoleFields();
+  document.getElementById('userEditModal').classList.add('show');
+}
+
+document.getElementById('userEditForm')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const id = document.getElementById('ueId').value;
+  const role = document.getElementById('ueRole').value;
+  const fields = {
+    action: id ? 'update_user' : 'create_user',
+    role,
+    nom: document.getElementById('ueNom').value.trim(),
+    prenom: document.getElementById('uePrenom').value.trim(),
+    email: document.getElementById('ueEmail').value.trim(),
+    matricule: document.getElementById('ueMatricule').value.trim(),
+    date_naissance: document.getElementById('ueDob').value,
+    lieu_naissance: document.getElementById('uePob').value.trim(),
+    specialty_id: role === 'etudiant' ? (document.getElementById('ueSpecialty').value || '') : ''
+  };
+  if (id) fields.id = id;
+  else fields.password = document.getElementById('uePassword').value;
+  try {
+    const d = await regPost('api/admin_action.php', fields);
+    closeModal('userEditModal');
+    ustoToast(d.message || 'Utilisateur enregistré.');
+    await loadRegistrationRequests();
+    await loadDashboardStats();
+  } catch (err) { ustoToast(err.message, true); }
+});
+
+/* GESTION ADMINISTRATEURS SECONDAIRES */
+function renderAdminPermCheckboxes(selected = []){
+  const box = document.getElementById('adminPermCheckboxes'); if (!box) return;
+  box.innerHTML = Object.entries(permCatalog).map(([key, label]) => `
+    <label class="usto-perm-item">
+      <input type="checkbox" name="adm_perm" value="${esc(key)}" ${selected.includes(key) ? 'checked' : ''}>
+      <span>${esc(label)}</span>
+    </label>`).join('');
+}
+
+function toggleAllAdminPerms(state){
+  document.querySelectorAll('#adminPermCheckboxes input[name="adm_perm"]').forEach(cb => { cb.checked = state; });
+}
+
+function openAdminModal(adminId = null){
+  if (!isSuperAdmin()) return;
+  const form = document.getElementById('adminForm'); if (!form) return;
+  form.reset();
+  const u = adminId ? regUsers.find(x => Number(x.id) === Number(adminId) && x.role === 'admin') : null;
+  document.getElementById('admEditId').value = u ? String(u.id) : '';
+  document.getElementById('adminModalTitle').textContent = u ? 'Modifier administrateur secondaire' : 'Nouvel administrateur secondaire';
+  const pwdWrap = document.getElementById('admPwdWrap');
+  const pwdInp = document.getElementById('admInitPwd');
+  if (u) {
+    document.getElementById('admNom').value = u.nom || '';
+    document.getElementById('admPrenom').value = u.prenom || '';
+    document.getElementById('admEmail').value = u.email || '';
+    document.getElementById('admUsername').value = u.username || '';
+    pwdWrap.style.display = 'none'; pwdInp.required = false;
+    renderAdminPermCheckboxes(Array.isArray(u.permissions) ? u.permissions : []);
+  } else {
+    pwdWrap.style.display = ''; pwdInp.required = true;
+    renderAdminPermCheckboxes([]);
+  }
+  document.getElementById('adminModal').classList.add('show');
+}
+
+document.getElementById('adminForm')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const id = document.getElementById('admEditId').value;
+  const perms = [...document.querySelectorAll('#adminPermCheckboxes input[name="adm_perm"]:checked')].map(c => c.value);
+  const fields = {
+    action: id ? 'update_admin' : 'create_admin',
+    nom: document.getElementById('admNom').value.trim(),
+    prenom: document.getElementById('admPrenom').value.trim(),
+    email: document.getElementById('admEmail').value.trim(),
+    username: document.getElementById('admUsername').value.trim(),
+    permissions: JSON.stringify(perms)
+  };
+  if (id) fields.id = id;
+  else fields.password = document.getElementById('admInitPwd').value;
+  try {
+    const d = await regPost('api/admin_action.php', fields);
+    closeModal('adminModal');
+    ustoToast(d.message || 'Administrateur enregistré.');
+    await loadRegistrationRequests();
+    await loadDashboardStats();
+  } catch (err) { ustoToast(err.message, true); }
+});
+
+async function deleteAdminAccount(adminId){
+  const u = regUsers.find(x => Number(x.id) === Number(adminId));
+  if (!await ustoConfirm(`Supprimer l'administrateur secondaire « ${u ? regFullName(u) : ''} » ?`, 'Suppression administrateur')) return;
+  try {
+    const d = await regPost('api/admin_action.php', { id: adminId, action: 'delete_admin' });
+    ustoToast(d.message || 'Administrateur supprimé.');
+    await loadRegistrationRequests();
+    await loadDashboardStats();
+  } catch (err) { ustoToast(err.message, true); }
+}
+
+/* REINITIALISATION MOT DE PASSE & SUPPRESSION UTILISATEUR */
+function syncResetPwdRules(){
+  const inp = document.getElementById('upNewPwd');
+  const box = document.getElementById('upPwdRules');
+  if (inp && box && typeof window.ustoRenderPasswordRules === 'function') window.ustoRenderPasswordRules(box, inp.value);
+}
+document.getElementById('upNewPwd')?.addEventListener('input', syncResetPwdRules);
+
+function openUserPwdModal(userId){
+  const u = regUsers.find(x => Number(x.id) === Number(userId)); if (!u) return;
+  document.getElementById('userPasswordForm').reset();
+  document.getElementById('upUserId').value = String(u.id);
+  document.getElementById('upUserLabel').textContent = `${regFullName(u)} (${regRoleLabel(u.role)} · ${regIdentifier(u)})`;
+  document.getElementById('upNewPwd').type = 'password';
+  document.getElementById('upConfPwd').type = 'password';
+  if (window.ustoSetPwdMsg) window.ustoSetPwdMsg(document.getElementById('upPwdMsg'), '', false);
+  syncResetPwdRules();
+  document.getElementById('userPasswordModal').classList.add('show');
+  setTimeout(() => document.getElementById('upNewPwd').focus(), 40);
+}
+
+function genRandomUserPwd(){
+  const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ', lower = 'abcdefghjkmnpqrstuvwxyz', digits = '23456789', special = '@#$%&*!?';
+  const all = upper + lower + digits + special;
+  const pick = s => s[Math.floor(Math.random() * s.length)];
+  const arr = [pick(upper), pick(lower), pick(digits), pick(special)];
+  for (let i = arr.length; i < 12; i++) arr.push(pick(all));
+  for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+  const out = arr.join('');
+  const np = document.getElementById('upNewPwd'), cp = document.getElementById('upConfPwd');
+  np.value = out; cp.value = out; np.type = 'text'; cp.type = 'text';
+  syncResetPwdRules();
+}
+
+document.getElementById('userPasswordForm')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const np = document.getElementById('upNewPwd').value, cp = document.getElementById('upConfPwd').value;
+  const msgEl = document.getElementById('upPwdMsg'), btn = document.getElementById('upPwdBtn');
+  if (window.ustoSetPwdMsg) window.ustoSetPwdMsg(msgEl, '', false);
+  if (np !== cp) { if (window.ustoSetPwdMsg) window.ustoSetPwdMsg(msgEl, 'Les deux mots de passe ne correspondent pas.', false); return; }
+  if (typeof window.ustoIsPasswordPolicyMet === 'function' && !window.ustoIsPasswordPolicyMet(np)) {
+    if (window.ustoSetPwdMsg) window.ustoSetPwdMsg(msgEl, 'Le mot de passe ne respecte pas la politique de sécurité.', false); return;
+  }
+  btn.disabled = true;
+  try {
+    const d = await regPost('api/admin_action.php', { id: document.getElementById('upUserId').value, action: 'reset_password', new_password: np, confirm_password: cp });
+    closeModal('userPasswordModal');
+    ustoToast(d.message || 'Mot de passe réinitialisé.');
+  } catch (err) {
+    if (window.ustoSetPwdMsg) window.ustoSetPwdMsg(msgEl, err.message || 'Erreur.', false); else ustoToast(err.message, true);
+  } finally { btn.disabled = false; }
+});
+
+async function deleteUserAccount(userId){
+  const u = regUsers.find(x => Number(x.id) === Number(userId));
+  const label = u ? (regFullName(u) || regIdentifier(u)) : 'cet utilisateur';
+  if (!await ustoConfirm(`Supprimer définitivement le compte « ${label} » ?`, 'Suppression utilisateur')) return;
+  try {
+    const d = await regPost('api/admin_action.php', { id: userId, action: 'delete_user' });
+    ustoToast(d.message || 'Compte supprimé.');
+    await loadRegistrationRequests();
+    await loadDashboardStats();
+  } catch (err) { ustoToast(err.message, true); }
+}
+
+/* ===================================================
+   STATISTIQUES GLOBALES & DETAILLEES
+   =================================================== */
+async function loadDashboardStats(){
+  try {
+    const res = await apiRequest('admin_stats&mode=summary'.includes('mode=') ? 'admin_stats' : 'admin_stats');
+    const s = res.stats || {};
+    document.getElementById('totalStudents').textContent = s.students_approved ?? 0;
+    document.getElementById('totalStudentsAll').textContent = `${s.students_total ?? 0} inscrit(s) au total`;
+    document.getElementById('totalTeachers').textContent = s.teachers_approved ?? 0;
+    document.getElementById('totalTeachersAll').textContent = `${s.teachers_total ?? 0} inscrit(s) au total`;
+    document.getElementById('totalPending').textContent = s.pending_total ?? 0;
+    document.getElementById('totalAdminsSummary').textContent = `${s.admins_total ?? 0} administrateur(s)`;
+    document.getElementById('totalCoursesDash').textContent = `${s.courses_active ?? 0} / ${s.courses_total ?? 0}`;
+    document.getElementById('totalPedagogyDash').textContent = `${s.specialties_total ?? 0} spécialités · ${s.modules_total ?? 0} modules`;
+
+    const logsBox = document.getElementById('dashRecentLogs');
+    if (logsBox && hasPerm('view_logs')) {
+      const logs = res.recent_logs || [];
+      logsBox.innerHTML = logs.length
+        ? logs.map(l => `<div class="activity-item">
+            <i class="fa-solid ${l.result === 'denied' ? 'fa-ban' : 'fa-shield-halved'}"></i>
+            <div><strong>${esc(l.action)} ${l.target_label ? '— ' + esc(l.target_label) : ''}</strong><small>${esc(l.admin_name)} · ${esc(l.created_at)}</small></div>
+          </div>`).join('')
+        : '<div class="empty">Aucune activité enregistrée.</div>';
+    }
+  } catch {}
+}
+
+async function loadDetailedStats(){
+  if (!hasPerm('view_stats')) return;
+  try {
+    const r = await fetch(`${API_URL}?action=admin_stats&mode=detailed`, {credentials:'same-origin'});
+    const res = await r.json();
+    if (!r.ok || !res.success) throw new Error(res.message || 'Erreur statistiques.');
+    const s = res.stats || {};
+    document.getElementById('stStudents').textContent = `${s.students_approved ?? 0} / ${s.students_total ?? 0}`;
+    document.getElementById('stTeachers').textContent = `${s.teachers_approved ?? 0} / ${s.teachers_total ?? 0}`;
+    document.getElementById('stPedagogy').textContent = `${s.modules_total ?? 0} / ${s.courses_active ?? 0}`;
+    document.getElementById('stActivity').textContent = `${s.enrollments_total ?? 0} / ${s.quizzes_total ?? 0}`;
+    document.getElementById('stStructure').textContent = `${s.faculties_total ?? 0} / ${s.departments_total ?? 0} / ${s.specialties_total ?? 0}`;
+    document.getElementById('stCoursesState').textContent = `${s.courses_active ?? 0} / ${s.courses_disabled ?? 0}`;
+    document.getElementById('stEvals').textContent = `${s.assignments_total ?? 0} / ${s.quizzes_total ?? 0}`;
+    document.getElementById('stPubs').textContent = `${s.timetables_total ?? 0} / ${s.announcements_total ?? 0}`;
+    document.getElementById('stAdmins').textContent = `${s.super_admins ?? 0} / ${s.secondary_admins ?? 0}`;
+
+    const bars = document.getElementById('statsSpecialtyBars');
+    const breakdown = res.specialty_breakdown || [];
+    const maxVal = Math.max(1, ...breakdown.map(x => Number(x.courses_count || 0) + Number(x.modules_count || 0)));
+    bars.innerHTML = breakdown.length ? breakdown.map(sp => {
+      const total = Number(sp.courses_count || 0) + Number(sp.modules_count || 0);
+      const pct = Math.max(6, Math.round((total / maxVal) * 100));
+      return `<div class="usto-stat-bar-row">
+        <div><strong>${esc(sp.specialty_name)}</strong><br><small style="color:var(--muted)">${esc(sp.year_code)} · ${esc(sp.department_name)}</small></div>
+        <div class="usto-stat-bar-track"><div class="usto-stat-bar-fill" style="width:${pct}%"></div></div>
+        <div style="text-align:right;font-size:11px;font-weight:700">${sp.modules_count} mod · ${sp.courses_count} cours</div>
+      </div>`;
+    }).join('') : '<div class="empty">Aucune spécialité enregistrée.</div>';
+  } catch (err) {
+    document.getElementById('statsSpecialtyBars').innerHTML = `<div class="empty">${esc(err.message)}</div>`;
+  }
+}
+
+/* ===================================================
+   JOURNAL DES ACTIVITES (LECTURE SEULE)
+   =================================================== */
+async function loadAuditLogs(){
+  const tbody = document.getElementById('logsTable');
+  if (!tbody || !hasPerm('view_logs')) return;
+  const resVal = document.getElementById('logResultFilter')?.value || '';
+  const actVal = document.getElementById('logActionFilter')?.value || '';
+  const limVal = document.getElementById('logLimitFilter')?.value || '100';
+  const qVal = (adminSearchQueries.logs || '').trim();
+  const qs = new URLSearchParams({ limit: limVal });
+  if (resVal) qs.set('result', resVal);
+  if (actVal) qs.set('action_filter', actVal);
+  if (qVal) qs.set('q', qVal);
+  try {
+    const r = await fetch(`api/admin_logs.php?${qs.toString()}`, {credentials:'same-origin'});
+    const data = await r.json();
+    if (!r.ok || !data.success) throw new Error(data.message || 'Accès refusé.');
+    auditLogs = data.logs || [];
+    const aSel = document.getElementById('logActionFilter');
+    if (aSel && Array.isArray(data.actions)) {
+      const cur = aSel.value;
+      aSel.innerHTML = '<option value="">Toutes les actions</option>' + data.actions.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
+      if (data.actions.includes(cur)) aSel.value = cur;
+    }
+    if (!auditLogs.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="empty">Aucune entrée de journal pour cette sélection.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = auditLogs.map(l => `<tr>
+      <td><small>${esc(l.created_at)}</small></td>
+      <td><strong>${esc(l.admin_name)}</strong><br><small style="color:var(--muted)">${l.admin_level === 'super_admin' ? 'Super Admin' : 'Admin secondaire'}</small></td>
+      <td><code>${esc(l.action)}</code></td>
+      <td>${esc(l.target_type || '—')}${l.target_label ? `<br><small>${esc(l.target_label)}</small>` : ''}</td>
+      <td><span class="usto-log-pill ${esc(l.result)}">${l.result === 'success' ? 'Succès' : (l.result === 'denied' ? 'Refusé' : 'Erreur')}</span></td>
+      <td><small>${esc(l.details || '—')}${l.ip_address ? ` · IP ${esc(l.ip_address)}` : ''}</small></td>
+    </tr>`).join('');
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="6" class="empty">${esc(err.message)}</td></tr>`;
+  }
+}
+
+/* ===================================================
+   MON PROFIL ADMINISTRATEUR
+   =================================================== */
+async function loadAdminProfile(){
+  try {
+    const r = await fetch('api/profil.php', {credentials:'same-origin'});
+    const data = await r.json();
+    if (!r.ok || !data.success || !data.profile) throw new Error(data.message || 'Erreur profil');
+    const p = data.profile;
+    document.getElementById('profileFullName').textContent = `${p.prenom || ''} ${p.nom || ''}`.trim() || 'Administrateur';
+    document.getElementById('profileUsername').textContent = p.username || '—';
+    document.getElementById('profileEmail').textContent = p.email || '—';
+    document.getElementById('profileLevel').textContent = p.admin_level === 'super_admin' ? 'Super Administrateur (Accès complet)' : 'Administrateur secondaire';
+    document.getElementById('profilePwdUpdated').textContent = p.password_updated_at || 'Non renseignée';
+    const permsBox = document.getElementById('profilePermissions');
+    const perms = Array.isArray(p.permissions) ? p.permissions : currentAdminPerms;
+    permsBox.innerHTML = perms.length
+      ? perms.map(k => `<span class="usto-perm-chip"><i class="fa-solid fa-check" style="margin-right:4px"></i>${esc(permCatalog[k] || k)}</span>`).join('')
+      : '<span class="empty">Aucune permission spécifique attribuée.</span>';
+  } catch (err) { ustoToast(err.message, true); }
+}
+
+/* ===================================================
+   ANNONCES
+   =================================================== */
+const AUD_LABELS = {etudiants:'Étudiants', enseignants:'Enseignants', tous:'Étudiants et enseignants'};
+async function loadAnnouncements(){
+  if (!hasPerm('manage_announcements')) return;
+  try {
+    const r = await apiRequest('announcements');
+    announcements = (r.announcements || []).map(a => ({...a, id:Number(a.id), pin:Number(a.pin)===1, ts:Number(a.ts)}));
+    renderAnnouncements();
+  } catch (err) {
+    document.getElementById('announcementsTable').innerHTML = `<tr><td colspan="5" class="empty">${esc(err.message)}</td></tr>`;
+  }
+}
+function renderAnnouncements(){
+  const q = (adminSearchQueries.announcements || '').toLowerCase().trim();
+  const f = document.getElementById('announcementFilter')?.value || '';
+  const impF = document.getElementById('announcementImpFilter')?.value || '';
+  document.getElementById('annTotal').textContent = announcements.length;
+  document.getElementById('annForStudents').textContent = announcements.filter(a => a.audience==='etudiants'||a.audience==='tous').length;
+  document.getElementById('annForTeachers').textContent = announcements.filter(a => a.audience==='enseignants'||a.audience==='tous').length;
+  const list = announcements
+    .filter(a => (!f || a.audience===f || a.audience==='tous'))
+    .filter(a => (!impF || a.imp===impF))
+    .filter(a => !q || ((a.title||'') + ' ' + (a.body||'') + ' ' + (a.author||'')).toLowerCase().includes(q))
+    .sort((a,b) => Number(b.pin) - Number(a.pin) || Number(b.ts) - Number(a.ts));
+  document.getElementById('announcementsTable').innerHTML = list.map(a => `<tr>
+    <td><div class="ann-title-cell"><strong>${a.pin?'<span class="usto-ann-pill pinned" style="margin-right:6px"><i class="fa-solid fa-thumbtack"></i> Épinglée</span>':''}${esc(a.title)}</strong><small>${esc(a.body)}</small></div></td>
+    <td><span class="status aud-${a.audience}">${AUD_LABELS[a.audience]||''}</span></td>
+    <td><span class="status imp-${esc(a.imp)}">${esc(a.imp)}</span></td>
+    <td>${new Date(a.ts).toLocaleString('fr-FR')}</td>
+    <td><div class="action-group">
+      <button class="icon-btn" onclick="toggleAdminAnnouncementPin(${a.id})" title="${a.pin?'Désépingler':'Épingler'}"><i class="fa-solid fa-thumbtack"></i></button>
+      <button class="icon-btn" onclick="openAnnouncementModal(${a.id})" title="Modifier"><i class="fa-solid fa-pen"></i></button>
+      <button class="icon-btn delete" onclick="deleteAnnouncement(${a.id})" title="Supprimer"><i class="fa-solid fa-trash"></i></button>
+    </div></td>
+  </tr>`).join('') || '<tr><td colspan="5" class="empty">Aucune annonce pour cette sélection.</td></tr>';
+}
+async function toggleAdminAnnouncementPin(id){
+  const a = announcements.find(x => x.id === id); if (!a) return;
+  try {
+    await apiRequest('save_announcement', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ id: a.id, title: a.title, body: a.body, audience: a.audience, imp: a.imp, pin: !a.pin }) });
+    ustoToast(!a.pin ? 'Annonce épinglée.' : 'Annonce désépinglée.');
+    await loadAnnouncements();
+  } catch (err) { ustoToast(err.message, true); }
+}
+function openAnnouncementModal(id){
+  const a = id ? announcements.find(x => x.id === id) : null;
+  document.getElementById('announcementForm').reset();
+  document.getElementById('announcementId').value = a ? a.id : '';
+  document.getElementById('announcementModalTitle').textContent = a ? "Modifier l'annonce" : 'Nouvelle annonce';
+  if (a) {
+    document.getElementById('announcementTitle').value = a.title;
+    document.getElementById('announcementAudience').value = a.audience;
+    document.getElementById('announcementImportance').value = a.imp;
+    document.getElementById('announcementBody').value = a.body;
+    document.getElementById('announcementPin').checked = a.pin;
+  }
+  document.getElementById('announcementModal').classList.add('show');
+}
+document.getElementById('announcementForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    await apiRequest('save_announcement', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        id:document.getElementById('announcementId').value,
+        title:document.getElementById('announcementTitle').value.trim(),
+        body:document.getElementById('announcementBody').value.trim(),
+        audience:document.getElementById('announcementAudience').value,
+        imp:document.getElementById('announcementImportance').value,
+        pin:document.getElementById('announcementPin').checked
+      })
+    });
+    closeModal('announcementModal'); ustoToast('Annonce enregistrée.'); await loadAnnouncements();
+  } catch (err) { ustoToast(err.message, true); }
+});
+async function deleteAnnouncement(id){
+  if (!await ustoConfirm('Supprimer cette annonce ?', 'Suppression annonce')) return;
+  try { await apiRequest('delete_announcement', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id})}); ustoToast('Annonce supprimée.'); await loadAnnouncements(); }
+  catch (err) { ustoToast(err.message, true); }
+}
+
+/* PROFIL MENU, MODALS & SECURITE MOT DE PASSE */
+function toggleProfileMenu(e){ if (e) e.stopPropagation(); document.getElementById('topProfile')?.classList.toggle('open'); }
+function closeProfileMenu(){ document.getElementById('topProfile')?.classList.remove('open'); }
+function openLogoutModal(){ closeProfileMenu(); document.getElementById('logoutModal').classList.add('show'); }
+function logoutAdmin(){
+  if (typeof window.__USTO_PREVIEW_NAV__ === 'function') window.__USTO_PREVIEW_NAV__('connecter.html');
+  else window.location.href = 'logout.php';
+}
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); }));
+document.addEventListener('click', e => { const p = document.getElementById('topProfile'); if (p && !p.contains(e.target)) closeProfileMenu(); });
+
+document.getElementById('globalSearch').addEventListener('input', e => {
+  const cfg = ADMIN_SEARCH_CONFIG[activeAdminPage];
+  if (!cfg) return;
+  adminSearchQueries[activeAdminPage] = e.target.value;
+  const clr = document.getElementById('clearAdminSearchBtn');
+  if (clr) clr.style.display = e.target.value.trim() ? 'inline-flex' : 'none';
+  cfg.render();
+});
+document.getElementById('clearAdminSearchBtn')?.addEventListener('click', () => {
+  const inp = document.getElementById('globalSearch'), clr = document.getElementById('clearAdminSearchBtn');
+  if (inp) { inp.value = ''; inp.focus(); }
+  if (clr) clr.style.display = 'none';
+  adminSearchQueries[activeAdminPage] = '';
+  ADMIN_SEARCH_CONFIG[activeAdminPage]?.render();
+});
+document.getElementById('settingNotifications')?.addEventListener('change', renderRegistrations);
+
+(function initAdminSecurityForm(){
+  const npInp = document.getElementById('admNewPwd'), rulesBox = document.getElementById('admPwdRules'), form = document.getElementById('adminPwdForm');
+  const msgEl = document.getElementById('admPwdMsg'), btn = document.getElementById('admPwdBtn');
+  if (!form || !npInp || !rulesBox) return;
+  const syncAdmRules = () => { if (typeof window.ustoRenderPasswordRules === 'function') window.ustoRenderPasswordRules(rulesBox, npInp.value); };
+  document.addEventListener('DOMContentLoaded', syncAdmRules);
+  setTimeout(syncAdmRules, 0);
+  npInp.addEventListener('input', syncAdmRules);
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const cur = document.getElementById('admCurPwd').value, np = npInp.value, cp = document.getElementById('admConfPwd').value;
+    if (window.ustoSetPwdMsg) window.ustoSetPwdMsg(msgEl, '', false);
+    if (!cur || !np || !cp) { if (window.ustoSetPwdMsg) window.ustoSetPwdMsg(msgEl, 'Veuillez remplir tous les champs.', false); return; }
+    if (np !== cp) { if (window.ustoSetPwdMsg) window.ustoSetPwdMsg(msgEl, 'La confirmation ne correspond pas.', false); return; }
+    if (typeof window.ustoIsPasswordPolicyMet === 'function' && !window.ustoIsPasswordPolicyMet(np)) {
+      if (window.ustoSetPwdMsg) window.ustoSetPwdMsg(msgEl, 'Le mot de passe ne respecte pas tous les critères.', false); return;
+    }
+    btn.disabled = true;
+    try {
+      const r = await fetch('api/profil.php', {
+        method:'POST',
+        headers:{'Content-Type':'application/json','X-CSRF-Token': regCsrf},
+        credentials:'same-origin',
+        body:JSON.stringify({action:'change_password', csrf_token: regCsrf, current_password: cur, new_password: np, confirm_password: cp})
+      });
+      const j = await r.json();
+      if (r.status === 401 || j.session_invalidated) { location.replace('connecter.html'); return; }
+      if (!r.ok || !j.success) throw new Error(j.message || 'Erreur');
+      if (j.csrf_token) regCsrf = j.csrf_token;
+      form.reset(); syncAdmRules();
+      if (window.ustoSetPwdMsg) window.ustoSetPwdMsg(msgEl, j.message || 'Mot de passe mis à jour.', true);
+      ustoToast('Mot de passe administrateur mis à jour.');
+    } catch (err) {
+      if (window.ustoSetPwdMsg) window.ustoSetPwdMsg(msgEl, err.message || 'Erreur.', false);
+    } finally { btn.disabled = false; }
+  });
+})();
+
+async function bootAdmin(){
+  try {
+    const me = await apiRequest('me');
+    if (!me.authenticated || !me.user || me.user.role !== 'admin') {
+      location.replace('connecter.html');
+      return;
+    }
+    currentAdmin = me.user;
+    currentAdminLevel = me.user.admin_level || 'secondary_admin';
+    currentAdminPerms = Array.isArray(me.user.permissions) ? me.user.permissions : [];
+    if (me.csrf_token) regCsrf = me.csrf_token;
+
+    const adminLabel = me.user.name || 'Administrateur';
+    document.getElementById('topAdminName').textContent = adminLabel;
+    document.getElementById('dropAdminName').textContent = adminLabel;
+    applyAdminRbacUI();
+  } catch {
+    location.replace('connecter.html');
+    return;
+  }
+  await Promise.all([
+    loadDashboardStats(),
+    loadCatalog(),
+    loadRegistrationRequests(),
+    loadAdminCourses(),
+    loadTimetables(),
+    loadAnnouncements(),
+    loadAdminProfile()
+  ]);
+}
+bootAdmin();
+</script>
+</body>
+</html>

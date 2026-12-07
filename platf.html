@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USTO Learning – Tableau de bord enseignant</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="assets/usto_i18n.js" defer></script>
+<script src="assets/usto_ui.js" defer></script>
+
+<style>
+:root{
+  --navy:#1b2a78;
+  --navy-d:#16226a;
+  --blue:#2f5bea;
+  --blue-l:#e8eefc;
+  --blue-m:#dbe5fb;
+  --bg:#f3f5fb;
+  --card:#fff;
+  --text:#1c2340;
+  --muted:#6b7392;
+  --line:#e6e9f4;
+  --red:#ef3b4a;
+  --green:#22b573;
+  --purple:#8b5cf6;
+  --orange:#f5a524;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:'Poppins',Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  display:flex;
+  min-height:100vh;
+  font-size:14px;
+}
+a{text-decoration:none;color:inherit;}
+button{font-family:inherit;cursor:pointer;}
+
+.sidebar{
+  width:257px;background:var(--navy);color:#fff;
+  display:flex;flex-direction:column;padding:12px 8px 10px;
+  position:fixed;top:0;left:0;height:100vh;overflow:hidden;z-index:1000;flex-shrink:0;
+}
+.logo{display:flex;align-items:center;gap:9px;padding:0 12px 12px;}
+.logo i{font-size:29px;}
+.logo span{font-size:17px;font-weight:600;line-height:1.15;}
+.menu{list-style:none;display:flex;flex-direction:column;gap:5px;margin-top:40px;}
+.menu li a{
+  height:57px;padding:0 16px;display:flex;align-items:center;gap:18px;
+  border-radius:12px;color:#f5f7ff;font-size:14px;font-weight:500;transition:.2s;
+}
+.menu li a i{width:24px;text-align:center;font-size:22px;}
+.menu li a:hover{background:rgba(255,255,255,.12);}
+.menu li.active a{background:linear-gradient(90deg,#2455b8,#3568d4);box-shadow:0 4px 12px rgba(0,0,0,.15);}
+.badge{
+  margin-left:auto;background:#f13d4c;border-radius:50%;width:18px;height:18px;
+  display:flex;justify-content:center;align-items:center;font-size:10px;color:#fff;
+}
+.sep{height:1px;background:rgba(255,255,255,.25);margin:7px 14px;}
+
+.main{margin-left:257px;width:calc(100% - 257px);min-width:0;flex:1;}
+.topbar{
+  height:68px;background:#fff;display:flex;align-items:center;justify-content:flex-end;
+  padding:0 24px;gap:24px;border-bottom:1px solid var(--line);
+}
+.top-right{display:flex;align-items:center;gap:24px;}
+.bell{position:relative;font-size:20px;cursor:pointer;}
+.bell em{
+  position:absolute;top:-9px;right:-10px;background:var(--red);color:#fff;font-style:normal;
+  font-size:10px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;
+}
+.user{display:flex;align-items:center;gap:10px;}
+.avatar{
+  width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#5b78e8,#0f1a55);
+  display:grid;place-items:center;font-size:17px;color:#fff;flex-shrink:0;
+}
+.user b{display:block;font-size:12px;font-weight:600;}
+.user small{color:var(--muted);font-size:12px;}
+
+.content{padding:10px 20px 24px;}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 10px rgba(30,50,120,.06);}
+
+.hero{
+  background:linear-gradient(90deg,#c9d8fb,#d6e1fc 55%,#c3d3f4);
+  border-radius:14px;display:flex;align-items:center;padding:0 30px;min-height:118px;
+  gap:28px;position:relative;overflow:hidden;margin-bottom:16px;
+}
+.hero .ic{font-size:54px;color:var(--blue);}
+.hero h1{font-size:27px;font-weight:600;}
+.hero p{font-size:17px;margin-top:4px;}
+.hero .bld{position:absolute;right:60px;bottom:-14px;font-size:130px;color:#3f58b3;opacity:.25;}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px;}
+.stat{padding:20px;display:flex;align-items:center;gap:16px;}
+.stat .ico{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;font-size:24px;flex-shrink:0;}
+.stat .ico.blue{background:var(--blue-m);color:var(--blue);}
+.stat .ico.green{background:#dff4e8;color:var(--green);}
+.stat .ico.purple{background:#ede5fd;color:var(--purple);}
+.stat .ico.orange{background:#fdebcc;color:var(--orange);}
+.stat b{display:block;font-size:26px;font-weight:600;line-height:1.1;}
+.stat small{color:var(--muted);font-size:13px;}
+
+.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-bottom:16px;}
+.panel{padding:18px 20px;}
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.ph h3{font-size:18px;font-weight:600;display:flex;align-items:center;gap:10px;}
+.ph h3 i{color:var(--blue);}
+.ph a{color:var(--blue);font-weight:500;font-size:13px;}
+
+.course-row{display:flex;align-items:center;gap:14px;padding:12px 8px;border-top:1px solid var(--line);cursor:pointer;}
+.course-row:first-of-type{border-top:0;}
+.course-row:hover{background:#f7f9ff;border-radius:8px;}
+.cico{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:20px;color:#fff;flex-shrink:0;}
+.course-row .t{flex:1;min-width:0;}
+.course-row b{display:block;font-size:15px;font-weight:600;}
+.course-row small{color:var(--muted);font-size:12.5px;display:block;}
+.creator-pill{
+  display:inline-flex;align-items:center;gap:5px;margin-top:4px;
+  font-size:11px;font-weight:600;color:#14532d;background:#dcfce7;
+  padding:2px 9px;border-radius:999px;
+}
+
+.act{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line);align-items:flex-start;}
+.act:first-of-type{border-top:0;}
+.act .dot{width:10px;height:10px;border-radius:50%;margin-top:6px;flex-shrink:0;}
+.act .t{flex:1;min-width:0;}
+.act b{font-size:13.5px;font-weight:600;display:block;}
+.act small{color:var(--muted);font-size:12.5px;}
+
+.up{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);}
+.up:first-of-type{border-top:0;}
+.uico{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;font-size:18px;flex-shrink:0;}
+.uico.test{background:#eadffc;color:#7c3aed;}
+.uico.examen{background:var(--blue-m);color:var(--blue);}
+.uico.devoir{background:#d9f2e4;color:var(--green);}
+.uico.evenement{background:#fbe3e6;color:var(--red);}
+.up .t{flex:1;min-width:0;}
+.up b{display:block;font-size:14px;font-weight:600;}
+.up small{color:var(--muted);font-size:12.5px;}
+.pill{font-size:11px;font-weight:600;padding:4px 10px;border-radius:12px;white-space:nowrap;}
+.pill.test{background:#eadffc;color:#7c3aed;}
+.pill.examen{background:var(--blue-m);color:var(--blue);}
+.pill.devoir{background:#d9f2e4;color:var(--green);}
+.pill.evenement{background:#fbe3e6;color:var(--red);}
+
+.empty{color:var(--muted);padding:20px 0;text-align:center;font-size:13px;}
+
+@media(max-width:1200px){
+  .stats{grid-template-columns:repeat(2,1fr);}
+  .grid2{grid-template-columns:1fr;}
+}
+@media(max-width:900px){
+  .sidebar{display:none !important;}
+  .main{margin-left:0;width:100%;}
+  .content{padding:10px 12px 18px;}
+  .stats{grid-template-columns:1fr 1fr;}
+  .hero{padding:18px;gap:15px;}
+  .hero h1{font-size:22px;}
+  .hero p{font-size:13px;}
+  .hero .bld{right:15px;}
+  .topbar{padding:0 15px;}
+}
+@media(max-width:500px){
+  .stats{grid-template-columns:1fr;}
+  .stat{padding:14px;}
+  .hero .ic{font-size:38px;}
+  .panel{padding:14px;}
+}
+</style>
+<link rel="stylesheet" href="assets/usto_theme.css">
+<script src="/_aistudio-iframe.js?v=659ba4cc"></script></head>
+<body data-role="enseignant">
+
+<aside class="sidebar">
+  <div class="logo">
+    <i class="fa-solid fa-graduation-cap"></i>
+    <span>USTO<br>Learning</span>
+  </div>
+
+  <ul class="menu">
+    <li class="active">
+      <a href="platf.html">
+        <i class="fa-solid fa-house"></i>
+        <span>Tableau de bord</span>
+      </a>
+    </li>
+    <li>
+      <a href="mescours.html">
+        <i class="fa-solid fa-book-open"></i>
+        <span>Mes Modules &amp; Cours</span>
+      </a>
+    </li>
+    <li>
+      <a href="calendrieprof.html">
+        <i class="fa-regular fa-calendar-days"></i>
+        <span>Calendrier</span>
+      </a>
+    </li>
+    <li>
+      <a href="emplois.html">
+        <i class="fa-solid fa-calendar-week"></i>
+        <span>Emploi du temps</span>
+      </a>
+    </li>
+    <li>
+      <a href="msg.html">
+        <i class="fa-solid fa-bullhorn"></i>
+        <span>Annonces</span>
+        <span class="badge" id="navBadge" style="display:none">0</span>
+      </a>
+    </li>
+  </ul>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="top-right">
+      <a href="msg.html" class="bell" title="Annonces">
+        <i class="fa-regular fa-bell"></i>
+        <em id="bellN" style="display:none">0</em>
+      </a>
+      <div class="user">
+        <div class="avatar"><i class="fa-solid fa-user"></i></div>
+        <div>
+          <b id="teacherName">Enseignant</b>
+          <small>Espace Enseignant</small>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+    <section class="hero">
+      <i class="fa-solid fa-house ic"></i>
+      <div>
+        <h1>Tableau de bord</h1>
+        <p id="welcomeText">Bienvenue sur votre espace enseignant</p>
+      </div>
+      <i class="fa-solid fa-building-columns bld"></i>
+    </section>
+
+    <section class="stats">
+      <div class="card stat">
+        <div class="ico blue"><i class="fa-solid fa-book-open"></i></div>
+        <div>
+          <b id="stModules">0</b>
+          <small>Mes modules</small>
+        </div>
+      </div>
+      <div class="card stat">
+        <div class="ico green"><i class="fa-solid fa-file-pdf"></i></div>
+        <div>
+          <b id="stCourses">0</b>
+          <small>Supports publiés</small>
+        </div>
+      </div>
+      <div class="card stat">
+        <div class="ico purple"><i class="fa-regular fa-calendar-check"></i></div>
+        <div>
+          <b id="stEvents">0</b>
+          <small>Événements à venir</small>
+        </div>
+      </div>
+      <div class="card stat">
+        <div class="ico orange"><i class="fa-solid fa-bullhorn"></i></div>
+        <div>
+          <b id="stAnns">0</b>
+          <small>Annonces admin</small>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid2">
+      <section class="card panel">
+        <div class="ph">
+          <h3><i class="fa-solid fa-book-open"></i> Mes modules récents</h3>
+          <a href="mescours.html">Gérer mes modules <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        <div id="modulesBox"><div class="empty">Chargement...</div></div>
+      </section>
+
+      <section class="card panel">
+        <div class="ph">
+          <h3><i class="fa-solid fa-bullhorn"></i> Annonces de l'administration</h3>
+          <a href="msg.html">Tout voir <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        <div id="annsBox"><div class="empty">Chargement...</div></div>
+      </section>
+    </div>
+
+    <section class="card panel">
+      <div class="ph">
+        <h3><i class="fa-solid fa-calendar-days"></i> Événements à venir</h3>
+        <a href="calendrieprof.html">Voir le calendrier <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+      <div id="eventsBox"><div class="empty">Chargement...</div></div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function(){
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+
+  const ICONS = {
+    test:'fa-file-lines',
+    examen:'fa-graduation-cap',
+    devoir:'fa-pen',
+    evenement:'fa-calendar-days'
+  };
+  const LABELS = {test:'Test',examen:'Examen',devoir:'Devoir',evenement:'Événement'};
+
+  async function api(action, extra=''){
+    const r = await fetch('api.php?action=' + encodeURIComponent(action) + extra, {cache:'no-store', credentials:'same-origin'});
+    if (r.status === 401) {
+      location.replace('connecter.html');
+      throw new Error('Session expirée.');
+    }
+    const j = await r.json();
+    if (!r.ok || j.success === false) throw new Error(j.message || 'Erreur serveur');
+    return j;
+  }
+
+  async function init(){
+    try{
+      const me = await api('me');
+      if (!me.authenticated || !me.user || !['enseignant', 'admin'].includes(me.user.role)) {
+        location.replace('connecter.html');
+        return;
+      }
+      if (me.user.name){
+        document.getElementById('teacherName').textContent = me.user.name;
+        document.getElementById('welcomeText').textContent = 'Bienvenue, ' + me.user.name;
+      }
+    }catch(e){
+      location.replace('connecter.html');
+      return;
+    }
+
+    try{
+      const [cat, crs, evs, anns] = await Promise.all([
+        api('catalog'),
+        api('courses'),
+        api('events'),
+        api('announcements', '&audience=enseignants')
+      ]);
+
+      const flatMods = [];
+      (cat.faculties || []).forEach(f => {
+        (f.departments || []).forEach(d => {
+          (d.systems || []).forEach(sy => {
+            (sy.years || []).forEach(y => {
+              (y.specialties || []).forEach(sp => {
+                (sp.modules || []).forEach(m => {
+                  flatMods.push({
+                    title: m.title,
+                    teacher_name: m.teacher_name || 'Enseignant',
+                    path: `${f.name} › ${d.name} › ${y.code} › ${sp.name}`
+                  });
+                });
+              });
+            });
+          });
+        });
+      });
+
+      const courses = crs.courses || [];
+      const today = new Date().toISOString().slice(0,10);
+      const upcoming = (evs.events || [])
+        .filter(e => (e.date || '') >= today)
+        .sort((a,b) => (a.date + (a.start||'')).localeCompare(b.date + (b.start||'')));
+      const annList = anns.announcements || [];
+
+      document.getElementById('stModules').textContent = flatMods.length;
+      document.getElementById('stCourses').textContent = courses.length;
+      document.getElementById('stEvents').textContent = upcoming.length;
+      document.getElementById('stAnns').textContent = annList.length;
+      const navB = document.getElementById('navBadge');
+      const bellN = document.getElementById('bellN');
+      if (navB) { navB.textContent = annList.length; navB.style.display = annList.length > 0 ? 'inline-flex' : 'none'; }
+      if (bellN) { bellN.textContent = annList.length; bellN.style.display = annList.length > 0 ? 'flex' : 'none'; }
+
+      const modBox = document.getElementById('modulesBox');
+      modBox.innerHTML = flatMods.length ? flatMods.slice(0, 6).map(m => `
+        <div class="course-row" onclick="location.href='mescours.html'">
+          <div class="cico" style="background:linear-gradient(135deg,#1b2a78,#2f5bea)">
+            <i class="fa-solid fa-book"></i>
+          </div>
+          <div class="t">
+            <b>${esc(m.title)}</b>
+            <small>${esc(m.path)}</small>
+            <span class="creator-pill"><i class="fa-solid fa-chalkboard-user"></i> Créé par : ${esc(m.teacher_name)}</span>
+          </div>
+        </div>
+      `).join('') : '<div class="empty">Aucun module créé pour le moment. Cliquez sur « Gérer mes modules ».</div>';
+
+      const annsBox = document.getElementById('annsBox');
+      annsBox.innerHTML = annList.length ? annList.slice(0, 5).map(a => `
+        <div class="act">
+          <span class="dot" style="background:${a.imp==='Urgente'?'var(--red)':a.imp==='Importante'?'var(--orange)':'var(--blue)'}"></span>
+          <div class="t">
+            <b>${esc(a.title)}</b>
+            <small>${esc(a.author || 'Administration')} • ${esc(a.imp || 'Normale')}</small>
+          </div>
+        </div>
+      `).join('') : '<div class="empty">Aucune annonce administrative.</div>';
+
+      const evBox = document.getElementById('eventsBox');
+      evBox.innerHTML = upcoming.length ? upcoming.slice(0, 5).map(e => `
+        <div class="up">
+          <div class="uico ${esc(e.type || 'evenement')}"><i class="fa-solid ${ICONS[e.type] || 'fa-calendar-days'}"></i></div>
+          <div class="t">
+            <b>${esc(e.title)}</b>
+            <small>${esc(e.date)}${e.start ? ' • ' + esc(e.start) : ''}${e.place ? ' • ' + esc(e.place) : ''}</small>
+          </div>
+          <span class="pill ${esc(e.type || 'evenement')}">${LABELS[e.type] || 'Événement'}</span>
+        </div>
+      `).join('') : '<div class="empty">Aucun événement à venir.</div>';
+    }catch(e){
+      document.getElementById('modulesBox').innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

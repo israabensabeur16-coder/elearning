@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USTO Learning – Mes Cours &amp; Modules</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="assets/usto_i18n.js" defer></script>
+<script src="assets/usto_ui.js" defer></script>
+
+<style>
+:root{
+  --navy:#1b2a78;--blue:#2f5bea;--blue-l:#e8eefc;--blue-m:#dbe5fb;
+  --bg:#f3f5fb;--text:#1c2340;--muted:#6b7392;--line:#e6e9f4;
+  --red:#e5384a;--red-l:#fdeeee;--red-b:#f4b9bf;--green:#1f9d63;--green-l:#dff4e8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Poppins',Arial,sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;font-size:13px}
+a{text-decoration:none;color:inherit}
+button{font-family:inherit;cursor:pointer}
+
+.sidebar{width:257px;height:100vh;position:fixed;top:0;left:0;z-index:1000;overflow:hidden;background:var(--navy);color:#fff;display:flex;flex-direction:column;padding:12px 8px 10px}
+.logo{display:flex;align-items:center;gap:9px;padding:0 12px 12px}
+.logo i{font-size:29px}
+.logo span{font-size:17px;font-weight:600;line-height:1.15}
+.menu{list-style:none;display:flex;flex-direction:column;gap:5px;margin-top:40px}
+.menu li a{height:57px;padding:0 16px;display:flex;align-items:center;gap:18px;border-radius:12px;color:#f5f7ff;font-size:14px;font-weight:500;transition:.2s}
+.menu li a i{width:24px;text-align:center;font-size:22px;flex-shrink:0}
+.menu li a:hover{background:rgba(255,255,255,.12)}
+.menu li.active a{background:linear-gradient(90deg,#2455b8,#3568d4);box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.badge{margin-left:auto;background:#f13d4c;border-radius:50%;width:18px;height:18px;display:flex;justify-content:center;align-items:center;font-size:10px}
+.sep{height:1px;background:rgba(255,255,255,.25);margin:7px 14px}
+
+.main{margin-left:257px;width:calc(100% - 257px);min-width:0;flex:1}
+.topbar{height:68px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:20px;border-bottom:1px solid var(--line)}
+.search{flex:0 1 498px;display:flex;align-items:center;gap:14px;background:var(--blue-l);border-radius:30px;padding:9px 17px;color:var(--muted);font-size:12px}
+.search input{border:0;background:transparent;outline:0;flex:1;font:inherit;color:var(--text);min-width:0}
+.top-right{display:flex;align-items:center;gap:24px}
+.user{display:flex;align-items:center;gap:10px;font-weight:600;font-size:12px;white-space:nowrap}
+.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#5b78e8,#0f1a55);display:grid;place-items:center;font-size:17px;color:#fff}
+
+.content{padding:10px 18px 24px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 10px rgba(30,50,120,.06)}
+
+.hero{background:linear-gradient(90deg,#c9d8fb,#d6e1fc 55%,#c3d3f4);border-radius:14px;display:flex;align-items:center;padding:0 20px;min-height:108px;gap:25px;position:relative;overflow:hidden;margin-bottom:14px}
+.hero .books{font-size:64px;color:#2f58c4;width:95px;text-align:center;flex-shrink:0}
+.hero h1{font-size:24px;font-weight:600}
+.hero p{font-size:13px;margin-top:5px}
+.hero .bld{position:absolute;right:40px;bottom:-14px;font-size:110px;color:#3f58b3;opacity:.25}
+
+.cascade-bar{
+  padding:16px;margin-bottom:14px;display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:end
+}
+.cascade-field{display:flex;flex-direction:column;gap:5px}
+.cascade-field label{font-size:11px;font-weight:600;color:#4a588a}
+.cascade-field select{width:100%;padding:10px 11px;border:1px solid #cdd6f1;border-radius:8px;font:inherit;font-size:12px;color:var(--text);background:#fff;outline:0}
+.cascade-field select:focus{border-color:var(--blue)}
+
+.course-head{display:flex;align-items:center;gap:18px;padding:12px;margin-bottom:12px;flex-wrap:wrap}
+.course-img{width:160px;height:90px;border-radius:10px;background:radial-gradient(circle at 40% 45%,#2b8cff,#0a1f6b 70%);display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;font-size:16px;font-weight:700;flex-shrink:0;padding:10px;text-align:center}
+.course-img i{font-size:30px;color:#9fd0ff}
+.course-info{flex:1;min-width:0}
+.course-info h2{font-size:18px;font-weight:600;margin-bottom:4px}
+.tags{display:flex;gap:8px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;gap:6px;border:1px solid #cdd6f1;background:#f4f7ff;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:500;color:#2a3566}
+.tag.ok{background:var(--green-l);border-color:#a6ddbf;color:var(--green);font-weight:600}
+
+.btn{border:1px solid #cdd6f1;background:#fff;color:var(--navy);border-radius:8px;padding:8px 12px;font-size:12px;font-weight:500;display:inline-flex;align-items:center;gap:7px}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.del{background:var(--red-l);border-color:var(--red-b);color:var(--red)}
+.btn.ok{background:var(--green-l);border-color:#a6ddbf;color:var(--green)}
+.btn.sm{padding:6px 10px;font-size:11px}
+
+.layout{display:flex;overflow:hidden;min-height:460px}
+.modules{width:330px;padding:10px;border-right:1px solid var(--line);flex-shrink:0;display:flex;flex-direction:column}
+.modules-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 4px}
+.modules-top strong{font-size:13px;color:var(--navy)}
+.mod{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;margin-bottom:4px;cursor:pointer;transition:.2s;border:1px solid transparent}
+.mod:hover{background:#f2f5fd}
+.mod.active{background:var(--blue-m);border-color:#b8ccf8}
+.mod i.l{font-size:20px;color:var(--navy);width:24px;text-align:center;flex-shrink:0}
+.mod div{flex:1;min-width:0}
+.mod b{display:block;font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.mod small{display:block;font-size:11px;color:#4b5478;margin-top:2px}
+.creator-badge{display:inline-flex;align-items:center;gap:4px;background:#e3f8ec;color:#16834c;border-radius:14px;padding:2px 8px;font-size:10px;font-weight:600;margin-top:4px}
+.key-badge{display:inline-flex;align-items:center;gap:4px;background:#fff4db;color:#9a5b00;border-radius:14px;padding:2px 8px;font-size:10px;font-weight:600;margin-top:4px;margin-left:4px}
+.key-badge.open{background:#eef3ff;color:#2f5bea}
+.stu-badge{display:inline-flex;align-items:center;gap:4px;background:#f0eaff;color:#6c3fd1;border-radius:14px;padding:2px 8px;font-size:10px;font-weight:600;margin-top:4px;margin-left:4px}
+
+.detail{flex:1;padding:14px 16px;min-width:0}
+.detail-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.detail-head>i{font-size:22px;color:var(--navy)}
+.detail-head h3{font-size:17px;font-weight:600;flex:1;min-width:200px}
+
+.sub-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.sub-tab{border:1px solid var(--line);background:#f7f9ff;color:#33406e;border-radius:20px;padding:7px 14px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.sub-tab.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.sub-tab .cnt{background:rgba(0,0,0,.12);border-radius:10px;padding:1px 7px;font-size:10px}
+.sub-tab.active .cnt{background:rgba(255,255,255,.25)}
+
+.upload-course-box{padding:14px;background:#f8faff;border:1px solid var(--line);border-radius:10px;margin-bottom:14px}
+.upload-form{display:grid;grid-template-columns:1fr 1.4fr auto;gap:10px;align-items:end}
+.upload-form.tp{grid-template-columns:1.2fr 1.4fr .9fr auto}
+.upload-form label{font-size:11px;color:var(--muted);font-weight:600;display:block;margin-bottom:5px}
+.upload-form input,.upload-form textarea{width:100%;padding:9px 11px;border:1px solid #cdd6f1;border-radius:8px;font:inherit;background:#fff}
+
+.chap{display:flex;align-items:center;gap:12px;padding:11px 8px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.thumb{width:54px;height:44px;border-radius:8px;display:grid;place-items:center;color:#fff;font-size:19px;flex-shrink:0;background:linear-gradient(135deg,#0a2a6b,#2b8cff)}
+.thumb.tp{background:linear-gradient(135deg,#117a54,#22b573)}
+.thumb.qz{background:linear-gradient(135deg,#5a32a3,#8b5cf6)}
+.chap .t{flex:1;min-width:180px}
+.chap .t b{display:block;font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.chap .t small{font-size:11px;color:#4b5478;display:block;margin-top:2px}
+.new-pill{display:inline-block;background:#e5384a;color:#fff;border-radius:10px;padding:1px 7px;font-size:9.5px;font-weight:600;margin-left:6px;vertical-align:middle}
+.empty{padding:30px 15px;text-align:center;color:var(--muted)}
+.empty i{font-size:32px;margin-bottom:8px;color:#aab6df;display:block}
+
+.stu-table{width:100%;border-collapse:collapse;font-size:12px}
+.stu-table th{background:#f5f7fe;color:#4a588a;text-align:left;padding:9px 10px;font-size:11px;border-bottom:1px solid var(--line)}
+.stu-table td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+
+/* MODAL */
+.modal{display:none;position:fixed;inset:0;background:rgba(16,29,59,.45);z-index:1100;align-items:center;justify-content:center;padding:15px}
+.modal.show{display:flex}
+.modal-card{background:#fff;border-radius:14px;width:min(520px,100%);max-height:90vh;overflow:auto;padding:22px;box-shadow:0 15px 45px rgba(13,28,64,.2)}
+.modal-card.wide{width:min(680px,100%)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.modal-head h3{font-size:17px;color:var(--navy)}
+.close{border:0;background:#edf1ff;color:var(--navy);width:30px;height:30px;border-radius:8px}
+.modal-card label{display:block;font-size:11px;font-weight:600;color:#4b5a88;margin-bottom:6px}
+.modal-card input,.modal-card textarea{width:100%;padding:10px 12px;border:1px solid #cdd6f1;border-radius:8px;font:inherit}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+
+.q-block{background:#f8faff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.q-block-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.opt-row{display:flex;align-items:center;gap:8px;margin-top:6px}
+.opt-row input[type=radio]{width:auto;accent-color:var(--blue)}
+
+@media(max-width:1100px){.cascade-bar{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){
+  .sidebar{display:none !important}.main{margin-left:0;width:100%}
+  .layout{flex-direction:column}.modules{width:100%;border-right:0;border-bottom:1px solid var(--line)}
+  .upload-form,.upload-form.tp,.cascade-bar{grid-template-columns:1fr}
+}
+</style>
+<link rel="stylesheet" href="assets/usto_theme.css">
+<script src="/_aistudio-iframe.js?v=659ba4cc"></script></head>
+
+<body data-role="enseignant">
+
+<aside class="sidebar">
+  <div class="logo"><i class="fa-solid fa-graduation-cap"></i><span>USTO<br>Learning</span></div>
+  <ul class="menu">
+    <li><a href="platf.html"><i class="fa-solid fa-house"></i><span>Tableau de bord</span></a></li>
+    <li class="active"><a href="mescours.html"><i class="fa-solid fa-book-open"></i><span>Mes Modules &amp; Cours</span></a></li>
+    <li><a href="calendrieprof.html"><i class="fa-regular fa-calendar-days"></i><span>Calendrier</span></a></li>
+    <li><a href="emplois.html"><i class="fa-solid fa-calendar-week"></i><span>Emploi du temps</span></a></li>
+    <li><a href="msg.html"><i class="fa-solid fa-bullhorn"></i><span>Annonces</span></a></li>
+  </ul>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="searchInput" placeholder="Rechercher un module, cours, TP ou étudiant..."></div>
+    <div class="top-right">
+      <div class="user"><div class="avatar"><i class="fa-solid fa-user"></i></div><div><b id="teacherDisplayName">Enseignant</b><small>Espace Enseignant</small></div></div>
+    </div>
+  </header>
+
+  <main class="content">
+    <section class="hero">
+      <div class="books"><i class="fa-solid fa-book"></i></div>
+      <div>
+        <h1>Mes Cours &amp; Modules</h1>
+        <p>Gérez vos modules, cours, devoirs/TP, quiz QCM et la liste des étudiants inscrits</p>
+      </div>
+      <i class="fa-solid fa-building-columns bld"></i>
+    </section>
+
+    <!-- CASCADE FACULTE -> DEPARTEMENT -> SYSTEME -> ANNEE -> SPECIALITE -->
+    <section class="card cascade-bar">
+      <div class="cascade-field"><label>Faculté</label><select id="facultySelect"></select></div>
+      <div class="cascade-field"><label>Département</label><select id="departmentSelect"></select></div>
+      <div class="cascade-field"><label>Système</label><select id="systemSelect"></select></div>
+      <div class="cascade-field"><label>Année</label><select id="yearSelect"></select></div>
+      <div class="cascade-field"><label>Spécialité</label><select id="specialtySelect"></select></div>
+    </section>
+
+    <section class="card course-head">
+      <div class="course-img"><i class="fa-solid fa-graduation-cap"></i><span id="specialtyBadge">Spécialité</span></div>
+      <div class="course-info">
+        <h2 id="hierarchyPath">Sélectionnez une spécialité</h2>
+        <div class="tags">
+          <span class="tag"><i class="fa-solid fa-book-open"></i> <span id="moduleCount">0 Module</span></span>
+          <span class="tag ok"><i class="fa-solid fa-circle-check"></i> Espace Enseignant</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card layout">
+      <aside class="modules">
+        <div class="modules-top">
+          <strong>Mes modules (spécialité)</strong>
+          <button class="btn primary sm" id="newModuleBtn"><i class="fa-solid fa-plus"></i> Créer module</button>
+        </div>
+        <div id="modulesList"><div class="empty">Chargement...</div></div>
+      </aside>
+
+      <div class="detail">
+        <div class="detail-head">
+          <i class="fa-solid fa-layer-group"></i>
+          <h3 id="moduleTitle">Sélectionnez ou créez un module</h3>
+          <button class="btn sm" id="editModule" style="display:none"><i class="fa-solid fa-pen"></i> Modifier module</button>
+          <button class="btn sm del" id="deleteModule" style="display:none"><i class="fa-solid fa-trash"></i> Supprimer module</button>
+        </div>
+
+        <div class="sub-tabs" id="subTabs" style="display:none">
+          <button class="sub-tab active" data-tab="courses"><i class="fa-solid fa-file-pdf"></i> Cours <span class="cnt" id="cntCourses">0</span></button>
+          <button class="sub-tab" data-tab="assignments"><i class="fa-solid fa-file-arrow-up"></i> Devoirs / TP <span class="cnt" id="cntAssign">0</span></button>
+          <button class="sub-tab" data-tab="quizzes"><i class="fa-solid fa-list-check"></i> Quiz / QCM <span class="cnt" id="cntQuizzes">0</span></button>
+          <button class="sub-tab" data-tab="students"><i class="fa-solid fa-users"></i> Étudiants inscrits <span class="cnt" id="cntStudents">0</span></button>
+        </div>
+
+        <div class="upload-course-box" id="uploadBox" style="display:none">
+          <form id="courseUploadForm" class="upload-form">
+            <div>
+              <label>Titre du cours</label>
+              <input id="courseTitle" required maxlength="255" placeholder="Ex : Chapitre 1 - Introduction">
+            </div>
+            <div>
+              <label>Fichier (PDF, Word, PPT, MP4 ou MP3)</label>
+              <input id="courseFile" type="file" required accept=".pdf,.doc,.docx,.ppt,.pptx,.mp4,.mp3">
+            </div>
+            <button class="btn primary" type="submit" id="uploadCourseBtn"><i class="fa-solid fa-cloud-arrow-up"></i> Déposer le cours</button>
+          </form>
+        </div>
+
+        <div class="upload-course-box" id="tpBox" style="display:none">
+          <form id="tpForm" class="upload-form tp">
+            <div>
+              <label>Titre du Devoir / TP</label>
+              <input id="tpTitle" required maxlength="255" placeholder="Ex : TP 1 - Arbres binaires">
+            </div>
+            <div>
+              <label>Consignes (optionnel)</label>
+              <input id="tpDesc" placeholder="Ex : Remettre un rapport PDF + code ZIP">
+            </div>
+            <div>
+              <label>Date limite</label>
+              <input id="tpDue" type="date">
+            </div>
+            <button class="btn ok" type="submit"><i class="fa-solid fa-plus"></i> Publier TP</button>
+          </form>
+        </div>
+
+        <div class="upload-course-box" id="quizBox" style="display:none">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div>
+              <strong style="font-size:13px;color:var(--navy)">Évaluations QCM du module</strong>
+              <p style="font-size:11px;color:var(--muted)">Les étudiants inscrits répondent en ligne et obtiennent leur note immédiatement.</p>
+            </div>
+            <button class="btn primary sm" onclick="openQuizModal()"><i class="fa-solid fa-plus"></i> Créer un Quiz / QCM</button>
+          </div>
+        </div>
+
+        <div id="moduleContent"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- MODAL CREATION / MODIFICATION MODULE -->
+<div class="modal" id="moduleModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="moduleModalTitle">Créer un module</h3>
+      <button class="close" onclick="closeModuleModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="moduleForm">
+      <input type="hidden" id="moduleEditId">
+      <p id="moduleSpecLabel" style="font-size:11px;color:#4a588a;margin-bottom:10px"></p>
+      <label for="moduleTitleInput">Titre du module</label>
+      <input id="moduleTitleInput" required maxlength="190" placeholder="Ex : Intelligence Artificielle" style="margin-bottom:12px">
+
+      <label for="moduleKeyInput">
+        <i class="fa-solid fa-key" style="color:var(--blue);margin-right:4px"></i>
+        Clé d'inscription <span style="font-weight:400;color:var(--muted)">(optionnelle)</span>
+      </label>
+      <input id="moduleKeyInput" maxlength="100" placeholder="Ex : IA-2026 (laissez vide pour accès libre)">
+      <p style="font-size:10.5px;color:var(--muted);margin-top:5px;line-height:1.4">
+        Si vous définissez une clé, les étudiants devront la saisir pour s'inscrire à ce module. Laissez vide pour un module en accès libre.
+      </p>
+
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeModuleModal()">Annuler</button>
+        <button type="submit" class="btn primary"><i class="fa-solid fa-floppy-disk"></i> Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL REMISES TP / RESULTATS QUIZ -->
+<div class="modal" id="listModal">
+  <div class="modal-card wide">
+    <div class="modal-head">
+      <h3 id="listModalTitle">Détails</h3>
+      <button class="close" onclick="document.getElementById('listModal').classList.remove('show')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="listModalBody"></div>
+  </div>
+</div>
+
+<!-- MODAL CREATION QUIZ QCM -->
+<div class="modal" id="quizModal">
+  <div class="modal-card wide">
+    <div class="modal-head">
+      <h3>Créer un Quiz / QCM</h3>
+      <button class="close" onclick="closeQuizModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="quizForm">
+      <label for="quizTitleInput">Titre du Quiz</label>
+      <input id="quizTitleInput" required maxlength="255" placeholder="Ex : QCM Chapitre 1" style="margin-bottom:10px">
+      <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:10px;margin-bottom:12px">
+        <div>
+          <label for="quizDescInput">Consignes (optionnel)</label>
+          <input id="quizDescInput" placeholder="Ex : Une seule bonne réponse par question">
+        </div>
+        <div>
+          <label for="quizDurationInput"><i class="fa-regular fa-clock"></i> Durée en minutes (0 = illimitée)</label>
+          <input id="quizDurationInput" type="number" min="0" max="180" value="15" placeholder="Ex : 15">
+        </div>
+      </div>
+
+      <div id="quizQuestionsWrap"></div>
+      <button type="button" class="btn sm" onclick="addQuizQuestionBlock()"><i class="fa-solid fa-plus"></i> Ajouter une question</button>
+
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeQuizModal()">Annuler</button>
+        <button type="submit" class="btn primary"><i class="fa-solid fa-check"></i> Publier le Quiz</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const API = 'api.php';
+const $ = s => document.querySelector(s);
+
+const facultySel = $('#facultySelect');
+const depSel = $('#departmentSelect');
+const sysSel = $('#systemSelect');
+const yearSel = $('#yearSelect');
+const specSel = $('#specialtySelect');
+
+let faculties = [];
+let activeSpecialty = null;
+let activeModule = null;
+let activeTab = 'courses';
+let courses = [];
+let moduleAssignments = [];
+let moduleQuizzes = [];
+let moduleStudents = [];
+let teacherName = 'Enseignant';
+let CSRF_TOKEN = '';
+
+function esc(v){ return String(v??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+async function api(action, options={}){
+  const headers = new Headers(options.headers || {});
+  if ((options.method || 'GET').toUpperCase() === 'POST' && CSRF_TOKEN && !headers.has('X-CSRF-Token')) {
+    headers.set('X-CSRF-Token', CSRF_TOKEN);
+  }
+  const r = await fetch(`${API}?action=${encodeURIComponent(action)}`, {...options, headers, credentials:'same-origin'});
+  if (r.status === 401) {
+    location.replace('connecter.html');
+    throw new Error('Session expirée.');
+  }
+  const j = await r.json();
+  if (!r.ok || !j.success) throw new Error(j.message || 'Erreur serveur');
+  return j;
+}
+function notify(msg, isErr = false){
+  if (window.ustoToast) { window.ustoToast(msg, isErr); return; }
+  let n = $('#app-notification');
+  if (!n) {
+    n = document.createElement('div');
+    n.id = 'app-notification';
+    n.style.cssText = 'position:fixed;right:22px;bottom:22px;background:#1b2a78;color:#fff;padding:12px 18px;border-radius:10px;z-index:9999;box-shadow:0 5px 20px #0003;font-size:13px';
+    document.body.appendChild(n);
+  }
+  n.textContent = msg; n.style.display = 'block';
+  clearTimeout(n._t); n._t = setTimeout(() => n.style.display = 'none', 3200);
+}
+
+async function loadTeacherIdentity(){
+  const r = await api('me');
+  if (!r.authenticated || !r.user || !['enseignant', 'admin'].includes(r.user.role)) {
+    location.replace('connecter.html');
+    throw new Error('Session non autorisée.');
+  }
+  if (r.csrf_token) CSRF_TOKEN = r.csrf_token;
+  if (r.user.name) {
+    teacherName = r.user.name;
+    $('#teacherDisplayName').textContent = teacherName;
+  }
+}
+
+async function loadCatalog(keepSpecId = null, keepModId = null){
+  try {
+    const data = await api('catalog');
+    faculties = data.faculties || [];
+    fillFaculties(keepSpecId, keepModId);
+    await loadCourses();
+  } catch (e) {
+    $('#modulesList').innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+  }
+}
+
+function fillFaculties(keepSpecId, keepModId){
+  const cur = facultySel.value;
+  facultySel.innerHTML = faculties.length
+    ? faculties.map(f => `<option value="${f.id}">${esc(f.name)}</option>`).join('')
+    : '<option value="">Aucune faculté</option>';
+  if (cur && faculties.some(f => String(f.id) === cur)) facultySel.value = cur;
+  fillDepartments(keepSpecId, keepModId);
+}
+
+function fillDepartments(keepSpecId, keepModId){
+  const fac = faculties.find(f => String(f.id) === facultySel.value);
+  const deps = fac?.departments || [];
+  const cur = depSel.value;
+  depSel.innerHTML = deps.length
+    ? deps.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join('')
+    : '<option value="">Aucun département</option>';
+  if (cur && deps.some(d => String(d.id) === cur)) depSel.value = cur;
+  fillSystems(keepSpecId, keepModId);
+}
+
+function fillSystems(keepSpecId, keepModId){
+  const fac = faculties.find(f => String(f.id) === facultySel.value);
+  const dep = fac?.departments?.find(d => String(d.id) === depSel.value);
+  const systems = dep?.systems || [];
+  const cur = sysSel.value;
+  sysSel.innerHTML = systems.length
+    ? systems.map(s => `<option value="${s.id}">${esc(s.label)}</option>`).join('')
+    : '<option value="">Aucun système</option>';
+  if (cur && systems.some(s => String(s.id) === cur)) sysSel.value = cur;
+  fillYears(keepSpecId, keepModId);
+}
+
+function fillYears(keepSpecId, keepModId){
+  const fac = faculties.find(f => String(f.id) === facultySel.value);
+  const dep = fac?.departments?.find(d => String(d.id) === depSel.value);
+  const sys = dep?.systems?.find(s => String(s.id) === sysSel.value);
+  const years = sys?.years || [];
+  const cur = yearSel.value;
+  yearSel.innerHTML = years.length
+    ? years.map(y => `<option value="${y.id}">${esc(y.code)} — ${esc(y.cycle)}</option>`).join('')
+    : '<option value="">Aucune année</option>';
+  if (cur && years.some(y => String(y.id) === cur)) yearSel.value = cur;
+  fillSpecialties(keepSpecId, keepModId);
+}
+
+function fillSpecialties(keepSpecId, keepModId){
+  const fac = faculties.find(f => String(f.id) === facultySel.value);
+  const dep = fac?.departments?.find(d => String(d.id) === depSel.value);
+  const sys = dep?.systems?.find(s => String(s.id) === sysSel.value);
+  const yr  = sys?.years?.find(y => String(y.id) === yearSel.value);
+  const specs = yr?.specialties || [];
+  const targetId = keepSpecId || specSel.value;
+
+  specSel.innerHTML = specs.length
+    ? specs.map(sp => `<option value="${sp.id}">${esc(sp.name)}</option>`).join('')
+    : '<option value="">Aucune spécialité dans cette année</option>';
+  if (targetId && specs.some(sp => String(sp.id) === String(targetId))) specSel.value = targetId;
+
+  activeSpecialty = specs.find(sp => String(sp.id) === specSel.value) || null;
+  $('#specialtyBadge').textContent = activeSpecialty ? activeSpecialty.name : 'Spécialité';
+  $('#hierarchyPath').textContent = activeSpecialty
+    ? `${fac.name} › ${dep.name} › ${sys.label} › ${yr.code} › ${activeSpecialty.name}`
+    : 'Sélectionnez ou créez une spécialité (côté Admin)';
+
+  if (keepModId) activeModule = activeSpecialty?.modules?.find(m => String(m.id) === String(keepModId)) || null;
+  else activeModule = activeSpecialty?.modules?.[0] || null;
+  renderModules();
+}
+
+function renderModules(){
+  const list = $('#modulesList');
+  if (!activeSpecialty) {
+    list.innerHTML = '<div class="empty">Aucune spécialité sélectionnée.</div>';
+    $('#moduleCount').textContent = '0 Module';
+    renderSelectedModule();
+    return;
+  }
+  const mods = activeSpecialty.modules || [];
+  $('#moduleCount').textContent = `${mods.length} Module(s)`;
+  list.innerHTML = mods.length
+    ? mods.map((m, i) => `
+      <div class="mod ${activeModule && String(activeModule.id) === String(m.id) ? 'active' : ''}" data-id="${m.id}">
+        <i class="fa-solid fa-book-open l"></i>
+        <div>
+          <b>Module ${i+1} : ${esc(m.title)}</b>
+          <div>
+            <span class="creator-badge"><i class="fa-solid fa-user-tie"></i> ${esc(m.teacher_name || 'Enseignant')}</span>
+            ${m.has_key
+              ? `<span class="key-badge" title="Protégé par clé"><i class="fa-solid fa-lock"></i> ${m.enrollment_key ? 'Clé : ' + esc(m.enrollment_key) : 'Clé requise'}</span>`
+              : '<span class="key-badge open"><i class="fa-solid fa-lock-open"></i> Libre</span>'}
+            <span class="stu-badge" title="Étudiants inscrits"><i class="fa-solid fa-users"></i> ${Number(m.enrolled_count || 0)}</span>
+          </div>
+        </div>
+        <i class="fa-solid fa-chevron-right"></i>
+      </div>`).join('')
+    : '<div class="empty"><i class="fa-solid fa-folder-plus"></i>Vous n’avez aucun module dans cette spécialité.<br>Cliquez sur « Créer module ».</div>';
+  loadModuleExtras();
+}
+
+function iconFor(name){
+  const ext = String(name).split('.').pop().toLowerCase();
+  if (ext==='pdf') return 'fa-file-pdf';
+  if (['doc','docx'].includes(ext)) return 'fa-file-word';
+  if (['ppt','pptx'].includes(ext)) return 'fa-file-powerpoint';
+  if (ext==='mp4') return 'fa-file-video';
+  if (ext==='mp3') return 'fa-file-audio';
+  return 'fa-file';
+}
+
+async function loadModuleExtras(){
+  if (!activeModule) {
+    moduleAssignments = [];
+    moduleQuizzes = [];
+    moduleStudents = [];
+    renderSelectedModule();
+    return;
+  }
+  const modId = activeModule.id;
+  try {
+    const [aRes, qRes, sRes] = await Promise.all([
+      fetch(`${API}?action=assignments&module_id=${modId}`, {credentials:'same-origin', cache:'no-store'}).then(r=>r.json()),
+      fetch(`${API}?action=quizzes&module_id=${modId}`, {credentials:'same-origin', cache:'no-store'}).then(r=>r.json()),
+      fetch(`${API}?action=module_students&module_id=${modId}`, {credentials:'same-origin', cache:'no-store'}).then(r=>r.json()),
+    ]);
+    moduleAssignments = aRes.assignments || [];
+    moduleQuizzes = qRes.quizzes || [];
+    moduleStudents = sRes.students || [];
+  } catch {
+    moduleAssignments = [];
+    moduleQuizzes = [];
+    moduleStudents = [];
+  }
+  renderSelectedModule();
+}
+
+function renderSelectedModule(){
+  const editBtn = $('#editModule'), delBtn = $('#deleteModule'), subTabs = $('#subTabs');
+  const uploadBox = $('#uploadBox'), tpBox = $('#tpBox'), quizBox = $('#quizBox'), content = $('#moduleContent');
+  if (!activeModule) {
+    $('#moduleTitle').innerHTML = 'Sélectionnez ou créez un module';
+    editBtn.style.display = 'none'; delBtn.style.display = 'none'; subTabs.style.display = 'none';
+    uploadBox.style.display = 'none'; tpBox.style.display = 'none'; quizBox.style.display = 'none';
+    content.innerHTML = '<div class="empty"><i class="fa-solid fa-layer-group"></i>Créez un module pour commencer à déposer vos cours.</div>';
+    return;
+  }
+
+  const keyBadge = activeModule.has_key
+    ? `<span class="key-badge" style="margin-left:6px;vertical-align:middle"><i class="fa-solid fa-lock"></i> ${activeModule.enrollment_key ? 'Clé : ' + esc(activeModule.enrollment_key) : 'Clé active'}</span>`
+    : `<span class="key-badge open" style="margin-left:6px;vertical-align:middle"><i class="fa-solid fa-lock-open"></i> Accès libre</span>`;
+  $('#moduleTitle').innerHTML = `${esc(activeModule.title)} <span class="creator-badge" style="margin-left:8px;vertical-align:middle"><i class="fa-solid fa-user-tie"></i> Créé par : ${esc(activeModule.teacher_name || 'Enseignant')}</span>${keyBadge}`;
+  editBtn.style.display = ''; delBtn.style.display = ''; subTabs.style.display = 'flex';
+
+  const modCourses = courses.filter(c => String(c.module_id) === String(activeModule.id));
+  $('#cntCourses').textContent = modCourses.length;
+  $('#cntAssign').textContent = moduleAssignments.length;
+  $('#cntQuizzes').textContent = moduleQuizzes.length;
+  $('#cntStudents').textContent = moduleStudents.length;
+
+  document.querySelectorAll('.sub-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === activeTab));
+  uploadBox.style.display = activeTab === 'courses' ? '' : 'none';
+  tpBox.style.display = activeTab === 'assignments' ? '' : 'none';
+  quizBox.style.display = activeTab === 'quizzes' ? '' : 'none';
+
+  if (activeTab === 'courses') {
+    content.innerHTML = modCourses.length ? modCourses.map(c => `
+      <div class="chap">
+        <div class="thumb"><i class="fa-solid ${iconFor(c.original_name)}"></i></div>
+        <div class="t">
+          <b>${esc(c.title)}${Number(c.is_new)===1 ? '<span class="new-pill">Nouveau</span>' : ''}</b>
+          <small>${esc(c.original_name)} · ${esc(c.teacher_name)} · ${esc(c.created_at)}</small>
+        </div>
+        <button type="button" class="btn sm" onclick="ustoPreviewCourse(${c.id}, '${esc(c.title)}', '${esc(c.original_name)}')"><i class="fa-solid fa-eye"></i> Aperçu</button>
+        <a class="btn sm" href="download.php?type=course&id=${c.id}" target="_blank" rel="noopener"><i class="fa-solid fa-download"></i> Télécharger</a>
+        <button class="btn sm del" onclick="deleteCourse(${c.id})"><i class="fa-solid fa-trash"></i></button>
+      </div>`).join('') : '<div class="empty"><i class="fa-solid fa-folder-open"></i>Aucun cours déposé dans ce module pour le moment.</div>';
+  } else if (activeTab === 'assignments') {
+    content.innerHTML = moduleAssignments.length ? moduleAssignments.map(a => `
+      <div class="chap">
+        <div class="thumb tp"><i class="fa-solid fa-file-arrow-up"></i></div>
+        <div class="t">
+          <b>${esc(a.title)}</b>
+          <small>${a.description ? esc(a.description) + ' · ' : ''}${a.due_date ? 'À rendre avant le ' + esc(a.due_date) : 'Sans date limite'} · <strong>${a.submissions_count} remise(s)</strong></small>
+        </div>
+        <button class="btn sm primary" onclick="viewSubmissions(${a.id}, '${esc(a.title)}')"><i class="fa-solid fa-inbox"></i> Remises (${a.submissions_count})</button>
+        <button class="btn sm del" onclick="deleteAssignment(${a.id})"><i class="fa-solid fa-trash"></i></button>
+      </div>`).join('') : '<div class="empty"><i class="fa-solid fa-clipboard-list"></i>Aucun devoir ou TP publié pour ce module.</div>';
+  } else if (activeTab === 'quizzes') {
+    content.innerHTML = moduleQuizzes.length ? moduleQuizzes.map(qz => `
+      <div class="chap">
+        <div class="thumb qz"><i class="fa-solid fa-list-check"></i></div>
+        <div class="t">
+          <b>${esc(qz.title)} <span class="key-badge open" style="margin-left:6px"><i class="fa-regular fa-clock"></i> ${Number(qz.duration_minutes) > 0 ? Number(qz.duration_minutes) + ' min' : 'Sans limite'}</span></b>
+          <small>${qz.question_count} question(s)${qz.description ? ' · ' + esc(qz.description) : ''} · <strong>${qz.attempts_count} participation(s)</strong></small>
+        </div>
+        <button class="btn sm primary" onclick="viewQuizAttempts(${qz.id}, '${esc(qz.title)}')"><i class="fa-solid fa-chart-simple"></i> Notes (${qz.attempts_count})</button>
+        <button class="btn sm del" onclick="deleteQuiz(${qz.id})"><i class="fa-solid fa-trash"></i></button>
+      </div>`).join('') : '<div class="empty"><i class="fa-solid fa-list-check"></i>Aucun quiz / QCM créé pour ce module.</div>';
+  } else if (activeTab === 'students') {
+    if (!moduleStudents.length) {
+      content.innerHTML = '<div class="empty"><i class="fa-solid fa-user-group"></i>Aucun étudiant inscrit à ce module pour le moment.</div>';
+      return;
+    }
+    content.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">
+        <strong style="font-size:12.5px;color:var(--navy)">${moduleStudents.length} étudiant(s) inscrit(s)</strong>
+        <button class="btn sm" onclick="exportStudentsCsv()"><i class="fa-solid fa-file-csv"></i> Exporter CSV</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="stu-table">
+          <thead><tr><th>Nom &amp; Prénom</th><th>Matricule BAC</th><th>E-mail</th><th>Inscrit le</th><th>Action</th></tr></thead>
+          <tbody>
+            ${moduleStudents.map(s => `
+              <tr>
+                <td><strong>${esc(s.prenom)} ${esc(s.nom)}</strong></td>
+                <td>${esc(s.matricule_bac || '—')}</td>
+                <td>${esc(s.email || '—')}</td>
+                <td>${esc(s.enrolled_at || '—')}</td>
+                <td><button class="btn sm del" onclick="removeStudent(${s.id}, '${esc(s.prenom)} ${esc(s.nom)}')"><i class="fa-solid fa-user-minus"></i> Retirer</button></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  }
+}
+
+async function loadCourses(){
+  const data = await api('courses');
+  courses = data.courses || [];
+  renderSelectedModule();
+}
+
+document.querySelectorAll('.sub-tab').forEach(b => b.addEventListener('click', () => {
+  activeTab = b.dataset.tab;
+  renderSelectedModule();
+}));
+
+/* CREATION / MODIFICATION / SUPPRESSION MODULE */
+function openModuleModal(editMode = false){
+  if (!activeSpecialty) { notify('Veuillez d’abord sélectionner une spécialité.'); return; }
+  $('#moduleForm').reset();
+  $('#moduleSpecLabel').textContent = 'Spécialité : ' + activeSpecialty.name;
+  if (editMode && activeModule) {
+    $('#moduleModalTitle').textContent = 'Modifier le module';
+    $('#moduleEditId').value = activeModule.id;
+    $('#moduleTitleInput').value = activeModule.title;
+    $('#moduleKeyInput').value = activeModule.enrollment_key || '';
+  } else {
+    $('#moduleModalTitle').textContent = 'Créer un module';
+    $('#moduleEditId').value = '';
+    $('#moduleKeyInput').value = '';
+  }
+  $('#moduleModal').classList.add('show');
+  setTimeout(() => $('#moduleTitleInput').focus(), 40);
+}
+function closeModuleModal(){ $('#moduleModal').classList.remove('show'); }
+
+$('#newModuleBtn').addEventListener('click', () => openModuleModal(false));
+$('#editModule').addEventListener('click', () => openModuleModal(true));
+
+$('#moduleForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const payload = {
+    id: $('#moduleEditId').value,
+    specialty_id: activeSpecialty.id,
+    title: $('#moduleTitleInput').value.trim(),
+    enrollment_key: $('#moduleKeyInput').value.trim()
+  };
+  try {
+    const r = await api('save_module', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+    closeModuleModal();
+    await loadCatalog(activeSpecialty.id, r.id);
+    notify(payload.id ? 'Module modifié.' : 'Module créé dans votre espace.');
+  } catch (err) { await ustoAlert(err.message, 'Erreur'); }
+});
+
+$('#deleteModule').addEventListener('click', async () => {
+  if (!activeModule) return;
+  if (!(await ustoConfirm(`Supprimer le module "${activeModule.title}" et tous ses cours ?`, 'Suppression du module'))) return;
+  try {
+    await api('delete_module', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id:activeModule.id})});
+    await loadCatalog(activeSpecialty.id, null);
+    notify('Module supprimé.');
+  } catch (err) { await ustoAlert(err.message, 'Erreur'); }
+});
+
+/* DEPOT / SUPPRESSION COURS */
+$('#courseUploadForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!activeSpecialty || !activeModule) return;
+  const file = $('#courseFile').files[0], title = $('#courseTitle').value.trim();
+  if (!file || !title) return;
+  const fd = new FormData();
+  fd.append('title', title);
+  fd.append('specialty_id', activeSpecialty.id);
+  fd.append('module_id', activeModule.id);
+  fd.append('teacher_name', teacherName);
+  fd.append('file', file);
+  const btn = $('#uploadCourseBtn'); btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Envoi...';
+  try {
+    await api('upload_course', {method:'POST', body:fd});
+    e.target.reset();
+    await loadCourses();
+    notify('Cours déposé avec succès.');
+  } catch (err) { notify(err.message, true); }
+  finally { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Déposer le cours'; }
+});
+
+async function deleteCourse(id){
+  if (!(await ustoConfirm('Supprimer ce cours ?', 'Suppression'))) return;
+  try { await api('delete_course', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id})}); await loadCourses(); notify('Cours supprimé.'); }
+  catch (err) { notify(err.message, true); }
+}
+
+/* DEVOIRS / TP */
+$('#tpForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!activeModule) return;
+  const payload = {
+    module_id: activeModule.id,
+    title: $('#tpTitle').value.trim(),
+    description: $('#tpDesc').value.trim(),
+    due_date: $('#tpDue').value
+  };
+  try {
+    await api('save_assignment', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+    e.target.reset();
+    await loadModuleExtras();
+    notify('Devoir / TP publié.');
+  } catch (err) { notify(err.message, true); }
+});
+
+async function deleteAssignment(id){
+  if (!(await ustoConfirm('Supprimer ce devoir et toutes les remises associées ?', 'Suppression'))) return;
+  try { await api('delete_assignment', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id})}); await loadModuleExtras(); notify('Devoir supprimé.'); }
+  catch (err) { notify(err.message, true); }
+}
+
+async function viewSubmissions(assignmentId, title){
+  $('#listModalTitle').textContent = 'Remises — ' + title;
+  $('#listModalBody').innerHTML = '<div class="empty">Chargement...</div>';
+  $('#listModal').classList.add('show');
+  try {
+    const r = await fetch(`${API}?action=assignment_submissions&assignment_id=${assignmentId}`, {credentials:'same-origin', cache:'no-store'}).then(x=>x.json());
+    const subs = r.submissions || [];
+    $('#listModalBody').innerHTML = subs.length ? `
+      <table class="stu-table">
+        <thead><tr><th>Étudiant</th><th>Matricule</th><th>Fichier remis</th><th>Date</th><th>Télécharger</th></tr></thead>
+        <tbody>
+          ${subs.map(s => `
+            <tr>
+              <td><strong>${esc(s.prenom)} ${esc(s.nom)}</strong>${s.note ? '<br><small style="color:var(--muted)">Note : ' + esc(s.note) + '</small>' : ''}</td>
+              <td>${esc(s.matricule_bac || '—')}</td>
+              <td>${esc(s.original_name)}</td>
+              <td>${esc(s.submitted_at)}</td>
+              <td><a class="btn sm" href="download.php?type=submission&id=${s.id}" target="_blank" rel="noopener"><i class="fa-solid fa-download"></i> Ouvrir</a></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>` : '<div class="empty"><i class="fa-solid fa-inbox"></i>Aucune remise étudiante pour le moment.</div>';
+  } catch (err) {
+    $('#listModalBody').innerHTML = `<div class="empty">${esc(err.message)}</div>`;
+  }
+}
+
+/* QUIZ / QCM */
+let qCounter = 0;
+function openQuizModal(){
+  if (!activeModule) return;
+  qCounter = 0;
+  $('#quizForm').reset();
+  $('#quizQuestionsWrap').innerHTML = '';
+  addQuizQuestionBlock();
+  $('#quizModal').classList.add('show');
+}
+function closeQuizModal(){ $('#quizModal').classList.remove('show'); }
+
+function addQuizQuestionBlock(){
+  qCounter++;
+  const idx = qCounter;
+  const div = document.createElement('div');
+  div.className = 'q-block';
+  div.innerHTML = `
+    <div class="q-block-head">
+      <strong style="font-size:12px;color:var(--navy)">Question ${idx}</strong>
+      ${idx > 1 ? '<button type="button" class="btn sm del" onclick="this.closest(\'.q-block\').remove()">Retirer</button>' : ''}
+    </div>
+    <input class="q-text" required placeholder="Texte de la question..." style="margin-bottom:8px">
+    <div class="opt-row"><input type="radio" name="corr_${idx}" value="0" checked><input class="q-opt" required placeholder="Choix 1 (cochez le rond si bonne réponse)"></div>
+    <div class="opt-row"><input type="radio" name="corr_${idx}" value="1"><input class="q-opt" required placeholder="Choix 2"></div>
+    <div class="opt-row"><input type="radio" name="corr_${idx}" value="2"><input class="q-opt" placeholder="Choix 3 (optionnel)"></div>
+    <div class="opt-row"><input type="radio" name="corr_${idx}" value="3"><input class="q-opt" placeholder="Choix 4 (optionnel)"></div>
+  `;
+  $('#quizQuestionsWrap').appendChild(div);
+}
+
+$('#quizForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!activeModule) return;
+  const blocks = document.querySelectorAll('#quizQuestionsWrap .q-block');
+  const questions = [];
+  for (const b of blocks) {
+    const qText = b.querySelector('.q-text').value.trim();
+    const rawOpts = [...b.querySelectorAll('.q-opt')].map(i => i.value.trim());
+    const checkedRadio = b.querySelector('input[type=radio]:checked');
+    const rawCorrect = checkedRadio ? Number(checkedRadio.value) : 0;
+    const opts = [];
+    let mappedCorrect = 0;
+    rawOpts.forEach((txt, i) => {
+      if (txt !== '') {
+        if (i === rawCorrect) mappedCorrect = opts.length;
+        opts.push(txt);
+      }
+    });
+    if (!qText || opts.length < 2) {
+      await ustoAlert('Chaque question doit avoir un texte et au moins 2 choix.', 'Quiz incomplet');
+      return;
+    }
+    questions.push({ question: qText, options: opts, correct_index: mappedCorrect });
+  }
+  try {
+    await api('save_quiz', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        module_id: activeModule.id,
+        title: $('#quizTitleInput').value.trim(),
+        description: $('#quizDescInput').value.trim(),
+        duration_minutes: Math.max(0, Number($('#quizDurationInput').value) || 0),
+        questions
+      })
+    });
+    closeQuizModal();
+    await loadModuleExtras();
+    notify('Quiz / QCM créé.');
+  } catch (err) { await ustoAlert(err.message, 'Erreur'); }
+});
+
+async function deleteQuiz(id){
+  if (!(await ustoConfirm('Supprimer ce quiz ?', 'Suppression'))) return;
+  try { await api('delete_quiz', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id})}); await loadModuleExtras(); notify('Quiz supprimé.'); }
+  catch (err) { notify(err.message, true); }
+}
+
+async function viewQuizAttempts(quizId, title){
+  $('#listModalTitle').textContent = 'Résultats QCM — ' + title;
+  $('#listModalBody').innerHTML = '<div class="empty">Chargement...</div>';
+  $('#listModal').classList.add('show');
+  try {
+    const r = await fetch(`${API}?action=quiz_attempts&quiz_id=${quizId}`, {credentials:'same-origin', cache:'no-store'}).then(x=>x.json());
+    const list = r.attempts || [];
+    $('#listModalBody').innerHTML = list.length ? `
+      <table class="stu-table">
+        <thead><tr><th>Étudiant</th><th>Matricule</th><th>Note</th><th>Date</th></tr></thead>
+        <tbody>
+          ${list.map(a => `<tr><td><strong>${esc(a.prenom)} ${esc(a.nom)}</strong></td><td>${esc(a.matricule_bac||'—')}</td><td><strong>${a.score} / ${a.total}</strong></td><td>${esc(a.completed_at)}</td></tr>`).join('')}
+        </tbody>
+      </table>` : '<div class="empty"><i class="fa-solid fa-list-check"></i>Aucun étudiant n’a encore passé ce quiz.</div>';
+  } catch (err) {
+    $('#listModalBody').innerHTML = `<div class="empty">${esc(err.message)}</div>`;
+  }
+}
+
+/* ETUDIANTS INSCRITS */
+async function removeStudent(studentId, fullName){
+  if (!activeModule) return;
+  if (!(await ustoConfirm(`Retirer l'étudiant « ${fullName} » de ce module ?`, 'Retrait du module'))) return;
+  try {
+    await api('remove_module_student', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({module_id: activeModule.id, student_id: studentId})});
+    await loadCatalog(activeSpecialty.id, activeModule.id);
+    notify('Étudiant retiré du module.');
+  } catch (err) { notify(err.message, true); }
+}
+
+function exportStudentsCsv(){
+  if (!activeModule || !moduleStudents.length) return;
+  const rows = [['Nom','Prenom','Matricule_BAC','Email','Date_inscription']];
+  moduleStudents.forEach(s => rows.push([s.nom||'', s.prenom||'', s.matricule_bac||'', s.email||'', s.enrolled_at||'']));
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(';')).join('\n');
+  const blob = new Blob(['\ufeff' + csv], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `etudiants_${activeModule.title.replace(/[^a-z0-9]/gi,'_')}.csv`;
+  a.click();
+}
+
+facultySel.addEventListener('change', () => fillDepartments());
+depSel.addEventListener('change', () => fillSystems());
+sysSel.addEventListener('change', () => fillYears());
+yearSel.addEventListener('change', () => fillSpecialties());
+specSel.addEventListener('change', () => fillSpecialties(specSel.value));
+
+$('#modulesList').addEventListener('click', e => {
+  const el = e.target.closest('.mod'); if (!el) return;
+  activeModule = activeSpecialty?.modules?.find(m => String(m.id) === el.dataset.id) || null;
+  renderModules();
+});
+
+$('#searchInput').addEventListener('input', e => {
+  const q = e.target.value.toLowerCase();
+  document.querySelectorAll('#modulesList .mod').forEach(el => el.style.display = el.textContent.toLowerCase().includes(q) ? 'flex' : 'none');
+  document.querySelectorAll('#moduleContent .chap, #moduleContent .stu-table tbody tr').forEach(el => el.style.display = el.textContent.toLowerCase().includes(q) ? '' : 'none');
+});
+
+loadTeacherIdentity().then(() => loadCatalog()).catch(() => {});
+</script>
+</body>
+</html>

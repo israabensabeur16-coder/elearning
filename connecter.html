@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connexion - USTO Learning</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="assets/usto_theme.css">
+<script src="assets/usto_i18n.js" defer></script>
+<style>
+:root{
+  --navy:#0e1b5c;
+  --blue:#2353eb;
+  --blue2:#4f6bff;
+  --light-blue:#eef2fc;
+  --border:#d6e0f7;
+  --bg:#f4f7fd;
+  --text:#0e1b5c;
+  --muted:#64749d;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'Plus Jakarta Sans','DM Sans',system-ui,-apple-system,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+}
+a{text-decoration:none;color:inherit}
+
+/* Topbar */
+.auth-topbar{
+  position:sticky;
+  top:0;
+  z-index:100;
+  background:rgba(255,255,255,.95);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid #e2e8f8;
+  width:100%;
+  height:auto !important;
+  padding:0 !important;
+}
+.auth-topbar-inner{
+  max-width:1200px;
+  margin:0 auto;
+  padding:12px 24px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+}
+.auth-brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.auth-brand-ico{
+  width:42px;
+  height:42px;
+  border-radius:12px;
+  background:linear-gradient(135deg,#192aa3 0%,#2353eb 55%,#4f6bff 100%);
+  color:#fff;
+  display:grid;
+  place-items:center;
+  font-size:18px;
+  box-shadow:0 8px 18px rgba(35,83,235,.24);
+  flex-shrink:0;
+}
+.auth-brand-txt strong{
+  display:block;
+  font-size:16px;
+  font-weight:800;
+  color:var(--navy);
+  letter-spacing:-.02em;
+  line-height:1.15;
+}
+.auth-brand-txt span{
+  display:block;
+  font-size:11.5px;
+  font-weight:600;
+  color:var(--muted);
+}
+.auth-top-actions{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.auth-home-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:9px 15px;
+  border-radius:11px;
+  border:1px solid #cbd6f5;
+  background:#fff;
+  color:var(--navy);
+  font-size:13px;
+  font-weight:700;
+  transition:.18s;
+}
+.auth-home-btn:hover{
+  background:var(--light-blue);
+  border-color:var(--blue);
+  color:var(--blue);
+}
+.auth-alt-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:9px 16px;
+  border-radius:11px;
+  background:linear-gradient(135deg,#2353eb,#4f6bff);
+  color:#fff;
+  font-size:13px;
+  font-weight:700;
+  box-shadow:0 6px 16px rgba(35,83,235,.22);
+  transition:.18s;
+}
+.auth-alt-btn:hover{
+  background:linear-gradient(135deg,#1b43c4,#3d56eb);
+  transform:translateY(-1px);
+}
+
+/* Centered Form Container */
+.main{width:100% !important;margin-left:0 !important;flex:1;display:flex}
+.content{
+  width:100%;
+  max-width:none;
+  padding:36px 20px 48px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:
+    radial-gradient(circle at 85% 15%,rgba(35,83,235,.10),transparent 42%),
+    radial-gradient(circle at 15% 85%,rgba(79,107,255,.10),transparent 42%),
+    linear-gradient(180deg,#f5f8ff 0%,#eef3fc 100%);
+}
+.login-card{
+  width:100%;
+  max-width:500px;
+  background:#fff;
+  border:1px solid #dce5fa;
+  border-radius:24px;
+  box-shadow:0 22px 54px rgba(14,27,92,.10);
+  padding:38px 36px;
+}
+.form-heading{
+  display:flex;
+  align-items:center;
+  gap:15px;
+  margin-bottom:24px;
+}
+.form-heading>i{
+  width:50px;
+  height:50px;
+  border-radius:14px;
+  background:linear-gradient(135deg,#eef2ff,#dbe6fe);
+  color:var(--blue);
+  display:grid;
+  place-items:center;
+  font-size:21px;
+  flex-shrink:0;
+}
+.form-heading h2{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:25px;
+  font-weight:800;
+  color:var(--navy);
+  line-height:1.15;
+}
+.form-heading p{
+  font-size:13.5px;
+  color:var(--muted);
+  margin-top:3px;
+}
+.role-tabs{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:6px;
+  padding:5px;
+  background:#f1f5fe;
+  border:1px solid #e0e7fa;
+  border-radius:14px;
+  margin-bottom:22px;
+}
+.role-tab{
+  height:44px;
+  border:none;
+  background:transparent;
+  border-radius:10px;
+  color:#3d4c7a;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:13.5px;
+  font-weight:700;
+  cursor:pointer;
+  transition:.18s;
+}
+.role-tab i{margin-right:7px;font-size:14px}
+.role-tab:hover{background:rgba(255,255,255,.72);color:var(--navy)}
+.role-tab.active{
+  background:linear-gradient(135deg,#2353eb 0%,#4f6bff 100%);
+  color:#fff;
+  box-shadow:0 6px 14px rgba(35,83,235,.28);
+}
+.field{position:relative;margin-bottom:15px}
+.field input{
+  width:100%;
+  height:50px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  outline:none;
+  background:#f9fbff;
+  padding:0 46px 0 48px;
+  color:var(--navy);
+  font-family:inherit;
+  font-size:14px;
+  font-weight:500;
+  transition:.18s;
+}
+.field input::placeholder{color:#6e7da6;opacity:1}
+.field input:focus{
+  background:#fff;
+  border-color:var(--blue);
+  box-shadow:0 0 0 4px rgba(35,83,235,.12);
+}
+.field>i{position:absolute;left:17px;top:16px;font-size:16px;color:var(--blue)}
+.field .toggle-password{position:absolute;right:15px;left:auto;top:16px;cursor:pointer;color:var(--muted)}
+.submit-btn{
+  width:100%;
+  height:50px;
+  border:none;
+  border-radius:12px;
+  background:linear-gradient(135deg,#2353eb,#4f6bff);
+  color:#fff;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:15px;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow:0 10px 22px rgba(35,83,235,.26);
+  transition:.18s;
+}
+.submit-btn:hover{
+  background:linear-gradient(135deg,#1b43c4,#3d56eb);
+  transform:translateY(-1px);
+}
+.submit-btn i{margin-right:9px}
+.register-link{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  margin-top:20px;
+  padding-top:18px;
+  border-top:1px solid #edf2fc;
+  font-size:13.5px;
+  color:#3d4c7a;
+}
+.register-link a{color:var(--blue);font-weight:700}
+.register-link a:hover{text-decoration:underline}
+.error-message{display:none;color:#cf263b;font-size:12.5px;font-weight:600;margin-bottom:14px;padding:10px 14px;background:#fff0f2;border:1px solid #f7c7ce;border-radius:10px}
+.hidden{display:none !important}
+
+@media(max-width:600px){
+  .auth-topbar-inner{padding:10px 14px}
+  .auth-brand-txt span,.auth-alt-btn{display:none}
+  .content{padding:18px 14px 30px}
+  .login-card{padding:26px 20px;border-radius:20px}
+  .role-tab{height:auto;padding:10px 6px;font-size:12px}
+  .role-tab i{display:block;margin:0 0 4px}
+}
+</style>
+<script src="/_aistudio-iframe.js?v=659ba4cc"></script></head>
+<body>
+
+<header class="topbar auth-topbar">
+  <div class="auth-topbar-inner">
+    <a href="index.php" class="auth-brand">
+      <div class="auth-brand-ico"><i class="fa-solid fa-graduation-cap"></i></div>
+      <div class="auth-brand-txt">
+        <strong>USTO Learning</strong>
+        <span>USTO-MB · Plateforme E-Learning</span>
+      </div>
+    </a>
+    <div class="auth-top-actions">
+      <span class="usto-lang-switch" role="group" aria-label="Language">
+        <i class="fa-solid fa-globe usto-lang-ico"></i>
+        <button type="button" class="usto-lang-btn" data-usto-lang="fr" title="Français">FR</button>
+        <button type="button" class="usto-lang-btn" data-usto-lang="en" title="English">EN</button>
+      </span>
+      <a href="index.php" class="auth-home-btn">
+        <i class="fa-solid fa-house"></i>
+        <span data-home-label="back">Retour à l'accueil</span>
+      </a>
+      <a href="insc.html" class="auth-alt-btn">
+        <i class="fa-solid fa-user-plus"></i>
+        <span>S'inscrire</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+<section class="content">
+<div class="login-card">
+  <div class="form-heading">
+    <i class="fa-solid fa-right-to-bracket"></i>
+    <div><h2>Connexion</h2><p>Connectez-vous à votre espace personnel</p></div>
+  </div>
+  <div class="role-tabs">
+    <button type="button" class="role-tab active" data-role="etudiant"><i class="fa-solid fa-graduation-cap"></i>Étudiant</button>
+    <button type="button" class="role-tab" data-role="enseignant"><i class="fa-solid fa-user-tie"></i>Enseignant</button>
+    <button type="button" class="role-tab" data-role="admin"><i class="fa-solid fa-user-shield"></i>Admin</button>
+  </div>
+  <form id="loginForm" method="post" action="login.php">
+    <input type="hidden" name="from" value="connecter">
+    <input type="hidden" name="role" id="selectedRole" value="etudiant">
+    <div class="field" id="studentField">
+      <i class="fa-solid fa-id-card"></i>
+      <input type="text" name="matricule_bac" id="matriculeBac" placeholder="Matricule du bac" required>
+    </div>
+    <div class="field hidden" id="teacherField">
+      <i class="fa-solid fa-id-badge"></i>
+      <input type="text" name="matricule_enseignant" id="matriculeEnseignant" placeholder="Matricule enseignant" disabled>
+    </div>
+    <div class="field hidden" id="adminField">
+      <i class="fa-solid fa-user-shield"></i>
+      <input type="text" name="identifiant_admin" id="identifiantAdmin" placeholder="Identifiant administrateur" disabled>
+    </div>
+    <div class="field">
+      <i class="fa-solid fa-lock"></i>
+      <input type="password" name="password" id="password" placeholder="Mot de passe" required>
+      <i class="fa-regular fa-eye toggle-password" onclick="togglePassword()"></i>
+    </div>
+    <div class="error-message" id="errorMessage">Identifiant ou mot de passe incorrect.</div>
+    <button type="submit" class="submit-btn"><i class="fa-solid fa-right-to-bracket"></i>Se connecter</button>
+    <div class="register-link">Vous n'avez pas de compte ? <a href="insc.html">S'inscrire</a></div>
+
+    <div id="firstRunSetupBox" class="hidden" style="margin-top:18px;padding:16px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:14px">
+      <div style="font-weight:700;color:#172554;font-size:13.5px;margin-bottom:6px"><i class="fa-solid fa-shield-halved"></i> Initialisation du Super Administrateur</div>
+      <p style="font-size:12px;color:#37487a;margin-bottom:12px;line-height:1.5">Aucun compte administrateur n'est encore configuré dans la base. Créez le premier compte Super Administrateur sécurisé pour démarrer.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+        <input type="text" id="setupNom" placeholder="Nom" style="height:40px;padding:0 12px;border:1px solid #bfdbfe;border-radius:10px;font-size:13px">
+        <input type="text" id="setupPrenom" placeholder="Prénom" style="height:40px;padding:0 12px;border:1px solid #bfdbfe;border-radius:10px;font-size:13px">
+        <input type="email" id="setupEmail" placeholder="E-mail institutionnel" style="height:40px;padding:0 12px;border:1px solid #bfdbfe;border-radius:10px;font-size:13px">
+        <input type="text" id="setupUsername" placeholder="Identifiant (ex. admin)" style="height:40px;padding:0 12px;border:1px solid #bfdbfe;border-radius:10px;font-size:13px">
+        <input type="password" id="setupPwd" placeholder="Mot de passe fort (8+ car.)" style="height:40px;padding:0 12px;border:1px solid #bfdbfe;border-radius:10px;font-size:13px">
+        <input type="password" id="setupPwd2" placeholder="Confirmer mot de passe" style="height:40px;padding:0 12px;border:1px solid #bfdbfe;border-radius:10px;font-size:13px">
+      </div>
+      <div id="setupMsg" style="display:none;font-size:12px;margin-bottom:8px;padding:8px 10px;border-radius:8px"></div>
+      <button type="button" id="setupSubmitBtn" class="submit-btn" style="height:42px;font-size:13.5px"><i class="fa-solid fa-user-shield"></i>Créer le Super Administrateur</button>
+    </div>
+  </form>
+</div>
+</section>
+</main>
+<script>
+const tabs = document.querySelectorAll('.role-tab');
+const studentField = document.getElementById('studentField');
+const teacherField = document.getElementById('teacherField');
+const adminField = document.getElementById('adminField');
+const matriculeBac = document.getElementById('matriculeBac');
+const matriculeEnseignant = document.getElementById('matriculeEnseignant');
+const identifiantAdmin = document.getElementById('identifiantAdmin');
+const selectedRole = document.getElementById('selectedRole');
+
+tabs.forEach(tab => {
+  tab.addEventListener('click', function() {
+    const role = this.dataset.role;
+    tabs.forEach(t => t.classList.remove('active'));
+    this.classList.add('active');
+    selectedRole.value = role;
+    studentField.classList.add('hidden');
+    teacherField.classList.add('hidden');
+    adminField.classList.add('hidden');
+    matriculeBac.disabled = matriculeEnseignant.disabled = identifiantAdmin.disabled = true;
+    matriculeBac.required = matriculeEnseignant.required = identifiantAdmin.required = false;
+    if (role === 'etudiant') {
+      studentField.classList.remove('hidden'); matriculeBac.disabled = false; matriculeBac.required = true;
+    } else if (role === 'enseignant') {
+      teacherField.classList.remove('hidden'); matriculeEnseignant.disabled = false; matriculeEnseignant.required = true;
+    } else {
+      adminField.classList.remove('hidden'); identifiantAdmin.disabled = false; identifiantAdmin.required = true;
+    }
+    document.getElementById('errorMessage').style.display = 'none';
+  });
+});
+
+function togglePassword() {
+  const password = document.getElementById('password');
+  const icon = document.querySelector('.toggle-password');
+  if (password.type === 'password') {
+    password.type = 'text'; icon.classList.replace('fa-eye', 'fa-eye-slash');
+  } else {
+    password.type = 'password'; icon.classList.replace('fa-eye-slash', 'fa-eye');
+  }
+}
+
+const params = new URLSearchParams(location.search);
+if (params.get('error')) {
+  const box = document.getElementById('errorMessage');
+  box.textContent = params.get('error');
+  box.style.display = 'block';
+}
+const requestedRole = params.get('role');
+if (requestedRole) {
+  const targetTab = document.querySelector('.role-tab[data-role="' + requestedRole + '"]');
+  if (targetTab) targetTab.click();
+}
+
+function syncHomeLabels(lang) {
+  const isEn = lang === 'en';
+  document.querySelectorAll('[data-home-label]').forEach(el => {
+    el.textContent = isEn ? 'Back to home' : "Retour à l'accueil";
+  });
+}
+try { syncHomeLabels(localStorage.getItem('usto_lang') || 'fr'); } catch {}
+window.addEventListener('usto:langchange', e => syncHomeLabels(e.detail && e.detail.lang));
+
+(async function checkFirstRunSetup() {
+  try {
+    const r = await fetch('api/setup_admin.php', { cache: 'no-store' });
+    const d = await r.json();
+    if (d && d.needs_setup) {
+      document.getElementById('firstRunSetupBox').classList.remove('hidden');
+    }
+  } catch (e) {}
+})();
+
+document.getElementById('setupSubmitBtn')?.addEventListener('click', async function() {
+  const msgEl = document.getElementById('setupMsg');
+  const btn = this;
+  msgEl.style.display = 'none';
+  const payload = {
+    nom: document.getElementById('setupNom').value.trim(),
+    prenom: document.getElementById('setupPrenom').value.trim(),
+    email: document.getElementById('setupEmail').value.trim(),
+    username: document.getElementById('setupUsername').value.trim(),
+    password: document.getElementById('setupPwd').value,
+    confirm_password: document.getElementById('setupPwd2').value
+  };
+  btn.disabled = true;
+  try {
+    const r = await fetch('api/setup_admin.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const d = await r.json();
+    if (!r.ok || !d.success) throw new Error(d.message || 'Impossible de créer le Super Administrateur.');
+    msgEl.style.display = 'block';
+    msgEl.style.background = '#dcfce7';
+    msgEl.style.color = '#166534';
+    msgEl.textContent = d.message;
+    const adminTab = document.querySelector('.role-tab[data-role="admin"]');
+    if (adminTab) adminTab.click();
+    document.getElementById('identifiantAdmin').value = payload.username;
+    setTimeout(() => document.getElementById('firstRunSetupBox').classList.add('hidden'), 2200);
+  } catch (err) {
+    msgEl.style.display = 'block';
+    msgEl.style.background = '#fee2e2';
+    msgEl.style.color = '#b91c1c';
+    msgEl.textContent = err.message;
+  } finally {
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

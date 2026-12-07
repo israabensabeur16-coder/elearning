@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USTO Learning – Calendrier académique</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="assets/usto_i18n.js" defer></script>
+<script src="assets/usto_ui.js" defer></script>
+
+<style>
+:root{
+  --navy:#1b2a78;
+  --blue:#2f5bea;
+  --blue-l:#e8eefc;
+  --blue-m:#dbe5fb;
+  --bg:#f3f5fb;
+  --text:#1c2340;
+  --muted:#6b7392;
+  --line:#e2e6f3;
+  --red:#e5384a;
+  --green:#1f9d63;
+  --purple:#7c3aed;
+  --test:#7c3aed;
+  --test-l:#eadffc;
+  --examen:#2f5bea;
+  --examen-l:#dbe5fb;
+  --devoir:#1f9d63;
+  --devoir-l:#d9f2e4;
+  --evenement:#e5384a;
+  --evenement-l:#fbe3e6;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Poppins',Arial,sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;font-size:13px;}
+a{text-decoration:none;color:inherit;}
+button{font-family:inherit;cursor:pointer;}
+
+.sidebar{
+  width:257px;background:var(--navy);color:#fff;display:flex;flex-direction:column;
+  padding:12px 8px 10px;position:fixed;top:0;left:0;height:100vh;overflow:hidden;z-index:1000;flex-shrink:0;
+}
+.logo{display:flex;align-items:center;gap:9px;padding:0 12px 12px;}
+.logo i{font-size:29px;}
+.logo span{font-size:17px;font-weight:600;line-height:1.15;}
+.menu{list-style:none;display:flex;flex-direction:column;gap:5px;margin-top:40px;}
+.menu li a{
+  height:57px;padding:0 16px;display:flex;align-items:center;gap:18px;border-radius:12px;
+  color:#f5f7ff;font-size:14px;font-weight:500;transition:.2s;
+}
+.menu li a i{width:24px;text-align:center;font-size:22px;flex-shrink:0;}
+.menu li a:hover{background:rgba(255,255,255,.12);}
+.menu li.active a{background:linear-gradient(90deg,#2455b8,#3568d4);box-shadow:0 4px 12px rgba(0,0,0,.15);}
+.badge{margin-left:auto;background:#f13d4c;border-radius:50%;width:18px;height:18px;display:flex;justify-content:center;align-items:center;font-size:10px;color:#fff;flex-shrink:0;}
+.sep{height:1px;background:rgba(255,255,255,.25);margin:7px 14px;}
+
+.main{margin-left:257px;width:calc(100% - 257px);min-width:0;flex:1;}
+.topbar{height:68px;background:#fff;display:flex;align-items:center;justify-content:flex-end;padding:0 20px;gap:20px;border-bottom:1px solid var(--line);}
+.top-right{display:flex;align-items:center;gap:24px;}
+.bell{position:relative;font-size:20px;cursor:pointer;}
+.bell em{position:absolute;top:-9px;right:-10px;background:var(--red);color:#fff;font-style:normal;font-size:10px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;}
+.user{display:flex;align-items:center;gap:10px;}
+.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#5b78e8,#0f1a55);display:grid;place-items:center;font-size:17px;color:#fff;flex-shrink:0;}
+.user b{display:block;font-size:12px;font-weight:600;}
+.user small{color:var(--muted);font-size:11px;}
+
+.content{padding:8px 18px 20px;}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 10px rgba(30,50,120,.06);}
+.hero{background:linear-gradient(90deg,#c9d8fb,#d6e1fc 55%,#c3d3f4);border-radius:14px;display:flex;align-items:center;padding:0 20px;min-height:108px;gap:25px;position:relative;overflow:hidden;margin-bottom:16px;}
+.hero .ic{font-size:48px;color:var(--blue);}
+.hero h1{font-size:25px;font-weight:600;}
+.hero p{font-size:14px;margin-top:5px;}
+.hero .bld{position:absolute;right:60px;bottom:-14px;font-size:110px;color:#3f58b3;opacity:.25;}
+
+.wrap{display:grid;grid-template-columns:1fr 330px;gap:16px;align-items:start;}
+.cal-card{padding:12px;}
+.toolbar{display:flex;align-items:center;gap:8px;padding:2px 0 14px;flex-wrap:wrap;}
+.view{border:1px solid var(--line);background:#fff;color:#33406e;border-radius:24px;padding:9px 15px;font-size:13px;font-weight:500;display:flex;gap:8px;align-items:center;}
+.view.on{background:var(--blue);color:#fff;border-color:var(--blue);}
+.nav{display:flex;align-items:center;gap:12px;margin:0 auto;}
+.nav button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;color:#222;}
+.nav h2{font-size:16px;font-weight:600;min-width:145px;text-align:center;}
+.today-btn{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 13px;font-size:12px;font-weight:500;color:var(--navy);}
+.btn-add{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:12px;font-weight:500;display:flex;align-items:center;gap:8px;}
+
+.dow{display:grid;grid-template-columns:repeat(7,1fr);background:var(--blue-m);border-radius:6px 6px 0 0;}
+.dow div{text-align:center;padding:11px 0;font-weight:500;font-size:13px;color:#2a3566;}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);border-left:1px solid var(--line);border-top:1px solid var(--line);}
+.cell{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:100px;padding:8px 4px 6px;cursor:pointer;position:relative;min-width:0;}
+.cell:hover{background:#f7f9ff;}
+.cell .n{font-size:16px;font-weight:500;padding-left:8px;display:block;margin-bottom:6px;}
+.cell.other .n{color:#b6bdd6;}
+.cell.sel{background:var(--blue-m);outline:1.5px solid #9fb6f5;outline-offset:-1.5px;}
+.cell.today .n{color:#fff;background:var(--blue);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;padding:0;margin-left:5px;}
+
+.chip{display:block;width:100%;text-align:left;border:0;border-radius:6px;padding:5px 6px;margin-bottom:4px;font-size:11px;line-height:1.35;color:#222a52;overflow:hidden;}
+.chip b{display:flex;align-items:center;gap:5px;font-weight:600;font-size:11px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;}
+.chip span{display:block;font-size:10px;color:#444d70;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;}
+.chip.test{background:var(--test-l);} .chip.test b{color:var(--test);}
+.chip.examen{background:var(--examen-l);} .chip.examen b{color:#1b3fb0;}
+.chip.devoir{background:var(--devoir-l);} .chip.devoir b{color:var(--devoir);}
+.chip.evenement{background:var(--evenement-l);} .chip.evenement b{color:#b3152a;}
+.more{font-size:11px;color:var(--blue);font-weight:600;padding-left:8px;background:none;border:0;}
+
+.week{display:grid;grid-template-columns:repeat(7,1fr);border-left:1px solid var(--line);border-top:1px solid var(--line);}
+.week .cell{min-height:300px;}
+.dayview{border:1px solid var(--line);border-radius:8px;padding:14px;min-height:300px;}
+.dayview .empty{color:var(--muted);text-align:center;padding:60px 0;}
+.drow{display:flex;gap:16px;align-items:flex-start;padding:14px;border-radius:10px;margin-bottom:10px;cursor:pointer;}
+.drow.test{background:var(--test-l);} .drow.examen{background:var(--examen-l);} .drow.devoir{background:var(--devoir-l);} .drow.evenement{background:var(--evenement-l);}
+.drow .h{min-width:100px;font-weight:600;}
+.drow b{display:block;font-size:14px;}
+.drow small{color:#444d70;font-size:12px;}
+
+.side{display:flex;flex-direction:column;gap:16px;}
+.panel{padding:16px;}
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.ph h3{font-size:15px;font-weight:600;display:flex;align-items:center;gap:9px;}
+.ph h3 i{color:#f5a524;}
+.ph a{color:var(--blue);font-weight:500;font-size:12px;}
+.up{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;}
+.up:first-of-type{border-top:0;}
+.uico{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:17px;flex-shrink:0;}
+.uico.test{background:var(--test-l);color:var(--test);}
+.uico.examen{background:var(--examen-l);color:var(--examen);}
+.uico.devoir{background:var(--devoir-l);color:var(--devoir);}
+.uico.evenement{background:var(--evenement-l);color:var(--evenement);}
+.up .t{flex:1;min-width:0;}
+.up b{display:block;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.up small{color:#4b5478;font-size:11px;}
+.pill{font-size:10px;font-weight:600;padding:4px 9px;border-radius:14px;}
+.pill.test{background:var(--test-l);color:var(--test);}
+.pill.examen{background:var(--examen-l);color:var(--examen);}
+.pill.devoir{background:var(--devoir-l);color:var(--devoir);}
+.pill.evenement{background:var(--evenement-l);color:var(--evenement);}
+.none{color:var(--muted);padding:14px 0;text-align:center;}
+
+.legend h3{font-size:15px;font-weight:600;margin-bottom:10px;}
+.legend div{display:flex;align-items:center;gap:12px;font-size:12px;padding:5px 0;color:#2a3566;}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block;}
+
+.tip{background:#dfe8ff;border-color:#c3d2f7;padding:16px;position:relative;}
+.tip h4{font-size:15px;font-weight:600;display:flex;gap:10px;align-items:center;color:var(--navy);margin-bottom:6px;}
+.tip p{font-size:12px;color:#33406e;line-height:1.5;}
+.tip button{position:absolute;right:12px;top:10px;border:0;background:none;font-size:16px;color:#222;}
+
+.overlay{position:fixed;inset:0;background:rgba(20,28,70,.45);display:none;align-items:center;justify-content:center;z-index:1050;padding:16px;}
+.overlay.open{display:flex;}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:24px;}
+.modal h3{font-size:18px;font-weight:600;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;}
+.modal h3 button{border:0;background:none;font-size:18px;color:var(--muted);}
+.f{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;}
+.f label{font-size:12px;font-weight:500;color:#33406e;}
+.f input,.f select,.f textarea{border:1px solid #cdd6f1;border-radius:8px;padding:10px 12px;font:inherit;font-size:13px;color:var(--text);background:#fff;outline:0;}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,91,234,.15);}
+.f textarea{resize:vertical;min-height:90px;}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.mact{display:flex;gap:10px;justify-content:flex-end;margin-top:8px;}
+.b{border:1px solid #cdd6f1;background:#fff;color:var(--navy);border-radius:8px;padding:10px 17px;font-size:13px;font-weight:500;}
+.b.p{background:var(--blue);border-color:var(--blue);color:#fff;}
+.b.d{background:#fdeeee;border-color:#f4b9bf;color:var(--red);margin-right:auto;}
+.err{color:var(--red);font-size:12px;display:none;margin-bottom:8px;}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:12px 22px;border-radius:30px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:1100;}
+.toast.show{opacity:1;transform:translateX(-50%);}
+
+@media(max-width:1250px) and (min-width:901px){
+  .wrap{grid-template-columns:1fr;}
+  .side{display:grid;grid-template-columns:repeat(2,1fr);}
+  .tip{grid-column:1/-1;}
+}
+@media(max-width:900px){
+  .sidebar{display:none !important;}
+  .main{margin-left:0;width:100%;}
+  .content{padding:10px 12px 18px;}
+  .wrap{grid-template-columns:1fr;}
+  .side{display:flex;}
+  .cell{min-height:80px;}
+  .chip span{display:none;}
+  .week{display:block;}
+  .week .cell{min-height:0;}
+}
+</style>
+<link rel="stylesheet" href="assets/usto_theme.css">
+<script src="/_aistudio-iframe.js?v=659ba4cc"></script></head>
+<body data-role="enseignant">
+
+<aside class="sidebar">
+  <div class="logo">
+    <i class="fa-solid fa-graduation-cap"></i>
+    <span>USTO<br>Learning</span>
+  </div>
+  <ul class="menu">
+    <li><a href="platf.html"><i class="fa-solid fa-house"></i><span>Tableau de bord</span></a></li>
+    <li><a href="mescours.html"><i class="fa-solid fa-book-open"></i><span>Mes Modules &amp; Cours</span></a></li>
+    <li class="active"><a href="calendrieprof.html"><i class="fa-regular fa-calendar-days"></i><span>Calendrier</span></a></li>
+    <li><a href="emplois.html"><i class="fa-solid fa-calendar-week"></i><span>Emploi du temps</span></a></li>
+    <li><a href="msg.html"><i class="fa-solid fa-bullhorn"></i><span>Annonces</span><span class="badge" id="navBadge" style="display:none">0</span></a></li>
+  </ul>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="top-right">
+      <a href="msg.html" class="bell"><i class="fa-regular fa-bell"></i><em id="bellN" style="display:none">0</em></a>
+      <div class="user">
+        <div class="avatar"><i class="fa-solid fa-user"></i></div>
+        <div>
+          <b id="teacherName">Enseignant</b>
+          <small>Espace Enseignant</small>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+    <section class="hero">
+      <i class="fa-regular fa-calendar-days ic"></i>
+      <div>
+        <h1>Calendrier Académique</h1>
+        <p>Gérez vos devoirs, examens et événements</p>
+      </div>
+      <i class="fa-solid fa-building-columns bld"></i>
+    </section>
+
+    <div class="wrap">
+      <section class="card cal-card">
+        <div class="toolbar">
+          <button class="view on" data-v="month"><i class="fa-regular fa-calendar"></i> Mois</button>
+          <button class="view" data-v="week"><i class="fa-solid fa-list"></i> Semaine</button>
+          <button class="view" data-v="day"><i class="fa-regular fa-calendar"></i> Jour</button>
+
+          <div class="nav">
+            <button id="prev" aria-label="Précédent"><i class="fa-solid fa-chevron-left"></i></button>
+            <h2 id="title"></h2>
+            <button id="next" aria-label="Suivant"><i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+
+          <button class="today-btn" id="todayBtn">Aujourd'hui</button>
+          <button class="btn-add" id="addBtn"><i class="fa-solid fa-plus"></i> Ajouter un Événement</button>
+        </div>
+
+        <div id="calendar"></div>
+      </section>
+
+      <aside class="side">
+        <div class="card panel">
+          <div class="ph">
+            <h3><i class="fa-solid fa-star"></i> Événements à venir</h3>
+            <a href="#" id="seeAll">Voir tout <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+          <div id="upcoming"></div>
+        </div>
+
+        <div class="card panel legend">
+          <h3>Légende</h3>
+          <div><i style="background:var(--test)"></i> Test</div>
+          <div><i style="background:var(--examen)"></i> Examen</div>
+          <div><i style="background:var(--devoir)"></i> Devoir</div>
+          <div><i style="background:var(--evenement)"></i> Événement</div>
+        </div>
+
+        <div class="card tip" id="tip">
+          <button id="tipX" aria-label="Fermer">✕</button>
+          <h4><i class="fa-solid fa-lightbulb"></i> Astuce</h4>
+          <p>Cliquez sur un événement pour le modifier ou double-cliquez sur une date pour en créer un nouveau.</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<div class="overlay" id="ov">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3>
+      <span id="mTitle">Nouvel événement</span>
+      <button id="mX" aria-label="Fermer"><i class="fa-solid fa-xmark"></i></button>
+    </h3>
+
+    <div class="f">
+      <label for="fTitle">Titre</label>
+      <input id="fTitle" placeholder="Ex : Test IA">
+    </div>
+
+    <div class="row2">
+      <div class="f">
+        <label for="fType">Type</label>
+        <select id="fType">
+          <option value="test">Test</option>
+          <option value="examen">Examen</option>
+          <option value="devoir">Devoir</option>
+          <option value="evenement">Événement</option>
+        </select>
+      </div>
+      <div class="f">
+        <label for="fDate">Date</label>
+        <input id="fDate" type="date">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="f"><label for="fStart">Début</label><input id="fStart" type="time"></div>
+      <div class="f"><label for="fEnd">Fin</label><input id="fEnd" type="time"></div>
+      <div class="f"><label for="fPlace">Lieu</label><input id="fPlace" placeholder="Salle B12"></div>
+    </div>
+
+    <div class="f">
+      <label for="fModule">Module concerné (optionnel)</label>
+      <select id="fModule">
+        <option value="">Tous les étudiants (Événement général)</option>
+      </select>
+    </div>
+
+    <div class="f">
+      <label for="fNotes">Notes</label>
+      <textarea id="fNotes" placeholder="Ajoutez vos notes ici..."></textarea>
+    </div>
+
+    <div class="err" id="err"></div>
+
+    <div class="mact">
+      <button class="b d" id="mDel" style="display:none"><i class="fa-solid fa-trash"></i> Supprimer</button>
+      <button class="b" id="mCancel">Annuler</button>
+      <button class="b p" id="mSave">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const MONTHS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  const MSHORT = ['Jan.','Fév.','Mars','Avr.','Mai','Juin','Juil.','Août','Sept.','Oct.','Nov.','Déc.'];
+  const DOW = ['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+  const TYPES = {
+    test:{l:'Test',i:'fa-file-lines'},
+    examen:{l:'Examen',i:'fa-graduation-cap'},
+    devoir:{l:'Devoir',i:'fa-pen'},
+    evenement:{l:'Événement',i:'fa-calendar-days'}
+  };
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const pad = n => String(n).padStart(2,'0');
+  const iso = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d); };
+
+  const API = 'api.php';
+  let TEACHER = 'Enseignant';
+  let CSRF_TOKEN = '';
+  let events = [];
+
+  async function api(action, options = {}){
+    const headers = new Headers(options.headers || {});
+    if ((options.method || 'GET').toUpperCase() === 'POST' && CSRF_TOKEN && !headers.has('X-CSRF-Token')) {
+      headers.set('X-CSRF-Token', CSRF_TOKEN);
+    }
+    const r = await fetch(API+'?action='+encodeURIComponent(action), {...options, headers, credentials:'same-origin'});
+    if (r.status === 401) { location.replace('connecter.html'); throw new Error('Session expirée.'); }
+    const j = await r.json();
+    if(!r.ok || !j.success) throw new Error(j.message || 'Erreur serveur');
+    return j;
+  }
+
+  async function loadUser(){
+    try{
+      const j = await api('me', {cache:'no-store'});
+      if(!j.authenticated || !j.user || !['enseignant', 'admin'].includes(j.user.role)){
+        location.replace('connecter.html');
+        return;
+      }
+      if (j.csrf_token) CSRF_TOKEN = j.csrf_token;
+      if(j.user.name){
+        TEACHER = j.user.name;
+        $('teacherName').textContent = TEACHER;
+      }
+      const a = await fetch(API+'?action=announcements&audience=enseignants', {cache:'no-store', credentials:'same-origin'}).then(r=>r.json());
+      const c = (a.announcements || []).length;
+      const navB = $('navBadge'), bellN = $('bellN');
+      if (navB) { navB.textContent = c; navB.style.display = c > 0 ? 'inline-flex' : 'none'; }
+      if (bellN) { bellN.textContent = c; bellN.style.display = c > 0 ? 'flex' : 'none'; }
+      const cat = await api('catalog', {cache:'no-store'});
+      const opts = ['<option value="">Tous les étudiants (Événement général)</option>'];
+      (cat.faculties || []).forEach(f => (f.departments || []).forEach(d => (d.systems || []).forEach(sy => (sy.years || []).forEach(y => (y.specialties || []).forEach(sp => {
+        (sp.modules || []).forEach(m => opts.push(`<option value="${m.id}">Module : ${esc(m.title)} (${esc(y.code)})</option>`));
+      })))));
+      $('fModule').innerHTML = opts.join('');
+    }catch(e){}
+  }
+
+  async function fetchEvents(){
+    const j = await api('events',{cache:'no-store'});
+    return (j.events || []).map(e => Object.assign({},e,{id:Number(e.id)}));
+  }
+
+  async function loadEvents(silent){
+    try{
+      events = await fetchEvents();
+      render();
+    }catch(e){
+      if(!silent) toast(e.message+' — vérifiez MySQL et api.php');
+    }
+  }
+
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  let cur = new Date(today);
+  let sel = iso(today);
+  let view = 'month';
+  let editId = null;
+
+  const byDay = d => events.filter(e => e.date === d).sort((a,b) => (a.start||'99').localeCompare(b.start||'99'));
+  const timeTxt = e => e.start ? e.start + (e.end ? ' - '+e.end : '') : (e.type==='devoir' ? 'À rendre' : 'Journée');
+
+  function chip(e){
+    const sub = timeTxt(e) + (e.place ? ' ('+e.place+')' : '');
+    return `<button class="chip ${e.type}" data-id="${e.id}"><b><i class="fa-solid ${TYPES[e.type].i}"></i> ${esc(e.title)}</b><span>${esc(sub)}</span></button>`;
+  }
+
+  function render(){
+    document.querySelectorAll('.view').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+    const c = $('calendar');
+    if(view === 'month') renderMonth(c);
+    else if(view === 'week') renderWeek(c);
+    else renderDay(c);
+    renderUpcoming();
+  }
+
+  function cellHTML(d,other,max){
+    const k = iso(d);
+    const list = byDay(k);
+    const cls = 'cell' + (other ? ' other':'') + (k===iso(today) ? ' today':'') + (k===sel ? ' sel':'');
+    let h = `<div class="${cls}" data-date="${k}"><span class="n">${d.getDate()}</span>`;
+    list.slice(0,max).forEach(e => { h += chip(e); });
+    if(list.length > max) h += `<button class="more" data-date="${k}">+${list.length-max} autres</button>`;
+    return h+'</div>';
+  }
+
+  function renderMonth(c){
+    const y = cur.getFullYear(), m = cur.getMonth();
+    $('title').textContent = MONTHS[m]+' '+y;
+    const first = new Date(y,m,1);
+    const start = new Date(y,m,1-first.getDay());
+    const days = new Date(y,m+1,0).getDate();
+    const rows = Math.ceil((first.getDay()+days)/7);
+    let h = `<div class="dow">${DOW.map(d=>'<div>'+d+'</div>').join('')}</div><div class="grid">`;
+    for(let i=0;i<rows*7;i++){
+      const d = new Date(start); d.setDate(start.getDate()+i);
+      h += cellHTML(d, d.getMonth()!==m, 2);
+    }
+    c.innerHTML = h+'</div>';
+  }
+
+  function renderWeek(c){
+    const s = new Date(cur); s.setDate(cur.getDate()-cur.getDay());
+    const e = new Date(s); e.setDate(s.getDate()+6);
+    $('title').textContent = s.getDate()+' '+(s.getMonth()!==e.getMonth()?MSHORT[s.getMonth()]+' ':'')+'– '+e.getDate()+' '+MSHORT[e.getMonth()]+' '+e.getFullYear();
+    let h = `<div class="dow">${DOW.map(d=>'<div>'+d+'</div>').join('')}</div><div class="week">`;
+    for(let i=0;i<7;i++){
+      const d = new Date(s); d.setDate(s.getDate()+i);
+      h += cellHTML(d,false,20);
+    }
+    c.innerHTML = h+'</div>';
+  }
+
+  function renderDay(c){
+    const d = parse(sel);
+    const names = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+    $('title').textContent = names[d.getDay()]+' '+d.getDate()+' '+MONTHS[d.getMonth()].toLowerCase();
+    const list = byDay(sel);
+    let h = '<div class="dayview">';
+    if(!list.length){
+      h += `<div class="empty"><i class="fa-regular fa-calendar" style="font-size:34px;display:block;margin-bottom:10px"></i>Aucun événement ce jour.<br>Cliquez sur « Ajouter un Événement ».</div>`;
+    }
+    list.forEach(e => {
+      h += `<div class="drow ${e.type}" data-id="${e.id}"><div class="h">${esc(e.start?e.start+(e.end?' - '+e.end:''):'Journée')}</div><div><b>${esc(e.title)}</b><small>${TYPES[e.type].l}${e.module_title?' • Module : '+esc(e.module_title):''}${e.place?' • '+esc(e.place):''}</small>${e.notes?'<br><small><i class="fa-regular fa-note-sticky"></i> '+esc(e.notes)+'</small>':''}</div></div>`;
+    });
+    c.innerHTML = h+'</div>';
+  }
+
+  function renderUpcoming(){
+    const t = iso(today);
+    const tm = new Date(today); tm.setDate(tm.getDate()+1);
+    const list = events.filter(e => e.date >= t).sort((a,b) => (a.date+(a.start||'')).localeCompare(b.date+(b.start||''))).slice(0,5);
+    const box = $('upcoming');
+    if(!list.length){ box.innerHTML = '<div class="none">Aucun événement à venir.</div>'; return; }
+    box.innerHTML = list.map(e => {
+      const d = parse(e.date);
+      let when = e.date===t ? "Aujourd'hui" : e.date===iso(tm) ? 'Demain' : 'Le '+d.getDate()+' '+MSHORT[d.getMonth()];
+      if(e.start) when += ' - '+e.start;
+      if(e.module_title) when += ' • ' + e.module_title;
+      return `<div class="up" data-id="${e.id}"><div class="uico ${e.type}"><i class="fa-solid ${TYPES[e.type].i}"></i></div><div class="t"><b>${esc(e.title)}</b><small>${esc(when)}</small></div><span class="pill ${e.type}">${TYPES[e.type].l}</span></div>`;
+    }).join('');
+  }
+
+  function shift(dir){
+    if(view==='month') cur = new Date(cur.getFullYear(), cur.getMonth()+dir, 1);
+    else if(view==='week') cur.setDate(cur.getDate()+7*dir);
+    else { const d = parse(sel); d.setDate(d.getDate()+dir); sel = iso(d); cur = new Date(d); }
+    render();
+  }
+
+  $('prev').onclick = () => shift(-1);
+  $('next').onclick = () => shift(1);
+  $('todayBtn').onclick = () => { cur = new Date(today); sel = iso(today); render(); };
+  document.querySelectorAll('.view').forEach(b => {
+    b.onclick = () => { view = b.dataset.v; if(view==='day') cur = parse(sel); render(); };
+  });
+
+  $('calendar').addEventListener('click', ev => {
+    const chipEl = ev.target.closest('[data-id]');
+    if(chipEl){ openModal(Number(chipEl.dataset.id)); return; }
+    const more = ev.target.closest('.more');
+    if(more){ sel = more.dataset.date; cur = parse(sel); view = 'day'; render(); return; }
+    const cell = ev.target.closest('.cell');
+    if(cell){ sel = cell.dataset.date; if(ev.detail===2) openModal(null,sel); else render(); }
+  });
+
+  $('upcoming').addEventListener('click', ev => {
+    const u = ev.target.closest('.up');
+    if(u) openModal(Number(u.dataset.id));
+  });
+
+  $('seeAll').onclick = ev => { ev.preventDefault(); view = 'month'; render(); };
+
+  const ov = $('ov');
+  function openModal(id, date){
+    editId = id;
+    const e = id ? events.find(x => x.id===id) : null;
+    $('mTitle').textContent = e ? "Détails de l'événement" : 'Nouvel événement';
+    $('fTitle').value = e ? e.title : '';
+    $('fType').value = e ? e.type : 'test';
+    $('fDate').value = e ? e.date : (date||sel);
+    $('fStart').value = e ? e.start : '';
+    $('fEnd').value = e ? e.end : '';
+    $('fPlace').value = e ? e.place : '';
+    $('fModule').value = (e && e.module_id) ? String(e.module_id) : '';
+    $('fNotes').value = e ? e.notes : '';
+    $('mDel').style.display = e ? '' : 'none';
+    $('err').style.display = 'none';
+    ov.classList.add('open');
+    setTimeout(() => $('fTitle').focus(), 30);
+  }
+  const closeModal = () => ov.classList.remove('open');
+
+  $('addBtn').onclick = () => openModal(null, sel);
+  $('mX').onclick = closeModal;
+  $('mCancel').onclick = closeModal;
+  ov.addEventListener('mousedown', e => { if(e.target===ov) closeModal(); });
+  document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+
+  $('mSave').onclick = async () => {
+    const title = $('fTitle').value.trim();
+    const date = $('fDate').value;
+    const start = $('fStart').value;
+    const end = $('fEnd').value;
+    const err = $('err');
+
+    if(!title){ err.textContent = 'Le titre est obligatoire.'; err.style.display = 'block'; return; }
+    if(!date){ err.textContent = 'Choisissez une date.'; err.style.display = 'block'; return; }
+    if(start && end && end<=start){ err.textContent = "L'heure de fin doit être après l'heure de début."; err.style.display = 'block'; return; }
+
+    const modVal = $('fModule').value;
+    const payload = {
+      id: editId || 0,
+      module_id: modVal ? Number(modVal) : null,
+      teacher_name: TEACHER,
+      title,
+      type: $('fType').value,
+      date, start, end,
+      place: $('fPlace').value.trim(),
+      notes: $('fNotes').value.trim()
+    };
+
+    try{
+      await api('save_event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      events = await fetchEvents();
+      toast(editId ? 'Événement modifié' : 'Événement ajouté');
+    }catch(e){
+      err.textContent = e.message; err.style.display = 'block'; return;
+    }
+    sel = date; cur = parse(date); closeModal(); render();
+  };
+
+  $('mDel').onclick = async () => {
+    if(!(await ustoConfirm('Supprimer cet événement ?', 'Suppression'))) return;
+    try{
+      await api('delete_event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:editId})});
+      events = await fetchEvents();
+      closeModal(); render(); toast('Événement supprimé');
+    }catch(e){ toast(e.message, true); }
+  };
+
+  $('tipX').onclick = () => { $('tip').style.display = 'none'; };
+
+  let tt;
+  function toast(m, isErr = false){
+    if (window.ustoToast) { window.ustoToast(m, isErr); return; }
+    const t = $('toast'); t.textContent = m; t.classList.add('show');
+    clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  render();
+  loadUser();
+  loadEvents(false);
+  setInterval(() => loadEvents(true), 30000);
+})();
+</script>
+</body>
+</html>

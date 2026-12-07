@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USTO Learning – Emplois du temps</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="assets/usto_i18n.js" defer></script>
+<script src="assets/usto_ui.js" defer></script>
+
+<style>
+:root{
+  --navy:#1b2a78;
+  --navy-d:#16226a;
+  --blue:#2f5bea;
+  --blue-l:#e8eefc;
+  --blue-m:#dbe5fb;
+  --bg:#f3f5fb;
+  --card:#fff;
+  --text:#1c2340;
+  --muted:#6b7392;
+  --line:#e6e9f4;
+  --red:#ef3b4a;
+  --green:#22b573;
+  --purple:#8b5cf6;
+  --orange:#f5a524;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:'Poppins',Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  display:flex;
+  min-height:100vh;
+  font-size:14px;
+}
+a{text-decoration:none;color:inherit;}
+button{font-family:inherit;cursor:pointer;}
+
+.sidebar{
+  width:257px;background:var(--navy);color:#fff;
+  display:flex;flex-direction:column;padding:12px 8px 10px;
+  position:fixed;top:0;left:0;height:100vh;overflow:hidden;z-index:1000;flex-shrink:0;
+}
+.logo{display:flex;align-items:center;gap:9px;padding:0 12px 12px;}
+.logo i{font-size:29px;}
+.logo span{font-size:17px;font-weight:600;line-height:1.15;}
+.menu{list-style:none;display:flex;flex-direction:column;gap:5px;margin-top:40px;}
+.menu li a{
+  height:57px;padding:0 16px;display:flex;align-items:center;gap:18px;
+  border-radius:12px;color:#f5f7ff;font-size:14px;font-weight:500;transition:.2s;
+}
+.menu li a i{width:24px;text-align:center;font-size:22px;flex-shrink:0;}
+.menu li a:hover{background:rgba(255,255,255,.12);}
+.menu li.active a{background:linear-gradient(90deg,#2455b8,#3568d4);box-shadow:0 4px 12px rgba(0,0,0,.15);}
+.badge{
+  margin-left:auto;background:#f13d4c;border-radius:50%;width:18px;height:18px;
+  display:flex;justify-content:center;align-items:center;font-size:10px;color:#fff;
+}
+.sep{height:1px;background:rgba(255,255,255,.25);margin:7px 14px;}
+
+.main{margin-left:257px;width:calc(100% - 257px);min-width:0;flex:1;}
+.topbar{
+  height:68px;background:#fff;display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;gap:24px;border-bottom:1px solid var(--line);
+}
+.top-right{display:flex;align-items:center;gap:24px;}
+.bell{position:relative;font-size:20px;cursor:pointer;}
+.bell em{
+  position:absolute;top:-9px;right:-10px;background:var(--red);color:#fff;font-style:normal;
+  font-size:10px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;
+}
+.user{display:flex;align-items:center;gap:10px;}
+.avatar{
+  width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#5b78e8,#0f1a55);
+  display:grid;place-items:center;font-size:17px;color:#fff;flex-shrink:0;
+}
+.user b{display:block;font-size:12px;font-weight:600;}
+.user small{color:var(--muted);font-size:12px;}
+
+.content{padding:10px 20px 28px;}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 10px rgba(30,50,120,.06);}
+
+.hero{
+  background:linear-gradient(90deg,#c9d8fb,#d6e1fc 55%,#c3d3f4);
+  border-radius:14px;display:flex;align-items:center;padding:0 30px;min-height:112px;
+  gap:26px;position:relative;overflow:hidden;margin-bottom:16px;
+}
+.hero .ic{font-size:50px;color:var(--blue);}
+.hero h1{font-size:26px;font-weight:600;}
+.hero p{font-size:15px;margin-top:4px;color:#27376b;}
+.hero .bld{position:absolute;right:60px;bottom:-14px;font-size:120px;color:#3f58b3;opacity:.25;}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px;}
+.stat{padding:20px;display:flex;align-items:center;gap:16px;}
+.stat .ico{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;font-size:22px;flex-shrink:0;}
+.stat .ico.blue{background:var(--blue-m);color:var(--blue);}
+.stat .ico.green{background:#dff4e8;color:var(--green);}
+.stat .ico.purple{background:#ede5fd;color:var(--purple);}
+.stat .ico.orange{background:#fdebcc;color:var(--orange);}
+.stat b{display:block;font-size:25px;font-weight:600;line-height:1.1;}
+.stat small{color:var(--muted);font-size:13px;}
+
+.cascade-bar{
+  padding:16px;margin-bottom:14px;display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:end;
+}
+.cascade-field{display:flex;flex-direction:column;gap:5px;}
+.cascade-field label{font-size:11px;font-weight:600;color:#4a588a;}
+.cascade-field select{width:100%;padding:10px 11px;border:1px solid #cdd6f1;border-radius:8px;font:inherit;font-size:12px;color:var(--text);background:#fff;outline:0;}
+.cascade-field select:focus{border-color:var(--blue);}
+
+.panel{padding:18px 20px;margin-bottom:16px;}
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap;}
+.ph h3{font-size:17px;font-weight:600;display:flex;align-items:center;gap:10px;}
+.ph h3 i{color:var(--blue);}
+.reset-btn{border:1px solid #cdd6f1;background:#f5f8ff;color:var(--navy);border-radius:9px;padding:8px 13px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;}
+.reset-btn:hover{background:#e5edff;color:var(--blue);}
+.chipf{border:1px solid var(--line);background:#fff;border-radius:20px;padding:8px 15px;font-size:12.5px;font-weight:600;color:#33406e;}
+.chipf.on{background:var(--navy);color:#fff;border-color:var(--navy);}
+.tt-btn-view{border:1px solid #cdd6f1;background:#f7f9ff;color:var(--navy);border-radius:9px;padding:8px 12px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;}
+.tt-btn-view:hover{background:#e8efff;color:var(--blue);}
+.tt-btn-dl{border:1px solid #cdd6f1;background:var(--blue);color:#fff;border-color:var(--blue);border-radius:9px;padding:8px 13px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;}
+.tt-btn-dl:hover{background:#2349c7;}
+
+.empty{color:var(--muted);padding:34px 16px;text-align:center;font-size:13px;grid-column:1/-1;}
+.empty i{display:block;font-size:34px;color:#aab6df;margin-bottom:8px;}
+
+@media(max-width:1200px){
+  .stats{grid-template-columns:repeat(2,1fr);}
+  .cascade-bar{grid-template-columns:repeat(2,1fr);}
+}
+@media(max-width:900px){
+  .sidebar{display:none !important;}
+  .main{margin-left:0;width:100%;}
+  .content{padding:10px 12px 18px;}
+  .stats,.cascade-bar{grid-template-columns:1fr;}
+  .hero{padding:18px;gap:15px;}
+  .hero h1{font-size:22px;}
+  .hero p{font-size:13px;}
+  .hero .bld{right:15px;}
+  .topbar{padding:0 15px;}
+}
+</style>
+<link rel="stylesheet" href="assets/usto_theme.css">
+<script src="/_aistudio-iframe.js?v=659ba4cc"></script></head>
+<body data-role="enseignant">
+
+<aside class="sidebar">
+  <div class="logo">
+    <i class="fa-solid fa-graduation-cap"></i>
+    <span>USTO<br>Learning</span>
+  </div>
+
+  <ul class="menu">
+    <li><a href="platf.html"><i class="fa-solid fa-house"></i><span>Tableau de bord</span></a></li>
+    <li><a href="mescours.html"><i class="fa-solid fa-book-open"></i><span>Mes Modules &amp; Cours</span></a></li>
+    <li><a href="calendrieprof.html"><i class="fa-regular fa-calendar-days"></i><span>Calendrier</span></a></li>
+    <li class="active"><a href="emplois.html"><i class="fa-solid fa-calendar-week"></i><span>Emploi du temps</span></a></li>
+    <li><a href="msg.html"><i class="fa-solid fa-bullhorn"></i><span>Annonces</span><span class="badge" id="navBadge" style="display:none">0</span></a></li>
+  </ul>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input id="ttSearch" type="text" placeholder="Rechercher par spécialité, année, titre ou fichier PDF...">
+      <button type="button" class="search-clear-btn" id="clearTtSearchBtn" title="Effacer la recherche"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="top-right">
+      <a href="msg.html" class="bell" title="Annonces">
+        <i class="fa-regular fa-bell"></i>
+        <em id="bellN" style="display:none">0</em>
+      </a>
+      <div class="user">
+        <div class="avatar"><i class="fa-solid fa-user"></i></div>
+        <div>
+          <b id="teacherName">Enseignant</b>
+          <small>Espace Enseignant</small>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+    <section class="hero">
+      <i class="fa-solid fa-calendar-week ic"></i>
+      <div>
+        <h1>Emplois du temps</h1>
+        <p>Consultez, prévisualisez et téléchargez les emplois du temps PDF par année, spécialité et semestre (Impair / Pair)</p>
+      </div>
+      <i class="fa-solid fa-building-columns bld"></i>
+    </section>
+
+    <section class="stats">
+      <div class="card stat"><div class="ico blue"><i class="fa-solid fa-calendar-week"></i></div><div><b id="ttTotal">0</b><small>Emplois publiés</small></div></div>
+      <div class="card stat"><div class="ico orange"><i class="fa-solid fa-1"></i></div><div><b id="ttImpair">0</b><small>Semestre Impair</small></div></div>
+      <div class="card stat"><div class="ico green"><i class="fa-solid fa-2"></i></div><div><b id="ttPair">0</b><small>Semestre Pair</small></div></div>
+      <div class="card stat"><div class="ico purple"><i class="fa-solid fa-diagram-project"></i></div><div><b id="ttSpecs">0</b><small>Spécialités</small></div></div>
+    </section>
+
+    <section class="card cascade-bar">
+      <div class="cascade-field"><label>Faculté</label><select id="ttFac"><option value="">Toutes</option></select></div>
+      <div class="cascade-field"><label>Département</label><select id="ttDep"><option value="">Tous</option></select></div>
+      <div class="cascade-field"><label>Système</label><select id="ttSys"><option value="">Tous</option></select></div>
+      <div class="cascade-field"><label>Année</label><select id="ttYear"><option value="">Toutes</option></select></div>
+      <div class="cascade-field"><label>Spécialité</label><select id="ttSpec"><option value="">Toutes</option></select></div>
+    </section>
+
+    <section class="card panel" style="padding:15px 18px">
+      <div class="usto-ann-toolbar" style="margin-bottom:0;justify-content:space-between">
+        <div class="usto-ann-chips" id="ttSemChips">
+          <button type="button" class="chipf on" data-sem="all">Tous</button>
+          <button type="button" class="chipf" data-sem="impair">Semestre Impair</button>
+          <button type="button" class="chipf" data-sem="pair">Semestre Pair</button>
+        </div>
+        <button type="button" class="reset-btn" onclick="resetFilters()"><i class="fa-solid fa-rotate-left"></i> Réinitialiser</button>
+      </div>
+    </section>
+
+    <section class="card panel">
+      <div class="ph">
+        <h3><i class="fa-solid fa-file-pdf"></i> Emplois du temps PDF disponibles</h3>
+        <span id="ttCount" style="font-size:12.5px;color:var(--muted);font-weight:600">0 emploi</span>
+      </div>
+      <div class="usto-tt-grid" id="timetablesGrid">
+        <div class="empty"><i class="fa-solid fa-spinner fa-spin"></i> Chargement des emplois du temps...</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const API = 'api.php';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+let faculties = [];
+let allTimetables = [];
+let semFilter = 'all';
+let searchQuery = '';
+
+const ttFac = document.getElementById('ttFac');
+const ttDep = document.getElementById('ttDep');
+const ttSys = document.getElementById('ttSys');
+const ttYear = document.getElementById('ttYear');
+const ttSpec = document.getElementById('ttSpec');
+
+async function apiGet(action, extra=''){
+  const r = await fetch(API + '?action=' + encodeURIComponent(action) + extra, { cache: 'no-store', credentials: 'same-origin' });
+  const j = await r.json();
+  if (!r.ok || !j.success) throw new Error(j.message || 'Erreur serveur');
+  return j;
+}
+
+function formatSize(bytes){
+  const b = Number(bytes || 0);
+  if (b >= 1024 * 1024) return (b / (1024 * 1024)).toFixed(1) + ' Mo';
+  if (b >= 1024) return Math.round(b / 1024) + ' Ko';
+  return b ? b + ' o' : 'PDF';
+}
+
+function fillCascade(){
+  const curF = ttFac.value;
+  ttFac.innerHTML = '<option value="">Toutes</option>' + faculties.map(f => `<option value="${f.id}">${esc(f.name)}</option>`).join('');
+  if (faculties.some(f => String(f.id) === curF)) ttFac.value = curF;
+
+  const deps = [];
+  faculties.filter(f => !ttFac.value || String(f.id) === ttFac.value).forEach(f => (f.departments||[]).forEach(d => deps.push(d)));
+  const curD = ttDep.value;
+  ttDep.innerHTML = '<option value="">Tous</option>' + deps.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join('');
+  if (deps.some(d => String(d.id) === curD)) ttDep.value = curD;
+
+  const sysCodes = new Map();
+  deps.filter(d => !ttDep.value || String(d.id) === ttDep.value).forEach(d => (d.systems||[]).forEach(s => sysCodes.set(s.code, s.label)));
+  const curS = ttSys.value;
+  ttSys.innerHTML = '<option value="">Tous</option>' + [...sysCodes.entries()].map(([c,l]) => `<option value="${c}">${esc(l)}</option>`).join('');
+  if (sysCodes.has(curS)) ttSys.value = curS;
+
+  const yCodes = new Map();
+  deps.filter(d => !ttDep.value || String(d.id) === ttDep.value)
+    .forEach(d => (d.systems||[]).filter(s => !ttSys.value || s.code === ttSys.value)
+      .forEach(s => (s.years||[]).forEach(y => yCodes.set(y.code, y.label))));
+  const curY = ttYear.value;
+  ttYear.innerHTML = '<option value="">Toutes</option>' + [...yCodes.entries()].map(([c,l]) => `<option value="${c}">${esc(c)} — ${esc(l)}</option>`).join('');
+  if (yCodes.has(curY)) ttYear.value = curY;
+
+  const specs = [];
+  deps.filter(d => !ttDep.value || String(d.id) === ttDep.value)
+    .forEach(d => (d.systems||[]).filter(s => !ttSys.value || s.code === ttSys.value)
+      .forEach(s => (s.years||[]).filter(y => !ttYear.value || y.code === ttYear.value)
+        .forEach(y => (y.specialties||[]).forEach(sp => specs.push({...sp, year_code:y.code})))));
+  const curSp = ttSpec.value;
+  ttSpec.innerHTML = '<option value="">Toutes</option>' + specs.map(sp => `<option value="${sp.id}">${esc(sp.name)} (${esc(sp.year_code)})</option>`).join('');
+  if (specs.some(sp => String(sp.id) === curSp)) ttSpec.value = curSp;
+}
+
+function resetFilters(){
+  [ttFac, ttDep, ttSys, ttYear, ttSpec].forEach(s => s.value = '');
+  semFilter = 'all';
+  searchQuery = '';
+  document.getElementById('ttSearch').value = '';
+  const clr = document.getElementById('clearTtSearchBtn');
+  if (clr) clr.style.display = 'none';
+  document.querySelectorAll('#ttSemChips .chipf').forEach(b => b.classList.toggle('on', b.dataset.sem === 'all'));
+  fillCascade();
+  renderTimetables();
+}
+
+function renderTimetables(){
+  document.getElementById('ttTotal').textContent = allTimetables.length;
+  document.getElementById('ttImpair').textContent = allTimetables.filter(t => t.semester === 'impair').length;
+  document.getElementById('ttPair').textContent = allTimetables.filter(t => t.semester === 'pair').length;
+  document.getElementById('ttSpecs').textContent = new Set(allTimetables.map(t => t.specialty_id)).size;
+
+  const filtered = allTimetables.filter(t =>
+    (!ttFac.value || String(t.faculty_id) === ttFac.value) &&
+    (!ttDep.value || String(t.department_id) === ttDep.value) &&
+    (!ttSys.value || t.system_code === ttSys.value) &&
+    (!ttYear.value || t.year_code === ttYear.value) &&
+    (!ttSpec.value || String(t.specialty_id) === ttSpec.value) &&
+    (semFilter === 'all' || t.semester === semFilter) &&
+    (!searchQuery || `${t.title||''} ${t.specialty_name||''} ${t.year_code||''} ${t.department_name||''} ${t.faculty_name||''} ${t.original_name||''}`.toLowerCase().includes(searchQuery))
+  );
+
+  document.getElementById('ttCount').textContent = filtered.length + (filtered.length > 1 ? ' emplois' : ' emploi');
+  const grid = document.getElementById('timetablesGrid');
+
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="empty"><i class="fa-solid fa-calendar-xmark"></i>Aucun emploi du temps PDF trouvé pour cette sélection.</div>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map(tt => {
+    const isPair = tt.semester === 'pair';
+    const semLabel = isPair ? 'Semestre Pair' : 'Semestre Impair';
+    const ttTitle = tt.title || ('Emploi du temps — ' + tt.specialty_name);
+    const dlUrl = 'download.php?type=timetable&id=' + tt.id;
+    return `
+      <article class="usto-tt-card">
+        <div class="usto-tt-top">
+          <div class="usto-tt-ico"><i class="fa-solid fa-file-pdf"></i></div>
+          <div class="usto-tt-badges">
+            <span class="usto-tt-year">${esc(tt.year_code)} · ${esc(tt.system_code || '')}</span>
+            <span class="usto-tt-sem ${isPair ? 'pair' : 'impair'}">${semLabel}</span>
+          </div>
+        </div>
+        <h4>${esc(ttTitle)}</h4>
+        <div class="usto-tt-meta">
+          <span><i class="fa-solid fa-building-columns"></i> ${esc(tt.faculty_name)} · ${esc(tt.department_name)}</span>
+          <span><i class="fa-solid fa-graduation-cap"></i> <strong>${esc(tt.specialty_name)}</strong> (${esc(tt.year_label || tt.year_code)})</span>
+        </div>
+        <div class="usto-tt-file">
+          <i class="fa-solid fa-paperclip"></i>
+          <span>${esc(tt.original_name)}</span>
+          <small style="margin-left:auto;color:var(--muted)">${formatSize(tt.file_size)}</small>
+        </div>
+        <div class="usto-tt-actions">
+          <button type="button" class="tt-btn-view" onclick="ustoPreviewTimetable(${tt.id}, '${esc(ttTitle)}', '${esc(tt.original_name)}')">
+            <i class="fa-solid fa-eye"></i> Aperçu PDF
+          </button>
+          <a class="tt-btn-dl" href="${dlUrl}" download="${esc(tt.original_name)}" target="_blank" rel="noopener">
+            <i class="fa-solid fa-download"></i> Télécharger PDF
+          </a>
+        </div>
+      </article>`;
+  }).join('');
+}
+
+[ttFac, ttDep, ttSys, ttYear, ttSpec].forEach(el => el.addEventListener('change', () => {
+  fillCascade();
+  renderTimetables();
+}));
+document.getElementById('ttSearch').addEventListener('input', e => {
+  searchQuery = (e.target.value || '').toLowerCase().trim();
+  const clr = document.getElementById('clearTtSearchBtn');
+  if (clr) clr.style.display = searchQuery ? 'inline-flex' : 'none';
+  renderTimetables();
+});
+document.getElementById('clearTtSearchBtn')?.addEventListener('click', () => {
+  const inp = document.getElementById('ttSearch');
+  if (inp) { inp.value = ''; inp.focus(); }
+  searchQuery = '';
+  const clr = document.getElementById('clearTtSearchBtn');
+  if (clr) clr.style.display = 'none';
+  renderTimetables();
+});
+document.getElementById('ttSemChips').addEventListener('click', e => {
+  const btn = e.target.closest('.chipf');
+  if (!btn) return;
+  semFilter = btn.dataset.sem || 'all';
+  document.querySelectorAll('#ttSemChips .chipf').forEach(b => b.classList.toggle('on', b === btn));
+  renderTimetables();
+});
+
+async function init(){
+  try {
+    const me = await apiGet('me');
+    if (!me.authenticated || !me.user || !['enseignant', 'admin'].includes(me.user.role)) {
+      location.replace('connecter.html');
+      return;
+    }
+    document.getElementById('teacherName').textContent = me.user.name || 'Enseignant';
+
+    const [cat, tt, ann] = await Promise.all([
+      apiGet('catalog'),
+      apiGet('timetables'),
+      apiGet('announcements', '&audience=enseignants').catch(() => ({ announcements: [] }))
+    ]);
+    faculties = cat.faculties || [];
+    allTimetables = tt.timetables || [];
+
+    const annCount = (ann.announcements || []).length;
+    const navB = document.getElementById('navBadge');
+    const bellN = document.getElementById('bellN');
+    if (navB) { navB.textContent = annCount; navB.style.display = annCount > 0 ? 'flex' : 'none'; }
+    if (bellN) { bellN.textContent = annCount; bellN.style.display = annCount > 0 ? 'grid' : 'none'; }
+
+    fillCascade();
+    renderTimetables();
+  } catch (err) {
+    document.getElementById('timetablesGrid').innerHTML = `<div class="empty"><i class="fa-solid fa-triangle-exclamation"></i>${esc(err.message)}</div>`;
+  }
+}
+init();
+</script>
+</body>
+</html>

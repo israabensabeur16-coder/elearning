@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USTO Learning – Annonces</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="assets/usto_i18n.js" defer></script>
+<script src="assets/usto_ui.js" defer></script>
+
+<style>
+:root{
+  --navy:#1b2a78;
+  --navy-d:#16226a;
+  --blue:#2f5bea;
+  --blue-l:#e8eefc;
+  --blue-m:#dbe5fb;
+  --bg:#f3f5fb;
+  --card:#fff;
+  --text:#1c2340;
+  --muted:#6b7392;
+  --line:#e2e6f3;
+  --red:#e5384a;
+  --green:#1f9d63;
+  --orange:#e08a00;
+  --purple:#7c3aed;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Poppins',Arial,sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;font-size:14px;}
+a{text-decoration:none;color:inherit}
+button{font-family:inherit;cursor:pointer}
+
+.sidebar{
+  width:257px;background:var(--navy);color:#fff;display:flex;flex-direction:column;
+  padding:12px 8px 10px;position:fixed;top:0;left:0;height:100vh;overflow:hidden;z-index:1000;flex-shrink:0;
+}
+.logo{display:flex;align-items:center;gap:9px;padding:0 12px 12px;}
+.logo i{font-size:29px}
+.logo span{font-size:17px;font-weight:600;line-height:1.15;}
+.menu{list-style:none;display:flex;flex-direction:column;gap:5px;margin-top:40px;}
+.menu li a{height:57px;padding:0 16px;display:flex;align-items:center;gap:18px;border-radius:12px;color:#f5f7ff;font-size:14px;font-weight:500;transition:.2s;}
+.menu li a i{width:24px;text-align:center;font-size:22px;}
+.menu li a:hover{background:rgba(255,255,255,.12);}
+.menu li.active a{background:linear-gradient(90deg,#2455b8,#3568d4);box-shadow:0 4px 12px rgba(0,0,0,.15);}
+.badge{margin-left:auto;background:#f13d4c;border-radius:50%;width:18px;height:18px;display:flex;justify-content:center;align-items:center;font-size:10px;color:#fff;}
+.sep{height:1px;background:rgba(255,255,255,.25);margin:7px 14px;}
+
+.main{margin-left:257px;width:calc(100% - 257px);min-width:0;flex:1;}
+.topbar{height:68px;background:#fff;display:flex;align-items:center;justify-content:flex-end;padding:0 24px;gap:24px;border-bottom:1px solid var(--line);}
+.top-right{display:flex;align-items:center;gap:24px;}
+.bell{position:relative;font-size:20px;cursor:pointer;}
+.bell em{position:absolute;top:-9px;right:-10px;background:var(--red);color:#fff;font-style:normal;font-size:10px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;}
+.user{display:flex;align-items:center;gap:10px;}
+.user .avatar{width:40px;height:40px;font-size:17px;border-radius:50%;background:linear-gradient(135deg,#5b78e8,#0f1a55);display:grid;place-items:center;color:#fff;flex-shrink:0;}
+.user b{display:block;font-size:12px;font-weight:600;}
+.user small{color:var(--muted);font-size:12px;}
+
+.content{padding:10px 20px 24px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 10px rgba(30,50,120,.06);}
+.hero{background:linear-gradient(90deg,#c9d8fb,#d6e1fc 55%,#c3d3f4);border-radius:14px;display:flex;align-items:center;padding:0 30px;min-height:118px;gap:28px;position:relative;overflow:hidden;margin-bottom:16px;}
+.hero .ic{font-size:54px;color:var(--blue);}
+.hero h1{font-size:27px;font-weight:600;}
+.hero p{font-size:17px;margin-top:4px;}
+.hero .bld{position:absolute;right:60px;bottom:-14px;font-size:130px;color:#3f58b3;opacity:.25;}
+
+.tabs{display:flex;gap:10px;margin-bottom:14px;align-items:center;flex-wrap:wrap;}
+.tab{border:1px solid var(--line);background:#fff;color:#33406e;border-radius:24px;padding:11px 22px;font-size:15px;font-weight:500;display:flex;gap:10px;align-items:center;}
+.tab.on{background:var(--blue);color:#fff;border-color:var(--blue);}
+.tab .c{background:var(--red);color:#fff;font-size:11px;min-width:19px;height:19px;border-radius:10px;display:grid;place-items:center;padding:0 5px;}
+.btn-add{margin-left:auto;background:var(--blue);color:#fff;border:0;border-radius:8px;padding:12px 22px;font-size:15px;font-weight:500;display:flex;align-items:center;gap:10px;}
+
+.ann-tools{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+.chipf{border:1px solid var(--line);background:#fff;border-radius:20px;padding:8px 16px;font-size:13.5px;font-weight:500;color:#33406e;}
+.chipf.on{background:var(--navy);color:#fff;border-color:var(--navy);}
+
+.ann{padding:18px 20px;margin-bottom:12px;display:flex;gap:16px;border-left:5px solid var(--blue);}
+.ann.Importante{border-left-color:var(--orange)}
+.ann.Urgente{border-left-color:var(--red)}
+.ann .ico{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--blue-m);color:var(--blue);flex-shrink:0;}
+.ann.Importante .ico{background:#fdebcc;color:var(--orange);}
+.ann.Urgente .ico{background:#fbe3e6;color:var(--red);}
+.ann .body{flex:1;min-width:0;}
+.ann h4{font-size:17px;font-weight:600;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.ann p{margin:6px 0 10px;line-height:1.6;color:#33406e;white-space:pre-wrap;}
+.meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--muted);}
+.pill{font-size:12px;font-weight:600;padding:4px 12px;border-radius:14px;background:var(--blue-m);color:var(--blue);}
+.pill.Importante{background:#fdebcc;color:var(--orange);}
+.pill.Urgente{background:#fbe3e6;color:var(--red);}
+.pin{color:var(--orange);font-size:14px;}
+.aacts{display:flex;gap:8px;align-items:flex-start;}
+.ib{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--navy);}
+.ib.d{color:var(--red);border-color:#f4b9bf;background:#fdeeee;}
+.empty{color:var(--muted);text-align:center;padding:60px 20px;margin:auto;}
+.empty i{font-size:40px;display:block;margin-bottom:12px;color:#b6c3ef;}
+
+.overlay{position:fixed;inset:0;background:rgba(20,28,70,.45);display:none;align-items:center;justify-content:center;z-index:1050;padding:16px;}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:540px;max-height:92vh;overflow:auto;padding:24px;}
+.modal h3{font-size:20px;font-weight:600;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;}
+.modal h3 button{border:0;background:none;font-size:18px;color:var(--muted);}
+.f{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;}
+.f label{font-size:13px;font-weight:500;color:#33406e;}
+.f input,.f select,.f textarea{border:1px solid #cdd6f1;border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;color:var(--text);background:#fff;outline:0;}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,91,234,.15);}
+.f textarea{resize:vertical;min-height:110px;}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:10px;}
+.mact{display:flex;gap:10px;justify-content:flex-end;margin-top:8px;}
+.b{border:1px solid #cdd6f1;background:#fff;color:var(--navy);border-radius:8px;padding:11px 20px;font-size:14px;font-weight:500;}
+.b.p{background:var(--blue);border-color:var(--blue);color:#fff;}
+.err{color:var(--red);font-size:12.5px;display:none;margin-bottom:8px;}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:12px 22px;border-radius:30px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:1100;}
+.toast.show{opacity:1;transform:translateX(-50%);}
+
+@media(max-width:900px){
+  .sidebar{display:none !important}
+  .main{margin-left:0;width:100%;}
+  .content{padding:10px 12px 18px}
+  .ann{flex-wrap:wrap}
+  .topbar{padding:0 15px}
+}
+</style>
+<link rel="stylesheet" href="assets/usto_theme.css">
+<script src="/_aistudio-iframe.js?v=659ba4cc"></script></head>
+<body data-role="enseignant">
+
+<aside class="sidebar">
+  <div class="logo">
+    <i class="fa-solid fa-graduation-cap"></i>
+    <span>USTO<br>Learning</span>
+  </div>
+  <ul class="menu">
+    <li><a href="platf.html"><i class="fa-solid fa-house"></i><span>Tableau de bord</span></a></li>
+    <li><a href="mescours.html"><i class="fa-solid fa-book-open"></i><span>Mes Modules &amp; Cours</span></a></li>
+    <li><a href="calendrieprof.html"><i class="fa-regular fa-calendar-days"></i><span>Calendrier</span></a></li>
+    <li><a href="emplois.html"><i class="fa-solid fa-calendar-week"></i><span>Emploi du temps</span></a></li>
+    <li class="active"><a href="msg.html"><i class="fa-solid fa-bullhorn"></i><span>Annonces</span><span class="badge" id="navBadge" style="display:none">0</span></a></li>
+  </ul>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="top-right">
+      <div class="bell" id="topBellBtn" title="Voir les annonces de l'administration"><i class="fa-regular fa-bell"></i><em id="bellN" style="display:none">0</em></div>
+      <div class="user">
+        <div class="avatar"><i class="fa-solid fa-user"></i></div>
+        <div>
+          <b id="teacherName">Enseignant</b>
+          <small>Espace Enseignant</small>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+    <section class="hero">
+      <i class="fa-solid fa-bullhorn ic"></i>
+      <div>
+        <h1>Annonces</h1>
+        <p>Publiez des annonces pour vos étudiants et consultez celles de l'administration</p>
+      </div>
+      <i class="fa-solid fa-building-columns bld"></i>
+    </section>
+
+    <section class="stats">
+      <div class="card stat">
+        <div class="ico blue"><i class="fa-solid fa-bullhorn"></i></div>
+        <div><b id="stAnnTotal">0</b><small>Mes publications</small></div>
+      </div>
+      <div class="card stat">
+        <div class="ico purple"><i class="fa-solid fa-thumbtack"></i></div>
+        <div><b id="stAnnPinned">0</b><small>Épinglées</small></div>
+      </div>
+      <div class="card stat">
+        <div class="ico orange"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <div><b id="stAnnUrgent">0</b><small>Importantes / Urgentes</small></div>
+      </div>
+      <div class="card stat">
+        <div class="ico green"><i class="fa-solid fa-building-columns"></i></div>
+        <div><b id="stAdmTotal">0</b><small>Annonces admin</small></div>
+      </div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab on" data-t="ann"><i class="fa-solid fa-bullhorn"></i> Mes annonces</button>
+      <button class="tab" data-t="adm"><i class="fa-solid fa-building-columns"></i> Administration <span class="c" id="tabAdm" style="display:none">0</span></button>
+      <button class="btn-add" id="addBtn"><i class="fa-solid fa-plus"></i><span>Nouvelle annonce</span></button>
+    </div>
+
+    <section id="pAnn">
+      <div class="card panel" style="padding:16px 20px;margin-bottom:16px">
+        <div class="usto-ann-toolbar" style="margin-bottom:0" id="annFilters">
+          <div class="usto-ann-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input id="annSearch" type="text" placeholder="Rechercher dans mes annonces...">
+          </div>
+          <div class="usto-ann-chips" id="annImpChips">
+            <button type="button" class="chipf on" data-imp="all">Toutes</button>
+            <button type="button" class="chipf" data-imp="Normale">Normale</button>
+            <button type="button" class="chipf" data-imp="Importante">Importante</button>
+            <button type="button" class="chipf" data-imp="Urgente">Urgente</button>
+          </div>
+          <select id="annModFilter" style="height:40px;padding:0 12px;border-radius:12px;font-size:13px;min-width:190px">
+            <option value="">Tous les modules</option>
+          </select>
+        </div>
+      </div>
+      <div id="annList"></div>
+    </section>
+
+    <section id="pAdm" style="display:none">
+      <div id="admList"></div>
+    </section>
+  </main>
+</div>
+
+<div class="overlay" id="ovAnn">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3>
+      <span id="aTitleM">Nouvelle annonce</span>
+      <button data-close aria-label="Fermer"><i class="fa-solid fa-xmark"></i></button>
+    </h3>
+
+    <div class="f">
+      <label for="aTitle">Titre</label>
+      <input id="aTitle" placeholder="Ex : Modification du calendrier des examens">
+    </div>
+
+    <div class="f">
+      <label for="aModule">Destinataires / Module concerné</label>
+      <select id="aModule">
+        <option value="">Tous les étudiants (Annonce générale)</option>
+      </select>
+    </div>
+
+    <div class="f">
+      <label for="aImp">Importance</label>
+      <select id="aImp">
+        <option>Normale</option>
+        <option>Importante</option>
+        <option>Urgente</option>
+      </select>
+    </div>
+
+    <div class="f">
+      <label for="aBody">Contenu</label>
+      <textarea id="aBody" placeholder="Rédigez votre annonce..."></textarea>
+    </div>
+
+    <label class="chk">
+      <input type="checkbox" id="aPin">
+      Épingler en haut de la liste
+    </label>
+
+    <div class="err" id="errA"></div>
+
+    <div class="mact">
+      <button class="b" data-close>Annuler</button>
+      <button class="b p" id="aSave">Publier</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const API_URL = 'api.php';
+  let TEACHER_ID = 0;
+  let TEACHER_NAME = 'Enseignant';
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const MS = ['Jan.','Fév.','Mars','Avr.','Mai','Juin','Juil.','Août','Sept.','Oct.','Nov.','Déc.'];
+  const pad = n => String(n).padStart(2,'0');
+  const fmtFull = ts => {
+    const d = new Date(Number(ts));
+    if (isNaN(d.getTime())) return '';
+    return d.getDate()+' '+MS[d.getMonth()]+' '+d.getFullYear()+' à '+pad(d.getHours())+':'+pad(d.getMinutes());
+  };
+
+  async function apiGet(action, query = '') {
+    const r = await fetch(`${API_URL}?action=${encodeURIComponent(action)}${query ? '&' + query : ''}`, {cache:'no-store', credentials:'same-origin'});
+    if (r.status === 401) { location.replace('connecter.html'); throw new Error('Session expirée.'); }
+    const j = await r.json();
+    if (!r.ok || j.success === false) throw new Error(j.message || 'Erreur serveur');
+    return j;
+  }
+
+  let CSRF_TOKEN = '';
+
+  async function apiPost(action, payload = {}) {
+    const headers = {'Content-Type':'application/json','Accept':'application/json'};
+    if (CSRF_TOKEN) headers['X-CSRF-Token'] = CSRF_TOKEN;
+    const r = await fetch(`${API_URL}?action=${encodeURIComponent(action)}`, {
+      method:'POST',
+      headers,
+      credentials:'same-origin',
+      body: JSON.stringify(payload)
+    });
+    if (r.status === 401) { location.replace('connecter.html'); throw new Error('Session expirée.'); }
+    const j = await r.json();
+    if (!r.ok || j.success === false) throw new Error(j.message || 'Erreur serveur');
+    return j;
+  }
+
+  const normalizeAnnouncement = a => ({
+    id: Number(a.id),
+    module_id: a.module_id ? Number(a.module_id) : 0,
+    enseignant_id: a.enseignant_id ? Number(a.enseignant_id) : 0,
+    module_title: a.module_title || '',
+    title: a.title || '',
+    body: a.body || '',
+    author: a.author || 'Administration',
+    audience: a.audience || 'etudiants',
+    imp: a.imp || a.importance || 'Normale',
+    pin: Number(a.pin ?? a.pinned ?? 0) === 1,
+    ts: Number(a.ts) || Date.parse(a.created_at || '') || 0
+  });
+
+  let tab = 'ann';
+  let editA = null;
+  let anns = [];
+  let admAnns = [];
+  let filterImp = 'all';
+  let filterQuery = '';
+  let filterMod = '';
+
+  let tt;
+  function toast(m, isErr = false){
+    if (window.ustoToast) { window.ustoToast(m, isErr); return; }
+    const t = $('toast'); t.textContent = m; t.classList.add('show');
+    clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2000);
+  }
+  const open = id => $(id).classList.add('open');
+  const close = () => document.querySelectorAll('.overlay').forEach(o => o.classList.remove('open'));
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = close);
+  document.querySelectorAll('.overlay').forEach(o => o.addEventListener('mousedown', e => { if (e.target === o) close(); }));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+
+  const SEEN_ADM = 'usto_seen_ann_teacher_v2';
+  const admSeen = () => { try { return Number(localStorage.getItem(SEEN_ADM)) || 0; } catch(e) { return 0; } };
+  const admUnseen = () => { const s = admSeen(); return admAnns.filter(a => a.id > s).length; };
+  function admMarkSeen(){
+    const m = admAnns.reduce((x,a) => Math.max(x,a.id), 0);
+    try { localStorage.setItem(SEEN_ADM, String(Math.max(m, admSeen()))); } catch(e) {}
+    counters();
+  }
+  function counters(){
+    const ua = admUnseen();
+    [['navBadge',ua],['bellN',ua],['tabAdm',ua]].forEach(([id,v]) => {
+      const e = $(id); if (!e) return;
+      e.textContent = v; e.style.display = v > 0 ? (id === 'navBadge' || id === 'tabAdm' ? 'inline-flex' : 'flex') : 'none';
+    });
+    if ($('stAnnTotal')) $('stAnnTotal').textContent = anns.length;
+    if ($('stAnnPinned')) $('stAnnPinned').textContent = anns.filter(a => a.pin).length;
+    if ($('stAnnUrgent')) $('stAnnUrgent').textContent = anns.filter(a => a.imp === 'Importante' || a.imp === 'Urgente').length;
+    if ($('stAdmTotal')) $('stAdmTotal').textContent = admAnns.length;
+  }
+
+  const icon = imp => imp === 'Urgente' ? 'fa-triangle-exclamation' : imp === 'Importante' ? 'fa-bullhorn' : 'fa-circle-info';
+
+  function renderAnn(){
+    counters();
+    const list = [...anns]
+      .filter(a => filterImp === 'all' || a.imp === filterImp)
+      .filter(a => !filterMod || String(a.module_id) === String(filterMod))
+      .filter(a => !filterQuery || (a.title + ' ' + a.body + ' ' + a.module_title).toLowerCase().includes(filterQuery))
+      .sort((a,b) => Number(b.pin) - Number(a.pin) || b.ts - a.ts);
+    $('annList').innerHTML = list.length ? list.map(a => `
+      <article class="card ann ${esc(a.imp)}">
+        <div class="ico"><i class="fa-solid ${icon(a.imp)}"></i></div>
+        <div class="body">
+          <h4>
+            ${a.pin ? '<span class="usto-ann-pill pinned"><i class="fa-solid fa-thumbtack"></i> Épinglée</span>' : ''}
+            ${esc(a.title)}
+            <span class="pill ${esc(a.imp)}">${esc(a.imp)}</span>
+            ${a.module_title ? `<span class="pill"><i class="fa-solid fa-book"></i> ${esc(a.module_title)}</span>` : ''}
+          </h4>
+          <p>${esc(a.body)}</p>
+          <div class="meta"><span><i class="fa-solid fa-user"></i> ${esc(a.author)}</span><span>•</span><span>${a.module_title ? 'Inscrits au module' : 'Tous les étudiants'}</span><span>•</span><span>Publiée le ${fmtFull(a.ts)}</span></div>
+        </div>
+        <div class="aacts">
+          <button class="ib" data-a="pin" data-id="${a.id}" title="${a.pin ? 'Désépingler' : 'Épingler'}"><i class="fa-solid fa-thumbtack"></i></button>
+          <button class="ib" data-a="edit" data-id="${a.id}" title="Modifier"><i class="fa-solid fa-pen"></i></button>
+          <button class="ib d" data-a="del" data-id="${a.id}" title="Supprimer"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </article>`).join('')
+    : `<div class="card empty"><i class="fa-solid fa-bullhorn"></i> Aucune annonce trouvée pour ce filtre.</div>`;
+  }
+
+  async function loadTeacherAnnouncements(){
+    try {
+      const j = await apiGet('announcements', 'audience=etudiants');
+      anns = (j.announcements || [])
+        .map(normalizeAnnouncement)
+        .filter(a => a.enseignant_id ? (a.enseignant_id === TEACHER_ID) : (a.author.trim().toLowerCase() === TEACHER_NAME.trim().toLowerCase()));
+      counters();
+      if (tab === 'ann') renderAnn();
+    } catch(e) {
+      if (tab === 'ann') $('annList').innerHTML = `<div class="card empty"><i class="fa-solid fa-triangle-exclamation"></i> ${esc(e.message)}</div>`;
+    }
+  }
+
+  async function loadModuleOptions(){
+    try {
+      const cat = await apiGet('catalog');
+      const sel = $('aModule');
+      const filtSel = $('annModFilter');
+      const opts = ['<option value="">Tous les étudiants (Annonce générale)</option>'];
+      const fOpts = ['<option value="">Tous les modules</option>'];
+      (cat.faculties || []).forEach(f => (f.departments || []).forEach(d => (d.systems || []).forEach(sy => (sy.years || []).forEach(y => (y.specialties || []).forEach(sp => {
+        (sp.modules || []).forEach(m => {
+          opts.push(`<option value="${m.id}">Module : ${esc(m.title)} (${esc(sp.name)} - ${esc(y.code)})</option>`);
+          fOpts.push(`<option value="${m.id}">${esc(m.title)} (${esc(y.code)})</option>`);
+        });
+      })))));
+      sel.innerHTML = opts.join('');
+      if (filtSel) filtSel.innerHTML = fOpts.join('');
+    } catch {}
+  }
+
+  $('annSearch')?.addEventListener('input', e => {
+    filterQuery = (e.target.value || '').toLowerCase().trim();
+    renderAnn();
+  });
+  $('annModFilter')?.addEventListener('change', e => {
+    filterMod = e.target.value || '';
+    renderAnn();
+  });
+  $('annImpChips')?.addEventListener('click', e => {
+    const b = e.target.closest('.chipf');
+    if (!b) return;
+    filterImp = b.dataset.imp || 'all';
+    document.querySelectorAll('#annImpChips .chipf').forEach(x => x.classList.toggle('on', x === b));
+    renderAnn();
+  });
+  $('topBellBtn')?.addEventListener('click', () => setTab('adm'));
+
+  $('annList').addEventListener('click', async e => {
+    const btn = e.target.closest('[data-a]');
+    if (!btn) return;
+    const id = Number(btn.dataset.id);
+    const a = anns.find(x => x.id === id);
+    if (!a) return;
+    try {
+      if (btn.dataset.a === 'pin') {
+        await apiPost('save_announcement', { id: a.id, module_id: a.module_id || null, title: a.title, body: a.body, audience: 'etudiants', imp: a.imp, pin: !a.pin, author: TEACHER_NAME });
+        await loadTeacherAnnouncements();
+        toast(!a.pin ? 'Annonce épinglée' : 'Annonce désépinglée');
+      } else if (btn.dataset.a === 'del') {
+        if (!(await ustoConfirm('Supprimer cette annonce définitivement ?', 'Suppression'))) return;
+        await apiPost('delete_announcement', { id: a.id });
+        await loadTeacherAnnouncements();
+        toast('Annonce supprimée');
+      } else if (btn.dataset.a === 'edit') {
+        openAnn(id);
+      }
+    } catch(err) { toast('Erreur : ' + err.message, true); }
+  });
+
+  function openAnn(id){
+    editA = id;
+    const a = id ? anns.find(x => x.id === id) : null;
+    $('aTitleM').textContent = a ? "Modifier l'annonce" : 'Nouvelle annonce';
+    $('aTitle').value = a ? a.title : '';
+    $('aModule').value = (a && a.module_id) ? String(a.module_id) : '';
+    $('aImp').value = a ? a.imp : 'Normale';
+    $('aBody').value = a ? a.body : '';
+    $('aPin').checked = a ? a.pin : false;
+    $('aSave').textContent = a ? 'Enregistrer' : 'Publier';
+    $('errA').style.display = 'none';
+    open('ovAnn');
+    setTimeout(() => $('aTitle').focus(), 30);
+  }
+
+  $('aSave').onclick = async () => {
+    const title = $('aTitle').value.trim();
+    const body = $('aBody').value.trim();
+    if (!title || !body) {
+      $('errA').textContent = 'Le titre et le contenu sont obligatoires.';
+      $('errA').style.display = 'block';
+      return;
+    }
+    const modVal = $('aModule').value;
+    const payload = { title, body, module_id: modVal ? Number(modVal) : null, audience: 'etudiants', imp: $('aImp').value, pin: $('aPin').checked ? 1 : 0, author: TEACHER_NAME };
+    const wasEdit = !!editA;
+    if (editA) payload.id = editA;
+    const button = $('aSave');
+    button.disabled = true; button.textContent = 'Enregistrement...';
+    try {
+      await apiPost('save_announcement', payload);
+      await loadTeacherAnnouncements();
+      close(); editA = null;
+      toast(wasEdit ? 'Annonce modifiée' : 'Annonce publiée');
+    } catch(err) {
+      $('errA').textContent = err.message; $('errA').style.display = 'block';
+    } finally {
+      button.disabled = false; button.textContent = editA ? 'Enregistrer' : 'Publier';
+    }
+  };
+
+  function renderAdm(){
+    const list = [...admAnns].sort((a,b) => Number(b.pin) - Number(a.pin) || b.ts - a.ts);
+    $('admList').innerHTML = list.length ? list.map(a => `
+      <article class="card ann ${esc(a.imp)}">
+        <div class="ico"><i class="fa-solid ${icon(a.imp)}"></i></div>
+        <div class="body">
+          <h4>${a.pin ? '<i class="fa-solid fa-thumbtack pin" title="Épinglée"></i>' : ''}${esc(a.title)} <span class="pill ${esc(a.imp)}">${esc(a.imp)}</span></h4>
+          <p>${esc(a.body)}</p>
+          <div class="meta"><span><i class="fa-solid fa-building-columns"></i> ${esc(a.author)}</span><span>•</span><span>Publiée le ${fmtFull(a.ts)}</span></div>
+        </div>
+      </article>`).join('')
+    : `<div class="card empty"><i class="fa-solid fa-building-columns"></i> Aucune annonce de l'administration pour le moment.</div>`;
+  }
+
+  async function loadAdm(){
+    try {
+      const j = await apiGet('announcements', 'audience=enseignants');
+      admAnns = (j.announcements || []).map(normalizeAnnouncement);
+      if (tab === 'adm') { renderAdm(); admMarkSeen(); } else counters();
+    } catch(e) {
+      if (tab === 'adm') $('admList').innerHTML = `<div class="card empty"><i class="fa-solid fa-triangle-exclamation"></i> ${esc(e.message)}</div>`;
+    }
+  }
+
+  function setTab(t){
+    tab = t;
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+    $('pAnn').style.display = t === 'ann' ? '' : 'none';
+    $('pAdm').style.display = t === 'adm' ? '' : 'none';
+    $('addBtn').style.display = t === 'adm' ? 'none' : '';
+    if (t === 'adm') { renderAdm(); admMarkSeen(); } else renderAnn();
+  }
+
+  document.querySelectorAll('.tab').forEach(b => b.onclick = () => setTab(b.dataset.t));
+  $('addBtn').onclick = () => openAnn(null);
+
+  async function boot(){
+    try{
+      const me = await apiGet('me');
+      if (!me.authenticated || !me.user || !['enseignant', 'admin'].includes(me.user.role)) {
+        location.replace('connecter.html');
+        return;
+      }
+      if (me.csrf_token) CSRF_TOKEN = me.csrf_token;
+      TEACHER_ID = Number(me.user.id || 0);
+      if (me.user.name) {
+        TEACHER_NAME = me.user.name;
+      }
+    }catch(e){
+      location.replace('connecter.html');
+      return;
+    }
+    $('teacherName').textContent = TEACHER_NAME;
+    counters();
+    renderAnn();
+    loadModuleOptions();
+    loadTeacherAnnouncements();
+    loadAdm();
+    setInterval(() => { loadTeacherAnnouncements(); loadAdm(); }, 30000);
+  }
+  boot();
+})();
+</script>
+</body>
+</html>

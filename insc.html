@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inscription - USTO Learning</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="assets/usto_theme.css">
+<script src="assets/usto_i18n.js" defer></script>
+<style>
+:root{
+  --navy:#0e1b5c;
+  --blue:#2353eb;
+  --blue2:#4f6bff;
+  --light-blue:#eef2fc;
+  --border:#d6e0f7;
+  --bg:#f4f7fd;
+  --text:#0e1b5c;
+  --muted:#64749d;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'Plus Jakarta Sans','DM Sans',system-ui,-apple-system,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+}
+a{text-decoration:none;color:inherit}
+
+/* Topbar */
+.auth-topbar{
+  position:sticky;
+  top:0;
+  z-index:100;
+  background:rgba(255,255,255,.95);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid #e2e8f8;
+  width:100%;
+  height:auto !important;
+  padding:0 !important;
+}
+.auth-topbar-inner{
+  max-width:1200px;
+  margin:0 auto;
+  padding:12px 24px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+}
+.auth-brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.auth-brand-ico{
+  width:42px;
+  height:42px;
+  border-radius:12px;
+  background:linear-gradient(135deg,#192aa3 0%,#2353eb 55%,#4f6bff 100%);
+  color:#fff;
+  display:grid;
+  place-items:center;
+  font-size:18px;
+  box-shadow:0 8px 18px rgba(35,83,235,.24);
+  flex-shrink:0;
+}
+.auth-brand-txt strong{
+  display:block;
+  font-size:16px;
+  font-weight:800;
+  color:var(--navy);
+  letter-spacing:-.02em;
+  line-height:1.15;
+}
+.auth-brand-txt span{
+  display:block;
+  font-size:11.5px;
+  font-weight:600;
+  color:var(--muted);
+}
+.auth-top-actions{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.auth-home-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:9px 15px;
+  border-radius:11px;
+  border:1px solid #cbd6f5;
+  background:#fff;
+  color:var(--navy);
+  font-size:13px;
+  font-weight:700;
+  transition:.18s;
+}
+.auth-home-btn:hover{
+  background:var(--light-blue);
+  border-color:var(--blue);
+  color:var(--blue);
+}
+.auth-alt-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:9px 16px;
+  border-radius:11px;
+  background:linear-gradient(135deg,#2353eb,#4f6bff);
+  color:#fff;
+  font-size:13px;
+  font-weight:700;
+  box-shadow:0 6px 16px rgba(35,83,235,.22);
+  transition:.18s;
+}
+.auth-alt-btn:hover{
+  background:linear-gradient(135deg,#1b43c4,#3d56eb);
+  transform:translateY(-1px);
+}
+
+/* Centered Form Container */
+.main{width:100% !important;margin-left:0 !important;flex:1;display:flex}
+.content{
+  width:100%;
+  max-width:none;
+  padding:32px 20px 48px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:
+    radial-gradient(circle at 85% 15%,rgba(35,83,235,.10),transparent 42%),
+    radial-gradient(circle at 15% 85%,rgba(79,107,255,.10),transparent 42%),
+    linear-gradient(180deg,#f5f8ff 0%,#eef3fc 100%);
+}
+.registration-card{
+  width:100%;
+  max-width:660px;
+  background:#fff;
+  border:1px solid #dce5fa;
+  border-radius:24px;
+  box-shadow:0 22px 54px rgba(14,27,92,.10);
+  padding:36px 38px;
+}
+.form-heading{
+  display:flex;
+  align-items:center;
+  gap:15px;
+  margin-bottom:22px;
+}
+.form-heading>i{
+  width:50px;
+  height:50px;
+  border-radius:14px;
+  background:linear-gradient(135deg,#eef2ff,#dbe6fe);
+  color:var(--blue);
+  display:grid;
+  place-items:center;
+  font-size:21px;
+  flex-shrink:0;
+}
+.form-heading h2{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:25px;
+  font-weight:800;
+  color:var(--navy);
+  line-height:1.15;
+}
+.form-heading p{
+  font-size:13.5px;
+  color:var(--muted);
+  margin-top:3px;
+}
+.role-tabs{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:6px;
+  padding:5px;
+  background:#f1f5fe;
+  border:1px solid #e0e7fa;
+  border-radius:14px;
+  margin-bottom:22px;
+}
+.role-tab{
+  height:44px;
+  border:none;
+  background:transparent;
+  border-radius:10px;
+  color:#3d4c7a;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+  transition:.18s;
+}
+.role-tab i{margin-right:8px;font-size:15px}
+.role-tab:hover{background:rgba(255,255,255,.72);color:var(--navy)}
+.role-tab.active{
+  background:linear-gradient(135deg,#2353eb 0%,#4f6bff 100%);
+  color:#fff;
+  box-shadow:0 6px 14px rgba(35,83,235,.28);
+}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.field{position:relative}
+.field.full{grid-column:span 2}
+.field input,.field select{
+  width:100%;
+  height:49px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  outline:none;
+  background:#f9fbff;
+  padding:0 44px 0 48px;
+  color:var(--navy);
+  font-family:inherit;
+  font-size:14px;
+  font-weight:500;
+  transition:.18s;
+}
+.field select{padding-right:16px}
+.field input::placeholder{color:#6e7da6;opacity:1}
+.field input:focus,.field select:focus{
+  background:#fff;
+  border-color:var(--blue);
+  box-shadow:0 0 0 4px rgba(35,83,235,.12);
+}
+.field>i{position:absolute;left:17px;top:16px;font-size:15.5px;color:var(--blue)}
+.field .toggle-password{position:absolute;right:15px;left:auto;top:16px;cursor:pointer;color:var(--muted)}
+.hidden{display:none !important}
+.submit-btn{
+  width:100%;
+  height:50px;
+  margin-top:18px;
+  border:none;
+  border-radius:12px;
+  background:linear-gradient(135deg,#2353eb,#4f6bff);
+  color:#fff;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:15px;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow:0 10px 22px rgba(35,83,235,.26);
+  transition:.18s;
+}
+.submit-btn:hover{
+  background:linear-gradient(135deg,#1b43c4,#3d56eb);
+  transform:translateY(-1px);
+}
+.submit-btn i{margin-right:9px}
+.login-link{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  margin-top:20px;
+  padding-top:18px;
+  border-top:1px solid #edf2fc;
+  font-size:13.5px;
+  color:#3d4c7a;
+}
+.login-link a{color:var(--blue);font-weight:700}
+.login-link a:hover{text-decoration:underline}
+.error-message{color:#cf263b;font-size:12.5px;font-weight:600;margin-top:12px;padding:10px 14px;background:#fff0f2;border:1px solid #f7c7ce;border-radius:10px;display:none}
+.success-message{display:none;background:#eafaf1;color:#15803d;border:1px solid #bce8ce;border-radius:10px;padding:12px 14px;font-size:13px;margin-top:12px}
+
+@media(max-width:650px){
+  .auth-topbar-inner{padding:10px 14px}
+  .auth-brand-txt span,.auth-alt-btn{display:none}
+  .content{padding:18px 14px 30px}
+  .registration-card{padding:26px 20px;border-radius:20px}
+  .form-grid{grid-template-columns:1fr}
+  .field.full{grid-column:span 1}
+}
+</style>
+<script src="/_aistudio-iframe.js?v=659ba4cc"></script></head>
+<body>
+
+<header class="topbar auth-topbar">
+  <div class="auth-topbar-inner">
+    <a href="index.php" class="auth-brand">
+      <div class="auth-brand-ico"><i class="fa-solid fa-graduation-cap"></i></div>
+      <div class="auth-brand-txt">
+        <strong>USTO Learning</strong>
+        <span>USTO-MB · Plateforme E-Learning</span>
+      </div>
+    </a>
+    <div class="auth-top-actions">
+      <span class="usto-lang-switch" role="group" aria-label="Language">
+        <i class="fa-solid fa-globe usto-lang-ico"></i>
+        <button type="button" class="usto-lang-btn" data-usto-lang="fr" title="Français">FR</button>
+        <button type="button" class="usto-lang-btn" data-usto-lang="en" title="English">EN</button>
+      </span>
+      <a href="index.php" class="auth-home-btn">
+        <i class="fa-solid fa-house"></i>
+        <span data-home-label="back">Retour à l'accueil</span>
+      </a>
+      <a href="connecter.html" class="auth-alt-btn">
+        <i class="fa-solid fa-right-to-bracket"></i>
+        <span>Se connecter</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+<section class="content">
+<div class="registration-card">
+  <div class="form-heading">
+    <i class="fa-solid fa-user-plus"></i>
+    <div><h2>Inscription</h2><p>Choisissez votre profil et remplissez le formulaire</p></div>
+  </div>
+  <div class="role-tabs">
+    <button type="button" class="role-tab active" data-role="etudiant"><i class="fa-solid fa-graduation-cap"></i>Étudiant</button>
+    <button type="button" class="role-tab" data-role="enseignant"><i class="fa-solid fa-user-tie"></i>Enseignant</button>
+  </div>
+  <form id="registrationForm" action="register.php" method="post">
+    <input type="hidden" name="role" id="selectedRole" value="etudiant">
+    <div class="form-grid">
+      <div class="field"><i class="fa-solid fa-user"></i><input type="text" name="nom" placeholder="Nom" required></div>
+      <div class="field"><i class="fa-solid fa-user"></i><input type="text" name="prenom" placeholder="Prénom" required></div>
+      <div class="field"><i class="fa-solid fa-calendar-days"></i><input type="date" name="date_naissance" title="Date de naissance" required></div>
+      <div class="field"><i class="fa-solid fa-location-dot"></i><input type="text" name="lieu_naissance" placeholder="Lieu de naissance" required></div>
+      <div class="field full" id="studentField"><i class="fa-solid fa-id-card"></i><input type="text" name="matricule_bac" id="matriculeBac" placeholder="Matricule du bac" required></div>
+      <div class="field full" id="studentSpecField"><i class="fa-solid fa-layer-group"></i><select name="specialty_id" id="regSpecialtyId"><option value="">Spécialité (optionnel)</option></select></div>
+      <div class="field full hidden" id="teacherField"><i class="fa-solid fa-id-badge"></i><input type="text" name="matricule_enseignant" id="matriculeEnseignant" placeholder="Matricule enseignant" disabled></div>
+      <div class="field full"><i class="fa-solid fa-envelope"></i><input type="email" name="email" placeholder="Email" required></div>
+      <div class="field full"><i class="fa-solid fa-lock"></i><input type="password" name="password" id="password" placeholder="Mot de passe" minlength="8" required><i class="fa-regular fa-eye toggle-password" onclick="togglePassword('password', this)"></i></div>
+      <div class="field full"><i class="fa-solid fa-lock"></i><input type="password" name="confirm_password" id="confirmPassword" placeholder="Confirmer le mot de passe" minlength="8" required><i class="fa-regular fa-eye toggle-password" onclick="togglePassword('confirmPassword', this)"></i></div>
+    </div>
+    <div class="error-message" id="errorMessage"></div>
+    <div class="success-message" id="successMessage"></div>
+    <button type="submit" class="submit-btn"><i class="fa-solid fa-user-plus"></i>S'inscrire</button>
+    <div class="login-link">Déjà un compte ? <a href="connecter.html">Se connecter</a></div>
+  </form>
+</div>
+</section>
+</main>
+<script>
+const tabs = document.querySelectorAll('.role-tab');
+const studentField = document.getElementById('studentField');
+const studentSpecField = document.getElementById('studentSpecField');
+const teacherField = document.getElementById('teacherField');
+const matriculeBac = document.getElementById('matriculeBac');
+const matriculeEnseignant = document.getElementById('matriculeEnseignant');
+const selectedRole = document.getElementById('selectedRole');
+
+tabs.forEach(tab => {
+  tab.addEventListener('click', function() {
+    const role = this.dataset.role;
+    tabs.forEach(t => t.classList.remove('active'));
+    this.classList.add('active');
+    selectedRole.value = role;
+    studentField.classList.add('hidden');
+    studentSpecField.classList.add('hidden');
+    teacherField.classList.add('hidden');
+    matriculeBac.disabled = matriculeEnseignant.disabled = true;
+    matriculeBac.required = matriculeEnseignant.required = false;
+    if (role === 'etudiant') {
+      studentField.classList.remove('hidden'); studentSpecField.classList.remove('hidden'); matriculeBac.disabled = false; matriculeBac.required = true;
+    } else {
+      teacherField.classList.remove('hidden'); matriculeEnseignant.disabled = false; matriculeEnseignant.required = true;
+    }
+    document.getElementById('errorMessage').style.display = 'none';
+    document.getElementById('successMessage').style.display = 'none';
+  });
+});
+
+function syncHomeLabels(lang) {
+  const isEn = lang === 'en';
+  document.querySelectorAll('[data-home-label]').forEach(el => {
+    el.textContent = isEn ? 'Back to home' : "Retour à l'accueil";
+  });
+}
+try { syncHomeLabels(localStorage.getItem('usto_lang') || 'fr'); } catch {}
+window.addEventListener('usto:langchange', e => syncHomeLabels(e.detail && e.detail.lang));
+
+(async function loadPublicSpecialties() {
+  const sel = document.getElementById('regSpecialtyId');
+  if (!sel) return;
+  try {
+    const r = await fetch('api.php?action=public_specialties', { cache: 'no-store' });
+    const d = await r.json();
+    if (d && d.success && Array.isArray(d.specialties)) {
+      d.specialties.forEach(sp => {
+        const opt = document.createElement('option');
+        opt.value = sp.id;
+        opt.textContent = `${sp.year_code} — ${sp.name} (${sp.department_name})`;
+        sel.appendChild(opt);
+      });
+    }
+  } catch (e) {}
+})();
+
+function togglePassword(id, icon) {
+  const input = document.getElementById(id);
+  if (input.type === 'password') {
+    input.type = 'text'; icon.classList.replace('fa-eye', 'fa-eye-slash');
+  } else {
+    input.type = 'password'; icon.classList.replace('fa-eye-slash', 'fa-eye');
+  }
+}
+
+document.getElementById('registrationForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const password = document.getElementById('password').value;
+  const confirmPassword = document.getElementById('confirmPassword').value;
+  const error = document.getElementById('errorMessage');
+  const success = document.getElementById('successMessage');
+  const button = this.querySelector('.submit-btn');
+  error.style.display = 'none'; success.style.display = 'none';
+  if (password.length < 8) { error.textContent = 'Le mot de passe doit contenir au moins 8 caractères.'; error.style.display = 'block'; return; }
+  if (password !== confirmPassword) { error.textContent = 'Les deux mots de passe ne correspondent pas.'; error.style.display = 'block'; return; }
+  button.disabled = true;
+  button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Envoi en cours...';
+  try {
+    const response = await fetch('register.php', { method: 'POST', body: new FormData(this), headers: { 'Accept': 'application/json' } });
+    const data = await response.json();
+    if (!response.ok || !data.success) throw new Error(data.message || 'Impossible de créer le compte.');
+    success.textContent = data.message; success.style.display = 'block';
+    this.reset();
+  } catch (err) {
+    error.textContent = err.message || 'Erreur de communication avec le serveur.'; error.style.display = 'block';
+  } finally {
+    button.disabled = false; button.innerHTML = '<i class="fa-solid fa-user-plus"></i> S\'inscrire';
+  }
+});
+</script>
+</body>
+</html>
